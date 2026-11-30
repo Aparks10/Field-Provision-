@@ -587,6 +587,17 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
 .hiw-mission-rest{display:block; margin-top:8px; font-family:'Inter',sans-serif; text-transform:none; font-size:17px; font-weight:500; letter-spacing:0; line-height:1.4; color:var(--black);}
 .hiw-sub{margin:0 0 16px; color:#3b3f44;}
 @media (max-width:520px){ .hiw-mission{font-size:24px;} .hiw-mission-rest{font-size:15.5px; margin-top:6px;} }
+
+  /* Header sign-up button */
+  #signup-btn{margin-left:8px; background:var(--forest); border-color:var(--forest); color:#fff; font-weight:700; white-space:nowrap;}
+  #signup-btn:hover{background:var(--forest-dark);}
+  #signup-btn .su-short{display:none;}
+  @media (max-width:640px){
+    #signin-btn{display:none;}
+    #signup-btn{margin-left:0;}
+    #signup-btn .su-long{display:none;}
+    #signup-btn .su-short{display:inline;}
+  }
 </style>
 </head>
 <body>
@@ -1321,15 +1332,18 @@ function renderUserArea(){
       toast('Signed out');
     };
   } else {
-    area.innerHTML = `<button class="btn ghost small" id="signin-btn">Sign in</button>`;
-    document.getElementById('signin-btn').onclick = ()=>openAuth();
+    area.innerHTML = `<button class="btn ghost small" id="signin-btn">Sign in</button><button class="btn small" id="signup-btn"><span class="su-long">Create free account</span><span class="su-short">Sign up free</span></button>`;
+    document.getElementById('signin-btn').onclick = ()=>openAuth('signin');
+    document.getElementById('signup-btn').onclick = ()=>openAuth('signup');
   }
 }
 
 let pendingAction = null; // {type:'vendor'} | {type:'review', vendorId} | {type:'quote', vendorId}
 let authMode = 'signup';
 
-function openAuth(){
+function openAuth(mode){
+  if(mode === 'signup') document.getElementById('tab-signup').click();
+  else if(mode === 'signin') document.getElementById('tab-signin').click();
   document.getElementById('auth-error').style.display = 'none';
   document.getElementById('auth-dialog').showModal();
 }
