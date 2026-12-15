@@ -35,9 +35,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="window.__supabaseLibFailed = true;"></script>
 <style>
   :root{
-    --forest:#3B5D3A; --forest-dark:#2C4A2B; --black:#1B2430; --gray:#8A8D91; --silver:#C4C8CC; --silver-dark:#9BA0A6;
+    --forest:#3B5D3A; --forest-dark:#2C4A2B; --black:#1B2430; --gray:#565B61; --silver:#C4C8CC; --silver-dark:#9BA0A6;
     --gray-light:#E4E6E8; --cream:#DCDEE1; --line:#C7CBCF; --card:#FFFFFF;
-    --muted:#6C7075; --gold:#B8912F;
+    --muted:#565B61; --gold:#B8912F;
   }
   *{box-sizing:border-box;}
   body{margin:0;background:var(--cream);color:var(--black);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
@@ -602,6 +602,49 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     .header-top:has(#signup-btn) #user-area .btn{flex:1; justify-content:center; height:36px; margin:0; padding:0 10px;}
     .header-top:has(#signup-btn) #signin-btn{background:#fff;}
   }
+
+  /* Show vendor logos in full instead of cropping them to fill the box */
+  .vendor-photo-banner{object-fit:contain; background:#fff; padding:14px; box-sizing:border-box; height:150px; border-bottom:1px solid var(--line);}
+  img.vendor-logo{object-fit:contain; background:#fff; padding:5px; box-sizing:border-box; border:1px solid var(--line);}
+  .vd-banner{object-fit:contain; background:#fff; padding:16px; box-sizing:border-box; border:1px solid var(--line);}
+
+  /* Card polish (phones): logo beside the name, text gets the full card width */
+  .tag-pill.more{background:transparent; color:var(--muted); border:1px dashed var(--line);}
+  @media (max-width:640px){
+    .vendor-top{display:grid; grid-template-columns:56px 1fr; column-gap:12px; align-items:center;}
+    .vendor-top > .vendor-logo{grid-column:1; grid-row:1;}
+    .vendor-top > .vendor-body{display:contents;}
+    .vendor-top .vendor-body > *{grid-column:1 / -1;}
+    .vendor-top .vendor-body > .vendor-name{grid-column:2; grid-row:1; margin:0; padding-right:44px; align-self:center;}
+    .vendor-top .vendor-body > .tag-row{margin-top:12px;}
+    .vendor-actions a:not([href*="subject=Report"]), .vendor-actions button:not(.primary){flex:1 1 0; justify-content:center; padding:0 4px; white-space:nowrap; font-size:13px; gap:5px;}
+    .vendor-actions{gap:6px 2px;}
+  }
+
+  /* First screen (phones): shorter intro, filters tucked behind one button */
+  #filters-toggle{display:none;}
+  @media (max-width:640px){
+    .how-it-works .hiw-steps{display:none;}
+    .how-it-works .hiw-mission{margin-bottom:10px; padding-bottom:10px;}
+    .how-it-works{padding-bottom:6px;}
+    .toolbar{grid-template-columns:1fr auto; gap:8px;}
+    .toolbar .search-wrap{grid-column:1; grid-row:1;}
+    #filters-toggle{display:inline-flex; align-items:center; justify-content:center; grid-column:2; grid-row:1; height:44px; padding:0 16px; border-radius:10px; background:#fff; border:1px solid var(--line); color:var(--forest-dark); font-weight:700;}
+    #filters-toggle.has-active{background:var(--forest); color:#fff; border-color:var(--forest);}
+    .toolbar:not(.open) #cat-filter, .toolbar:not(.open) #sport-filter, .toolbar:not(.open) #area-filter, .toolbar:not(.open) .sort-select, .toolbar:not(.open) .fav-filter{display:none;}
+    .toolbar #cat-filter{grid-column:1/-1; grid-row:2;}
+    .toolbar #sport-filter{grid-column:1/-1; grid-row:3;}
+    .toolbar #area-filter{grid-column:1/-1; grid-row:4;}
+    .toolbar .sort-select{grid-column:1/-1; grid-row:5;}
+    .toolbar .fav-filter{grid-column:1/-1; grid-row:6; justify-self:start;}
+    .toolbar #open-vendor-form{grid-column:1/-1; grid-row:7; height:40px; background:transparent; color:var(--forest-dark); border:1.5px solid var(--forest); box-shadow:none; justify-self:stretch; justify-content:center;}
+    .toolbar:not(.open) #open-vendor-form{grid-row:2;}
+  }
+
+  /* Accessibility: visible keyboard focus, reduced motion */
+  a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible, .vendor-name:focus-visible{outline:3px solid #1F5FBF; outline-offset:2px;}
+  input:focus-visible, select:focus-visible, textarea:focus-visible{outline:3px solid #1F5FBF; outline-offset:1px;}
+  @media (prefers-reduced-motion: reduce){ *, *::before, *::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important;} }
 </style>
 </head>
 <body>
@@ -646,12 +689,13 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     </div>
     <div class="toolbar">
       <div class="search-wrap">
-        <input type="text" id="vendor-search" name="fp-search-9x2" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search vendors, categories...">
-        <button type="button" id="clear-search" title="Clear search" style="display:none;">✕</button>
+        <input type="text" id="vendor-search" aria-label="Search vendors and categories" name="fp-search-9x2" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search vendors, categories...">
+        <button type="button" id="clear-search" title="Clear search" aria-label="Clear search" style="display:none;">✕</button>
       </div>
-      <select id="cat-filter"><option value="">All categories</option></select>
-      <select id="sport-filter"><option value="">All sports</option></select>
-      <select id="area-filter">
+      <button type="button" class="btn ghost" id="filters-toggle" aria-expanded="false">Filters</button>
+      <select id="cat-filter" aria-label="Filter by category"><option value="">All categories</option></select>
+      <select id="sport-filter" aria-label="Filter by sport"><option value="">All sports</option></select>
+      <select id="area-filter" aria-label="Filter by service area">
         <option value="">All service areas</option>
         <option value="nationwide">Ships / serves nationwide</option>
         <option value="local">Local service area</option>
@@ -729,7 +773,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
       </div>
       <div class="hint">Password must be at least 8 characters, entered twice to confirm.</div>
       <div class="field"><label>I am a...</label>
-        <select id="su-role"><option value="coach">Coach</option><option value="vendor">Vendor</option></select>
+        <select id="su-role" aria-label="I am a"><option value="coach">Coach</option><option value="vendor">Vendor</option></select>
       </div>
       <div class="field" id="su-org-field"><label id="su-org-label">Team / Organization</label><input id="su-org" placeholder="e.g. Lincoln High School, Atlanta Elite AAU, FC United Club"></div>
       <div class="field"><label>Phone Number <span style="text-transform:none; font-weight:400; color:var(--gray);">(optional)</span></label><input id="su-phone" type="tel" placeholder="(555) 010-1234"></div>
@@ -793,8 +837,8 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
 <dialog id="profile-dialog">
   <div class="dlg-head"><h3>Edit Profile</h3></div>
   <div class="dlg-body">
-    <div class="field"><label>Full Name</label><input id="pf-name"></div>
-    <div class="field" id="pf-org-field"><label id="pf-org-label">Team / Organization</label><input id="pf-org"></div>
+    <div class="field"><label>Full Name</label><input id="pf-name" aria-label="Full name"></div>
+    <div class="field" id="pf-org-field"><label id="pf-org-label">Team / Organization</label><input id="pf-org" aria-label="Team or organization"></div>
     <div class="field"><label>Phone Number <span style="text-transform:none; font-weight:400; color:var(--gray);">(optional)</span></label><input id="pf-phone" type="tel" placeholder="(555) 010-1234"></div>
     <div style="border-top:1px solid var(--line); margin-top:8px; padding-top:6px;">
       <button type="button" class="danger-link" id="pf-delete-account">Delete my account</button>
@@ -816,7 +860,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     <div class="field"><label>Sports Served</label><div class="checkbox-group" id="f-v-sports"></div></div>
     <div class="field">
       <label>Service Area</label>
-      <select id="f-v-area-type">
+      <select id="f-v-area-type" aria-label="Service area type">
         <option value="nationwide">Ships / serves nationwide</option>
         <option value="local">Local service area only</option>
       </select>
@@ -836,7 +880,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     </div>
     <div class="field">
       <label>Business Photo</label>
-      <input id="f-v-logo-file" type="file" accept="image/png,image/jpeg,image/webp">
+      <input id="f-v-logo-file" aria-label="Upload logo image" type="file" accept="image/png,image/jpeg,image/webp">
       <div class="hint" id="f-v-logo-status"></div>
       <img id="f-v-logo-preview" style="display:none; max-width:120px; max-height:120px; border-radius:10px; margin-top:8px; object-fit:cover;">
       <div><button type="button" class="btn ghost small" id="f-v-logo-remove" style="display:none; margin-top:6px;">Remove Photo</button></div>
@@ -1689,14 +1733,12 @@ function renderVendors(){
     const logoHtml = v.logo_image
       ? `<img class="vendor-logo" src="${escapeHtml(v.logo_image)}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'vendor-logo',textContent:'${escapeHtml(initials(v.business_name))}'}))">`
       : `<div class="vendor-logo">${escapeHtml(initials(v.business_name))}</div>`;
-    const bannerHtml = v.logo_image
-      ? `<img class="vendor-photo-banner" src="${escapeHtml(v.logo_image)}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'vendor-photo-banner-placeholder',innerHTML:'<span class=&quot;ph-badge&quot;>${escapeHtml(initials(v.business_name))}</span>'}))">`
-      : `<div class="vendor-photo-banner-placeholder"><span class="ph-badge">${escapeHtml(initials(v.business_name))}</span></div>`;
+    const bannerHtml = ''; // logo is shown once, next to the name
     const isFav = favoriteIds.has(v.vendor_id);
     return `
     <div class="vendor ${v.is_featured?'featured':''}" data-vid="${v.vendor_id}">
       ${v.is_featured?'<div class="featured-badge">Featured</div>':''}
-      <button class="fav-btn ${isFav?'active':''}" data-fav="${v.vendor_id}" title="Save to favorites">${isFav?ICON.heartFill:ICON.heart}</button>
+      <button class="fav-btn ${isFav?'active':''}" data-fav="${v.vendor_id}" title="Save to favorites" aria-label="${isFav?'Remove from favorites':'Save to favorites'}" aria-pressed="${isFav?'true':'false'}">${isFav?ICON.heartFill:ICON.heart}</button>
       ${bannerHtml}
       <div class="vendor-top">
         ${logoHtml}
@@ -1704,8 +1746,9 @@ function renderVendors(){
           <div class="vendor-name" data-detail="${v.vendor_id}">${escapeHtml(fpName(v.business_name))}</div>
           <div class="tag-row">
             ${verifiedBadgeHtml(v)}
-            ${categories.map(c=>`<span class="tag-pill">${escapeHtml(c)}</span>`).join('')}
-            ${sports.map(s=>`<span class="tag-pill sport">${escapeHtml(s)}</span>`).join('')}
+            ${categories.slice(0,2).map(c=>`<span class="tag-pill">${escapeHtml(c)}</span>`).join('')}
+            ${sports.slice(0,3).map(s=>`<span class="tag-pill sport">${escapeHtml(s)}</span>`).join('')}
+            ${(Math.max(0,categories.length-2)+Math.max(0,sports.length-3))>0?`<span class="tag-pill more">+${Math.max(0,categories.length-2)+Math.max(0,sports.length-3)} more</span>`:''}
           </div>
           <div style="margin-top:4px;">${areaBadgeHtml(v)}</div>
           <div class="vendor-rating">
@@ -1720,14 +1763,14 @@ function renderVendors(){
             ${v.email?`<a href="mailto:${escapeHtml(v.email)}" data-track="email" data-vid="${v.vendor_id}">${ICON.mail}Email</a>`:''}
             ${v.website_url?`<a href="${escapeHtml(v.website_url)}" target="_blank" rel="noopener" data-track="website" data-vid="${v.vendor_id}">${ICON.link}Website</a>`:''}
             <button class="primary" data-quote="${v.vendor_id}">Request a Quote</button>
-            <button data-review="${v.vendor_id}">Write a review</button>
+            <button data-review="${v.vendor_id}">Review</button>
             ${currentProfile && v.claimed_by_vendor_id === currentProfile.id ? `<button data-edit-vendor="${v.vendor_id}">${ICON.edit}Edit listing</button>` : ''}
             ${currentProfile && v.claimed_by_vendor_id === currentProfile.id ? `<button data-delete-my-vendor="${v.vendor_id}" style="color:#B3181E;">${ICON.trash}Delete listing</button>` : ''}
             ${currentProfile && v.claimed_by_vendor_id === currentProfile.id && v.account_tier!=='pro' && !HIDE_PAYMENTS ? `<button data-upgrade-pro="${v.vendor_id}" style="color:var(--gold); border-color:var(--gold);">${ICON.star}Upgrade to Pro</button>` : ''}
             <button data-share="${v.vendor_id}">${ICON.share}Share</button>
             <a href="mailto:Fieldprovisionsapp@gmail.com?subject=${encodeURIComponent('Report vendor: '+v.business_name)}&body=${encodeURIComponent('Vendor: '+v.business_name+' ('+v.vendor_id+')\n\nReason for reporting:\n')}" style="color:var(--muted);">${ICON.flag}Report</a>
           </div>
-          <label class="vendor-select-wrap"><input type="checkbox" data-select="${v.vendor_id}" ${selectedVendorIds.has(v.vendor_id)?'checked':''}> Select to include in a group quote request</label>
+          <label class="vendor-select-wrap"><input type="checkbox" data-select="${v.vendor_id}" ${selectedVendorIds.has(v.vendor_id)?'checked':''}> Add to group quote</label>
           <div class="report-line"><a href="mailto:Fieldprovisionsapp@gmail.com?subject=${encodeURIComponent('Report vendor: '+v.business_name)}&body=${encodeURIComponent('Vendor: '+v.business_name+' ('+v.vendor_id+')\n\nReason for reporting:\n')}">Report this listing</a></div>
           <div class="reviews-toggle" data-toggle="${v.vendor_id}">${rs.length>0 ? 'Show reviews ('+rs.length+')' : ''}</div>
           <div class="reviews-panel" id="panel-${v.vendor_id}">
@@ -2918,6 +2961,22 @@ window.addEventListener('unhandledrejection', function(e){
       });
     });
   }
+
+// Phones: Filters button shows/hides the filter rows and shows how many are active
+(function(){
+  const tb=document.querySelector('.toolbar'), btn=document.getElementById('filters-toggle');
+  if(!tb||!btn) return;
+  const ids=['cat-filter','sport-filter','area-filter','sort-select'];
+  function refresh(){
+    let n=ids.filter(id=>{const e=document.getElementById(id); return e && e.value;}).length;
+    const fav=document.getElementById('fav-filter-check'); if(fav && fav.checked) n++;
+    btn.textContent = n ? 'Filters ('+n+')' : 'Filters';
+    btn.classList.toggle('has-active', n>0);
+  }
+  btn.addEventListener('click',()=>{ const o=tb.classList.toggle('open'); btn.setAttribute('aria-expanded',o); });
+  tb.addEventListener('change',refresh);
+  document.addEventListener('click',e=>{ if(e.target && e.target.id==='clear-filters-btn') setTimeout(refresh,50); });
+})();
 </script>
 </body>
 </html>
