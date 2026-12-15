@@ -6,7 +6,7 @@
 // (An earlier version cached those too, which could serve stale/failed data and
 // cause "failed to fetch" errors on login.)
 
-const CACHE_NAME = "field-provisions-v12";
+const CACHE_NAME = "field-provisions-v13";
 
 const CORE_ASSETS = [
   "/",

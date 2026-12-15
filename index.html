@@ -647,6 +647,21 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
   @media (prefers-reduced-motion: reduce){ *, *::before, *::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important;} }
   .guide-toggle button{color:#3F444A;}
   .guide-toggle button.active{color:#fff;}
+
+  /* Card spacing + compact action row on phones */
+  .reviews-toggle:empty, .reviews-panel:empty{display:none; margin:0;}
+  .vendor-desc{margin-bottom:6px;}
+  @media (max-width:640px){
+    .vendor-actions .act-lbl{display:none;}
+    .vendor-actions button[data-share]{flex:0 0 auto; padding:0 12px;}
+    .vendor-actions{margin-top:10px;}
+    .vendor-select-wrap{margin-top:8px; padding-top:10px;}
+    .report-line{margin-top:2px; margin-bottom:0;}
+    .vendor-body > *:last-child{margin-bottom:0;}
+    .vendor-top{padding-bottom:12px;}
+    .how-it-works .hiw-mission{margin-bottom:8px;}
+    .how-it-works .hiw-sub{margin-top:0;}
+  }
 </style>
 </head>
 <body>
@@ -1247,7 +1262,7 @@ function areaBadgeHtml(v){
     const extra = notes ? ` <span class="area-badge">${ICON.pin}${escapeHtml(notes)}</span>` : '';
     return `<span class="area-badge nationwide">${ICON.truck}Ships nationwide</span>${extra}`;
   }
-  return `<span class="area-badge">${ICON.pin}${escapeHtml(notes || 'Local service area')}</span>`;
+  return `<span class="area-badge">${ICON.pin}${escapeHtml((notes || 'Local service area').replace(/\s+,/g, ','))}</span>`;
 }
 function responseBadgeHtml(v){
   const stat = responseStats[v.vendor_id];
@@ -1770,7 +1785,7 @@ function renderVendors(){
           </div>
           <div style="margin-top:4px;">${areaBadgeHtml(v)}</div>
           <div class="vendor-rating">
-            <span class="stars">${starString(v.average_rating)}</span>
+            ${v.total_reviews>0?`<span class="stars">${starString(v.average_rating)}</span>`:''}
             <span>${v.total_reviews>0 ? Number(v.average_rating).toFixed(1)+' ('+v.total_reviews+' review'+(v.total_reviews===1?'':'s')+')' : 'No reviews yet'}</span>
           </div>
           ${responseBadgeHtml(v)}
@@ -1785,7 +1800,7 @@ function renderVendors(){
             ${currentProfile && v.claimed_by_vendor_id === currentProfile.id ? `<button data-edit-vendor="${v.vendor_id}">${ICON.edit}Edit listing</button>` : ''}
             ${currentProfile && v.claimed_by_vendor_id === currentProfile.id ? `<button data-delete-my-vendor="${v.vendor_id}" style="color:#B3181E;">${ICON.trash}Delete listing</button>` : ''}
             ${currentProfile && v.claimed_by_vendor_id === currentProfile.id && v.account_tier!=='pro' && !HIDE_PAYMENTS ? `<button data-upgrade-pro="${v.vendor_id}" style="color:var(--gold); border-color:var(--gold);">${ICON.star}Upgrade to Pro</button>` : ''}
-            <button data-share="${v.vendor_id}">${ICON.share}Share</button>
+            <button data-share="${v.vendor_id}" aria-label="Share">${ICON.share}<span class="act-lbl">Share</span></button>
             <a href="mailto:Fieldprovisionsapp@gmail.com?subject=${encodeURIComponent('Report vendor: '+v.business_name)}&body=${encodeURIComponent('Vendor: '+v.business_name+' ('+v.vendor_id+')\n\nReason for reporting:\n')}" style="color:var(--muted);">${ICON.flag}Report</a>
           </div>
           <label class="vendor-select-wrap"><input type="checkbox" data-select="${v.vendor_id}" ${selectedVendorIds.has(v.vendor_id)?'checked':''}> Add to group quote</label>
