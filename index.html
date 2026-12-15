@@ -645,6 +645,8 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
   a:focus-visible, button:focus-visible, summary:focus-visible, [tabindex]:focus-visible, .vendor-name:focus-visible{outline:3px solid #1F5FBF; outline-offset:2px;}
   input:focus-visible, select:focus-visible, textarea:focus-visible{outline:3px solid #1F5FBF; outline-offset:1px;}
   @media (prefers-reduced-motion: reduce){ *, *::before, *::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important;} }
+  .guide-toggle button{color:#3F444A;}
+  .guide-toggle button.active{color:#fff;}
 </style>
 </head>
 <body>
@@ -740,6 +742,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     <a id="about-link">About &amp; Help</a> ·
     <a id="terms-link">Terms of Service</a> ·
     <a id="privacy-link">Privacy Policy</a> ·
+    <a id="a11y-link">Accessibility</a> ·
     <a href="mailto:Fieldprovisionsapp@gmail.com">Contact</a><span id="admin-sep" style="display:none"> ·</span>
     <a id="admin-link" style="display:none">Admin</a>
   </div>
@@ -822,7 +825,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     </div>
     <div class="field"><label>Confirm New Password</label>
       <div class="pw-wrap">
-        <input id="np-password-confirm" type="password">
+        <input id="np-password-confirm" type="password" aria-label="Confirm new password">
         <button type="button" class="pw-toggle" data-toggle-pw="np-password-confirm">Show</button>
       </div>
     </div>
@@ -916,8 +919,8 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
   <div class="dlg-head"><h3>Request a Quote</h3></div>
   <div class="dlg-body">
     <div class="row2">
-      <div class="field"><label>Sport</label><select id="q-sport"></select></div>
-      <div class="field"><label>Needed By</label><input id="q-needed" type="date"></div>
+      <div class="field"><label>Sport</label><select id="q-sport" aria-label="Sport"></select></div>
+      <div class="field"><label>Needed By</label><input id="q-needed" type="date" aria-label="Needed by date"></div>
     </div>
     <div class="field"><label>What do you need?</label><textarea id="q-details" placeholder="Tell the vendor what you're looking for"></textarea></div>
     <div class="field"><label>Budget ($, optional)</label><input id="q-budget" type="number" placeholder="500"></div>
@@ -999,6 +1002,21 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
 </dialog>
 
 <!-- PRIVACY DIALOG -->
+<dialog id="a11y-dialog" style="width:min(94vw,640px);">
+  <div class="dlg-head"><h3>Accessibility Statement</h3></div>
+  <div class="dlg-body legal-text">
+    <p>Field Provisions is committed to making our website and app usable by everyone, including people with disabilities. We work to meet the Web Content Accessibility Guidelines (WCAG) 2.1, Level AA.</p>
+    <h4>What we do</h4>
+    <p>We test our pages with automated accessibility tools, keep text readable against its background, label form fields and buttons for screen readers, support keyboard navigation, and respect your device&rsquo;s reduced-motion setting.</p>
+    <h4>We are still improving</h4>
+    <p>Accessibility is ongoing work, and some parts of the site may not yet be fully accessible. Some features, such as secure payment pages, are provided by third parties.</p>
+    <h4>Tell us about a problem</h4>
+    <p>If you have trouble using any part of Field Provisions, or need information in another format, email <a href="mailto:Fieldprovisionsapp@gmail.com">Fieldprovisionsapp@gmail.com</a>. Tell us the page and what happened, and we will work to fix it and respond within 5 business days.</p>
+    <p style="color:var(--muted); font-size:12px;">Last updated: December 14, 2026</p>
+  </div>
+  <div class="dlg-foot"><button class="btn forest" id="a11y-close">Close</button></div>
+</dialog>
+
 <dialog id="privacy-dialog" style="width:min(94vw,640px);">
   <div class="dlg-head"><h3>Privacy Policy</h3></div>
   <div class="dlg-body legal-text">
@@ -2976,6 +2994,25 @@ window.addEventListener('unhandledrejection', function(e){
   btn.addEventListener('click',()=>{ const o=tb.classList.toggle('open'); btn.setAttribute('aria-expanded',o); });
   tb.addEventListener('change',refresh);
   document.addEventListener('click',e=>{ if(e.target && e.target.id==='clear-filters-btn') setTimeout(refresh,50); });
+})();
+
+// Accessibility statement + keyboard support for clickable non-button elements
+document.getElementById('a11y-link').onclick = ()=>document.getElementById('a11y-dialog').showModal();
+document.getElementById('a11y-close').onclick = ()=>document.getElementById('a11y-dialog').close();
+(function(){
+  const SEL = 'a:not([href]), [data-detail], .reviews-toggle, [data-toggle]';
+  function enhance(root){
+    root.querySelectorAll(SEL).forEach(el=>{
+      if(el.dataset.kbd) return; if(!el.textContent.trim() && !el.getAttribute('aria-label')) return; el.dataset.kbd='1';
+      if(!el.hasAttribute('role')) el.setAttribute('role','button');
+      if(!el.hasAttribute('tabindex')) el.setAttribute('tabindex','0');
+    });
+  }
+  document.addEventListener('keydown',e=>{
+    if((e.key==='Enter'||e.key===' ') && e.target && e.target.dataset && e.target.dataset.kbd){ e.preventDefault(); e.target.click(); }
+  });
+  enhance(document);
+  new MutationObserver(()=>enhance(document)).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>
