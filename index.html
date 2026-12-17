@@ -662,6 +662,20 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     .how-it-works .hiw-mission{margin-bottom:8px;}
     .how-it-works .hiw-sub{margin-top:0;}
   }
+
+  /* Desktop card spacing */
+  @media (min-width:641px){
+    .vendor-top{gap:20px; padding:24px 26px;}
+    .vendor-top > .vendor-logo{width:72px; height:72px; flex-shrink:0;}
+    .vendor-name{font-size:22px; margin:0 0 10px; padding-right:56px;}
+    .tag-row{margin:0 0 12px; gap:6px;}
+    .vendor-body > div[style*="margin-top:4px"]{margin:0 0 12px !important;}
+    .vendor-rating{margin-bottom:10px;}
+    .vendor-desc{margin-bottom:16px; font-size:14.5px; line-height:1.55;}
+    .vendor-actions{margin-top:4px; gap:8px 6px;}
+    .vendor-actions .primary{flex:0 0 auto; min-width:180px; margin-right:4px;}
+    .vendor-select-wrap{margin-top:16px;}
+  }
 </style>
 </head>
 <body>
@@ -695,14 +709,14 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
   <div class="view active" id="view-vendors">
     <div class="how-it-works" id="how-it-works">
       <button type="button" class="hiw-close" id="hiw-close" aria-label="Dismiss">✕</button>
-      <div class="hiw-mission">Built by a coach.<span class="hiw-mission-rest">Find vendors beyond your zip code and compare quotes, all in one place.</span></div>
+      <div class="hiw-mission">Built by a coach.<span class="hiw-mission-rest">Find team vendors, near and far, and compare quotes in one place.</span></div>
       <div class="hiw-sub"><strong>Free for coaches.</strong> Real reviews from other coaches.</div>
       <div class="hiw-steps">
         <div class="hiw-step"><span class="hiw-num">1</span><div><div class="hiw-title">Browse vendors</div><div class="hiw-text">Filter by category, sport and service area.</div></div></div>
         <div class="hiw-step"><span class="hiw-num">2</span><div><div class="hiw-title">Request quotes</div><div class="hiw-text">Pick one or more vendors and send a request in a few taps.</div></div></div>
         <div class="hiw-step"><span class="hiw-num">3</span><div><div class="hiw-title">Compare &amp; connect</div><div class="hiw-text">Vendors reply to you directly. Choose the best fit.</div></div></div>
       </div>
-      <details class="hiw-why"><summary>Why I built this</summary><div class="hiw-story">I&rsquo;m a coach, and I got tired of hunting for vendors one at a time. I figured I&rsquo;d get better prices and better equipment by reaching vendors outside my area. So I built Field Provisions: send one request and vendors send you quotes.</div></details>
+      <details class="hiw-why"><summary>Why I built this</summary><div class="hiw-story">I&rsquo;m a coach, and I built Field Provisions to make it easier for coaches and vendors to find each other. Coaches send one request and get quotes. Vendors, big or small, local or national, get in front of coaches they might never reach.</div></details>
     </div>
     <div class="toolbar">
       <div class="search-wrap">
