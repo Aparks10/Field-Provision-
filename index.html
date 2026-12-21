@@ -3001,42 +3001,47 @@ async function renderAdminPanel(){
     </tr>`).join('');
 
   // Usage summary (counts only; any query that fails just shows a dash)
-  const weekAgo = new Date(Date.now() - 7*86400000).toISOString();
+  const weekAgo = Date.now() - 7*86400000;
   const cnt = async (q)=>{ try{ const {count,error} = await q; return error ? '—' : (count ?? 0); }catch(e){ return '—'; } };
   const me = currentProfile && currentProfile.id;
-  // Real people only: leaves out me and the sample accounts made for Apple's review (demo.*@...)
-  const noMeP = q => { if(!adminHideMine) return q; q = q.not('email','ilike','demo.%'); return me ? q.neq('id', me) : q; };
-  const noMeQ = q => (adminHideMine && me) ? q.neq('requester_id', me) : q;
-  const [nAccts, nAcctsWk, nReqs, nReqsWk, nResp, nReviews, nCoaches, nVendorAccts, recentRes] = await Promise.all([
-    cnt(noMeP(supabaseClient.from('profiles').select('*',{count:'exact',head:true}))),
-    cnt(noMeP(supabaseClient.from('profiles').select('*',{count:'exact',head:true}).gte('created_at',weekAgo))),
-    cnt(noMeQ(supabaseClient.from('quote_requests').select('*',{count:'exact',head:true}))),
-    cnt(noMeQ(supabaseClient.from('quote_requests').select('*',{count:'exact',head:true}).gte('created_at',weekAgo))),
-    cnt(noMeQ(supabaseClient.from('quote_requests').select('*',{count:'exact',head:true}).eq('status','responded'))),
-    cnt(supabaseClient.from('reviews').select('*',{count:'exact',head:true})),
-    cnt(noMeP(supabaseClient.from('profiles').select('*',{count:'exact',head:true}).eq('user_role','coach'))),
-    cnt(noMeP(supabaseClient.from('profiles').select('*',{count:'exact',head:true}).eq('user_role','vendor'))),
-    (async()=>{ try{ const r = await noMeP(supabaseClient.from('profiles').select('full_name,email,user_role,school_or_organization,created_at').order('created_at',{ascending:false}).limit(15)); return r.error ? [] : (r.data||[]); }catch(e){ return []; } })()
-  ]);
-  // Week-by-week history (last 8 weeks, Monday to Sunday), built from sign-up and request dates
-  let weekRowsHtml = '';
+  // Accounts marked "Test" (saved on this device). Starts with Angel's two known test names.
+  const SEED_TEST = ['taylor reed','morgan ellis'];
+  let testMap = {}; try{ testMap = JSON.parse(localStorage.getItem('fp_admin_test') || '{}') || {}; }catch(e){}
+  const isTest = r => (r.id === me) || /^demo\./i.test(r.email||'') || (r.id in testMap ? !!testMap[r.id] : SEED_TEST.includes(String(r.full_name||'').trim().toLowerCase()));
+  let allProfiles = [], allReqs = [], profErr = false;
   try{
     const [pr, qr] = await Promise.all([
-      noMeP(supabaseClient.from('profiles').select('user_role,created_at').order('created_at',{ascending:false}).limit(5000)),
-      noMeQ(supabaseClient.from('quote_requests').select('status,created_at').order('created_at',{ascending:false}).limit(5000))
+      supabaseClient.from('profiles').select('id,full_name,email,user_role,school_or_organization,created_at').order('created_at',{ascending:false}).limit(5000),
+      supabaseClient.from('quote_requests').select('requester_id,status,created_at').order('created_at',{ascending:false}).limit(5000)
     ]);
-    const mon = d=>{ const x=new Date(d); x.setHours(0,0,0,0); const k=(x.getDay()+6)%7; x.setDate(x.getDate()-k); return x.getTime(); };
-    const thisMon = mon(Date.now());
-    const weeks = Array.from({length:8},(_,i)=>{ const t=new Date(thisMon); t.setDate(t.getDate()-7*i); return {start:t.getTime(), coach:0, vendor:0, reqs:0, resp:0}; });
-    const slot = d=>{ const m=mon(d); return weeks.find(w=>w.start===m); };
-    (pr.data||[]).forEach(r=>{ const w=slot(r.created_at); if(w){ if(r.user_role==='vendor') w.vendor++; else w.coach++; } });
-    (qr.data||[]).forEach(r=>{ const w=slot(r.created_at); if(w){ w.reqs++; if(r.status==='responded') w.resp++; } });
-    const arrow=(cur,prev)=> cur>prev ? ' <span style="color:#2C6B2F;">&#9650;</span>' : (cur<prev ? ' <span style="color:#B3181E;">&#9660;</span>' : '');
-    weekRowsHtml = weeks.map((w,i)=>{ const pv=weeks[i+1]||{coach:0,vendor:0,reqs:0};
-      const lbl = new Date(w.start).toLocaleDateString(undefined,{month:'short',day:'numeric'}) + (i===0?' (this week)':'');
-      return `<tr><td>${lbl}</td><td>${w.coach}${arrow(w.coach,pv.coach)}</td><td>${w.vendor}${arrow(w.vendor,pv.vendor)}</td><td>${w.reqs}${arrow(w.reqs,pv.reqs)}</td><td>${w.resp}</td></tr>`; }).join('');
-  }catch(e){ weekRowsHtml=''; }
-  const recentRows = (recentRes||[]).map(r=>`<tr><td>${escapeHtml(r.full_name||'(no name)')}<br><span style="color:var(--muted); font-size:11px;">${escapeHtml(r.email||'')}</span></td><td>${escapeHtml(r.user_role||'')}</td><td>${escapeHtml(r.school_or_organization||'')}</td><td style="font-size:11px; color:var(--muted);">${r.created_at ? new Date(r.created_at).toLocaleDateString() : ''}</td></tr>`).join('');
+    if(pr.error) profErr = true; else allProfiles = pr.data || [];
+    allReqs = qr.error ? [] : (qr.data || []);
+  }catch(e){ profErr = true; }
+  const testIds = new Set(allProfiles.filter(isTest).map(r=>r.id));
+  const real = adminHideMine ? allProfiles.filter(r=>!testIds.has(r.id)) : allProfiles;
+  const realReqs = adminHideMine ? allReqs.filter(r=>!testIds.has(r.requester_id)) : allReqs;
+  const D = profErr ? '—' : null;
+  const nAccts = D ?? real.length;
+  const nAcctsWk = D ?? real.filter(r=>new Date(r.created_at).getTime() >= weekAgo).length;
+  const nCoaches = D ?? real.filter(r=>r.user_role==='coach').length;
+  const nVendorAccts = D ?? real.filter(r=>r.user_role==='vendor').length;
+  const nReqs = realReqs.length;
+  const nReqsWk = realReqs.filter(r=>new Date(r.created_at).getTime() >= weekAgo).length;
+  const nResp = realReqs.filter(r=>r.status==='responded').length;
+  const nReviews = await cnt(supabaseClient.from('reviews').select('*',{count:'exact',head:true}));
+  // Week-by-week history (last 8 weeks, Monday to Sunday)
+  const mon = d=>{ const x=new Date(d); x.setHours(0,0,0,0); const k=(x.getDay()+6)%7; x.setDate(x.getDate()-k); return x.getTime(); };
+  const thisMon = mon(Date.now());
+  const weeks = Array.from({length:8},(_,i)=>{ const t=new Date(thisMon); t.setDate(t.getDate()-7*i); return {start:t.getTime(), coach:0, vendor:0, reqs:0, resp:0}; });
+  const slot = d=>{ const m=mon(d); return weeks.find(w=>w.start===m); };
+  real.forEach(r=>{ const w=slot(r.created_at); if(w){ if(r.user_role==='vendor') w.vendor++; else w.coach++; } });
+  realReqs.forEach(r=>{ const w=slot(r.created_at); if(w){ w.reqs++; if(r.status==='responded') w.resp++; } });
+  const arrow=(cur,prev)=> cur>prev ? ' <span style="color:#2C6B2F;">&#9650;</span>' : (cur<prev ? ' <span style="color:#B3181E;">&#9660;</span>' : '');
+  const weekRowsHtml = weeks.map((w,i)=>{ const pv=weeks[i+1]||{coach:0,vendor:0,reqs:0};
+    const lbl = new Date(w.start).toLocaleDateString(undefined,{month:'short',day:'numeric'}) + (i===0?' (this week)':'');
+    return `<tr><td>${lbl}</td><td>${w.coach}${arrow(w.coach,pv.coach)}</td><td>${w.vendor}${arrow(w.vendor,pv.vendor)}</td><td>${w.reqs}${arrow(w.reqs,pv.reqs)}</td><td>${w.resp}</td></tr>`; }).join('');
+  // Newest sign-ups (everyone except you), each with a "Test" tick that leaves that account out of the counts
+  const recentRows = allProfiles.filter(r=>r.id!==me).slice(0,25).map(r=>`<tr><td>${escapeHtml(r.full_name||'(no name)')}<br><span style="color:var(--muted); font-size:11px;">${escapeHtml(r.email||'')}</span></td><td>${escapeHtml(r.user_role||'')}</td><td>${escapeHtml(r.school_or_organization||'')}</td><td style="font-size:11px; color:var(--muted);">${r.created_at ? new Date(r.created_at).toLocaleDateString() : ''}</td><td><label style="display:flex; gap:6px; align-items:center;"><input type="checkbox" data-testacct="${r.id}" ${testIds.has(r.id)?'checked':''}> <span>Test</span></label></td></tr>`).join('');
   const proCount = vendors.filter(v=>v.account_tier==='pro').length;
   const lastReq = (qrData && qrData[0] && qrData[0].created_at) ? new Date(qrData[0].created_at).toLocaleString() : 'none yet';
   const tile = (n,l)=>`<div class="admin-tile"><div class="admin-num">${n}</div><div class="admin-lbl">${l}</div></div>`;
@@ -3052,7 +3057,7 @@ async function renderAdminPanel(){
       </div>
       <div style="color:var(--muted); font-size:12px; margin-top:8px;">Last quote request: ${lastReq}. </div>
       <div style="color:var(--muted); font-size:12px; margin-top:6px;">&ldquo;Vendors listed&rdquo; counts listings in the directory. &ldquo;Vendor accounts&rdquo; counts people who signed up as a vendor. They can differ, since you added some listings yourself.</div>
-      <label style="display:flex; gap:8px; align-items:center; font-size:13px; margin-top:8px; cursor:pointer;"><input type="checkbox" ${adminHideMine?'checked':''} onchange="adminHideMine=this.checked; renderAdminPanel();"> Leave out my own account (${adminHideMine?'counts show other people only':'counts include me'})</label>
+      <label style="display:flex; gap:8px; align-items:center; font-size:13px; margin-top:8px; cursor:pointer;"><input type="checkbox" ${adminHideMine?'checked':''} onchange="adminHideMine=this.checked; renderAdminPanel();"> Leave out my own account (${adminHideMine?'test accounts are left out':'test accounts are included'})</label>
     </div>`;
 
   body.innerHTML = `
@@ -3063,13 +3068,13 @@ async function renderAdminPanel(){
         <thead><tr><th>Week of</th><th>New coaches</th><th>New vendors</th><th>Quote requests</th><th>Replied</th></tr></thead>
         <tbody>${weekRowsHtml || '<tr><td colspan="5" style="color:var(--muted);">Not available</td></tr>'}</tbody>
       </table>
-      <div style="color:var(--muted); font-size:12px; margin-top:6px;">&#9650; means more than the week before. Weeks run Monday to Sunday. Your own account and the sample accounts are left out.</div>
+      <div style="color:var(--muted); font-size:12px; margin-top:6px;">&#9650; means more than the week before. Weeks run Monday to Sunday. Accounts ticked Test (and your own) are left out.</div>
     </div>
     <div class="admin-section">
       <h4>Newest sign-ups</h4>
       <table class="admin-table">
-        <thead><tr><th>Name</th><th>Role</th><th>Organization</th><th>Joined</th></tr></thead>
-        <tbody>${recentRows || '<tr><td colspan="4" style="color:var(--muted);">No sign-ups yet</td></tr>'}</tbody>
+        <thead><tr><th>Name</th><th>Role</th><th>Organization</th><th>Joined</th><th>Test account?</th></tr></thead>
+        <tbody>${recentRows || '<tr><td colspan="5" style="color:var(--muted);">No sign-ups yet</td></tr>'}</tbody>
       </table>
     </div>
     <div class="admin-section">
@@ -3282,6 +3287,15 @@ document.getElementById('a11y-close').onclick = ()=>document.getElementById('a11
   }); }
   new MutationObserver(label).observe(box,{childList:true});
 })();
+
+// Admin: tick "Test" on an account to leave it out of the counts (remembered on this device)
+document.getElementById('admin-panel-body').addEventListener('change',e=>{
+  const c=e.target.closest && e.target.closest('[data-testacct]'); if(!c) return;
+  let m={}; try{ m=JSON.parse(localStorage.getItem('fp_admin_test')||'{}')||{}; }catch(_){}
+  m[c.dataset.testacct]=c.checked;
+  try{ localStorage.setItem('fp_admin_test', JSON.stringify(m)); }catch(_){}
+  renderAdminPanel();
+});
 </script>
 </body>
 </html>
