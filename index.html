@@ -775,6 +775,16 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     .toolbar .clear-all{grid-column:1/-1; grid-row:6; justify-self:end;}
     .toolbar:not(.open) .clear-all{display:none;}
   }
+
+  /* Phones: slimmer intro box so vendors show sooner */
+  @media (max-width:640px){
+    .how-it-works{padding:12px 40px 8px 16px !important; margin-bottom:10px !important;}
+    .how-it-works .hiw-mission{font-size:21px !important; line-height:1.15; margin:0 0 4px !important; padding:0 !important; border:0 !important;}
+    .how-it-works .hiw-mission-rest{font-size:14.5px !important; line-height:1.35; margin-top:4px !important;}
+    .how-it-works .hiw-sub{font-size:13.5px !important; line-height:1.35; margin:6px 0 0 !important;}
+    .how-it-works .hiw-why{margin-top:6px !important; padding-top:2px !important; border-top:0 !important;}
+    .how-it-works .hiw-why summary{min-height:36px; display:inline-flex; align-items:center; font-size:12.5px;}
+  }
 </style>
 </head>
 <body>
