@@ -741,6 +741,40 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     .vendor-select-wrap{margin-top:4px; padding-top:6px;}
     .vendor-select-wrap input[type=checkbox]{margin:0;}
   }
+
+  /* Vendor detail page keeps its full action row (the compact icon row is for list cards only) */
+  @media (max-width:640px){
+    #vendor-detail-body .vendor-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px !important;}
+    #vendor-detail-body .vendor-actions .primary{flex:1 1 100%; width:auto; height:auto; font-size:inherit; white-space:normal; order:-1;}
+    #vendor-detail-body .vendor-actions a[data-track], #vendor-detail-body .vendor-actions button[data-share]{flex:0 0 auto; width:auto; height:auto; padding:8px 12px; font-size:inherit; gap:6px; border:0; background:none; border-radius:0; order:0; justify-content:flex-start;}
+    #vendor-detail-body .vendor-actions a[data-track="website"], #vendor-detail-body .vendor-actions button[data-review]{display:inline-flex;}
+    #vendor-detail-body .act-lbl{display:inline;}
+  }
+
+  /* Card rows: no automatic grid gap, explicit small spacing instead */
+  @media (max-width:640px){
+    #vendors-list .vendor-top{row-gap:0;}
+    #vendors-list .vendor-top .vendor-body > .tag-row{margin-top:10px;}
+    #vendors-list .vendor-top .vendor-body > div[style*="margin-top:4px"]{margin-top:8px !important;}
+    #vendors-list .vendor-desc{margin-top:8px; margin-bottom:0;}
+    #vendors-list .desc-more{margin:2px 0 0; min-height:28px;}
+    #vendors-list .vendor-top .vendor-body > .vendor-actions{margin-top:10px;}
+    #vendors-list .vendor-select-wrap{margin-top:10px; padding-top:10px;}
+    #vendors-list .report-line{margin:2px 0 0; padding-bottom:12px;}
+  }
+
+  @media (max-width:640px){ #vendor-detail-body .vendor-actions .primary{min-height:46px; padding:12px 16px; font-size:16px;} }
+
+  /* Search bar: magnifier icon, clear button, Clear all filters */
+  .search-wrap .search-ico{position:absolute; left:12px; top:50%; transform:translateY(-50%); width:18px; height:18px; color:#4A5056; pointer-events:none;}
+  .search-wrap input{padding-left:38px !important;}
+  #clear-search{width:32px; height:32px; line-height:1; text-align:center; color:#4A5056;}
+  .clear-all{background:none; border:0; color:var(--forest-dark); font-weight:700; font-size:14px; text-decoration:underline; cursor:pointer; padding:8px 4px; min-height:36px;}
+  .clear-all[hidden]{display:none;}
+  @media (max-width:640px){
+    .toolbar .clear-all{grid-column:1/-1; grid-row:6; justify-self:end;}
+    .toolbar:not(.open) .clear-all{display:none;}
+  }
 </style>
 </head>
 <body>
@@ -785,7 +819,8 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     </div>
     <div class="toolbar">
       <div class="search-wrap">
-        <input type="text" id="vendor-search" aria-label="Search vendors and categories" name="fp-search-9x2" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search vendors, categories...">
+        <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="text" id="vendor-search" aria-label="Search vendors and categories" name="fp-search-9x2" autocomplete="off" readonly onfocus="this.removeAttribute('readonly')" placeholder="Search vendors">
         <button type="button" id="clear-search" title="Clear search" aria-label="Clear search" style="display:none;">✕</button>
       </div>
       <button type="button" class="btn ghost" id="filters-toggle" aria-expanded="false">Filters</button>
@@ -797,6 +832,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
         <option value="local">Local service area</option>
       </select>
       <label class="fav-filter"><input type="checkbox" id="fav-filter-check"> <svg class="ico" viewBox="0 0 24 24" aria-hidden="true" style="color:#B3362B"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg> Favorites only</label>
+      <button type="button" id="clear-all-filters" class="clear-all" hidden>Clear all filters</button>
       <select id="sort-select" class="sort-select" aria-label="Sort vendors">
         <option value="">Sort: Best match</option>
         <option value="rating">Sort: Top rated</option>
@@ -3115,10 +3151,18 @@ window.addEventListener('unhandledrejection', function(e){
     let n=ids.filter(id=>{const e=document.getElementById(id); return e && e.value;}).length;
     const fav=document.getElementById('fav-filter-check'); if(fav && fav.checked) n++;
     btn.textContent = n ? 'Filters ('+n+')' : 'Filters';
+    const ca=document.getElementById('clear-all-filters'); if(ca) ca.hidden = !n;
     btn.classList.toggle('has-active', n>0);
   }
   btn.addEventListener('click',()=>{ const o=tb.classList.toggle('open'); btn.setAttribute('aria-expanded',o); });
   tb.addEventListener('change',refresh);
+  const ca=document.getElementById('clear-all-filters');
+  if(ca) ca.addEventListener('click',()=>{
+    ids.forEach(id=>{document.getElementById(id).value='';});
+    const fav=document.getElementById('fav-filter-check'); if(fav) fav.checked=false;
+    renderVendors(); refresh();
+  });
+  refresh();
   document.addEventListener('click',e=>{ if(e.target && e.target.id==='clear-filters-btn') setTimeout(refresh,50); });
 })();
 
