@@ -785,6 +785,19 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     .how-it-works .hiw-why{margin-top:6px !important; padding-top:2px !important; border-top:0 !important;}
     .how-it-works .hiw-why summary{min-height:36px; display:inline-flex; align-items:center; font-size:12.5px;}
   }
+
+  /* Admin tables stack into readable rows on phones */
+  @media (max-width:640px){
+    .admin-table thead{display:none;}
+    .admin-table, .admin-table tbody{display:block; width:100%;}
+    .admin-table tr{display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; padding:12px 0; border-bottom:1px solid var(--line);}
+    .admin-table td{display:flex; flex-direction:column; align-items:flex-start; gap:2px; border:0 !important; padding:2px 0 !important; min-width:0; max-width:none !important;}
+    .admin-table td:first-child{grid-column:1/-1; font-weight:700; font-size:15px;}
+    .admin-table td[data-label]:not(:first-child)::before{content:attr(data-label); font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:#4A5056; font-weight:700;}
+    .admin-table td:last-child{grid-column:1/-1; align-items:flex-start;}
+    .admin-table input[type=checkbox]{width:22px; height:22px;}
+    .admin-table button.del{padding:8px 0; min-height:36px;}
+  }
 </style>
 </head>
 <body>
@@ -2811,7 +2824,7 @@ function statsCardHtml(v, s){
 }
 async function buildStatsHtml(myVendors){
   if(!configured || !myVendors || !myVendors.length) return '';
-  if(HIDE_PAYMENTS) return '';   // v1.0 iOS app: vendor Pro tools are web-only until in-app purchase ships
+  // iOS 1.0 app: vendors still see their numbers; locked tiles and upgrade prompts are hidden there (.no-ios-app).
   const blocks = await Promise.all(myVendors.map(async v=>{
     try{
       const { data, error } = await supabaseClient.rpc('vendor_stats', {p_vendor_id: v.vendor_id, p_days: 30});
@@ -2948,6 +2961,7 @@ document.getElementById('admin-link').onclick = async (e)=>{
   document.getElementById('admin-panel-dialog').showModal();
 };
 
+let adminHideMine = true;
 async function renderAdminPanel(){
   const body = document.getElementById('admin-panel-body');
   const vendorRows = vendors.slice().sort((a,b)=>a.business_name.localeCompare(b.business_name)).map(v=>`
@@ -2989,14 +3003,40 @@ async function renderAdminPanel(){
   // Usage summary (counts only; any query that fails just shows a dash)
   const weekAgo = new Date(Date.now() - 7*86400000).toISOString();
   const cnt = async (q)=>{ try{ const {count,error} = await q; return error ? '—' : (count ?? 0); }catch(e){ return '—'; } };
-  const [nAccts, nAcctsWk, nReqs, nReqsWk, nResp, nReviews] = await Promise.all([
-    cnt(supabaseClient.from('profiles').select('*',{count:'exact',head:true})),
-    cnt(supabaseClient.from('profiles').select('*',{count:'exact',head:true}).gte('created_at',weekAgo)),
-    cnt(supabaseClient.from('quote_requests').select('*',{count:'exact',head:true})),
-    cnt(supabaseClient.from('quote_requests').select('*',{count:'exact',head:true}).gte('created_at',weekAgo)),
-    cnt(supabaseClient.from('quote_requests').select('*',{count:'exact',head:true}).eq('status','responded')),
-    cnt(supabaseClient.from('reviews').select('*',{count:'exact',head:true}))
+  const me = currentProfile && currentProfile.id;
+  // Real people only: leaves out me and the sample accounts made for Apple's review (demo.*@...)
+  const noMeP = q => { if(!adminHideMine) return q; q = q.not('email','ilike','demo.%'); return me ? q.neq('id', me) : q; };
+  const noMeQ = q => (adminHideMine && me) ? q.neq('requester_id', me) : q;
+  const [nAccts, nAcctsWk, nReqs, nReqsWk, nResp, nReviews, nCoaches, nVendorAccts, recentRes] = await Promise.all([
+    cnt(noMeP(supabaseClient.from('profiles').select('*',{count:'exact',head:true}))),
+    cnt(noMeP(supabaseClient.from('profiles').select('*',{count:'exact',head:true}).gte('created_at',weekAgo))),
+    cnt(noMeQ(supabaseClient.from('quote_requests').select('*',{count:'exact',head:true}))),
+    cnt(noMeQ(supabaseClient.from('quote_requests').select('*',{count:'exact',head:true}).gte('created_at',weekAgo))),
+    cnt(noMeQ(supabaseClient.from('quote_requests').select('*',{count:'exact',head:true}).eq('status','responded'))),
+    cnt(supabaseClient.from('reviews').select('*',{count:'exact',head:true})),
+    cnt(noMeP(supabaseClient.from('profiles').select('*',{count:'exact',head:true}).eq('user_role','coach'))),
+    cnt(noMeP(supabaseClient.from('profiles').select('*',{count:'exact',head:true}).eq('user_role','vendor'))),
+    (async()=>{ try{ const r = await noMeP(supabaseClient.from('profiles').select('full_name,email,user_role,school_or_organization,created_at').order('created_at',{ascending:false}).limit(15)); return r.error ? [] : (r.data||[]); }catch(e){ return []; } })()
   ]);
+  // Week-by-week history (last 8 weeks, Monday to Sunday), built from sign-up and request dates
+  let weekRowsHtml = '';
+  try{
+    const [pr, qr] = await Promise.all([
+      noMeP(supabaseClient.from('profiles').select('user_role,created_at').order('created_at',{ascending:false}).limit(5000)),
+      noMeQ(supabaseClient.from('quote_requests').select('status,created_at').order('created_at',{ascending:false}).limit(5000))
+    ]);
+    const mon = d=>{ const x=new Date(d); x.setHours(0,0,0,0); const k=(x.getDay()+6)%7; x.setDate(x.getDate()-k); return x.getTime(); };
+    const thisMon = mon(Date.now());
+    const weeks = Array.from({length:8},(_,i)=>{ const t=new Date(thisMon); t.setDate(t.getDate()-7*i); return {start:t.getTime(), coach:0, vendor:0, reqs:0, resp:0}; });
+    const slot = d=>{ const m=mon(d); return weeks.find(w=>w.start===m); };
+    (pr.data||[]).forEach(r=>{ const w=slot(r.created_at); if(w){ if(r.user_role==='vendor') w.vendor++; else w.coach++; } });
+    (qr.data||[]).forEach(r=>{ const w=slot(r.created_at); if(w){ w.reqs++; if(r.status==='responded') w.resp++; } });
+    const arrow=(cur,prev)=> cur>prev ? ' <span style="color:#2C6B2F;">&#9650;</span>' : (cur<prev ? ' <span style="color:#B3181E;">&#9660;</span>' : '');
+    weekRowsHtml = weeks.map((w,i)=>{ const pv=weeks[i+1]||{coach:0,vendor:0,reqs:0};
+      const lbl = new Date(w.start).toLocaleDateString(undefined,{month:'short',day:'numeric'}) + (i===0?' (this week)':'');
+      return `<tr><td>${lbl}</td><td>${w.coach}${arrow(w.coach,pv.coach)}</td><td>${w.vendor}${arrow(w.vendor,pv.vendor)}</td><td>${w.reqs}${arrow(w.reqs,pv.reqs)}</td><td>${w.resp}</td></tr>`; }).join('');
+  }catch(e){ weekRowsHtml=''; }
+  const recentRows = (recentRes||[]).map(r=>`<tr><td>${escapeHtml(r.full_name||'(no name)')}<br><span style="color:var(--muted); font-size:11px;">${escapeHtml(r.email||'')}</span></td><td>${escapeHtml(r.user_role||'')}</td><td>${escapeHtml(r.school_or_organization||'')}</td><td style="font-size:11px; color:var(--muted);">${r.created_at ? new Date(r.created_at).toLocaleDateString() : ''}</td></tr>`).join('');
   const proCount = vendors.filter(v=>v.account_tier==='pro').length;
   const lastReq = (qrData && qrData[0] && qrData[0].created_at) ? new Date(qrData[0].created_at).toLocaleString() : 'none yet';
   const tile = (n,l)=>`<div class="admin-tile"><div class="admin-num">${n}</div><div class="admin-lbl">${l}</div></div>`;
@@ -3004,16 +3044,34 @@ async function renderAdminPanel(){
     <div class="admin-section">
       <h4>At a glance</h4>
       <div class="admin-tiles">
-        ${tile(nAccts,'Accounts')}${tile(nAcctsWk,'New (7 days)')}
+        ${tile(nCoaches,'Coaches signed up')}${tile(nVendorAccts,'Vendor accounts')}
+        ${tile(nAccts,'All accounts')}${tile(nAcctsWk,'New (7 days)')}
         ${tile(vendors.length,'Vendors listed')}${tile(proCount,'Pro vendors')}
         ${tile(nReqs,'Quote requests')}${tile(nReqsWk,'Requests (7 days)')}
         ${tile(nResp,'Marked responded')}${tile(nReviews,'Reviews')}
       </div>
-      <div style="color:var(--muted); font-size:12px; margin-top:8px;">Last quote request: ${lastReq}. Your own test accounts are included in these counts.</div>
+      <div style="color:var(--muted); font-size:12px; margin-top:8px;">Last quote request: ${lastReq}. </div>
+      <div style="color:var(--muted); font-size:12px; margin-top:6px;">&ldquo;Vendors listed&rdquo; counts listings in the directory. &ldquo;Vendor accounts&rdquo; counts people who signed up as a vendor. They can differ, since you added some listings yourself.</div>
+      <label style="display:flex; gap:8px; align-items:center; font-size:13px; margin-top:8px; cursor:pointer;"><input type="checkbox" ${adminHideMine?'checked':''} onchange="adminHideMine=this.checked; renderAdminPanel();"> Leave out my own account (${adminHideMine?'counts show other people only':'counts include me'})</label>
     </div>`;
 
   body.innerHTML = `
     ${summaryHtml}
+    <div class="admin-section">
+      <h4>Week by week</h4>
+      <table class="admin-table">
+        <thead><tr><th>Week of</th><th>New coaches</th><th>New vendors</th><th>Quote requests</th><th>Replied</th></tr></thead>
+        <tbody>${weekRowsHtml || '<tr><td colspan="5" style="color:var(--muted);">Not available</td></tr>'}</tbody>
+      </table>
+      <div style="color:var(--muted); font-size:12px; margin-top:6px;">&#9650; means more than the week before. Weeks run Monday to Sunday. Your own account and the sample accounts are left out.</div>
+    </div>
+    <div class="admin-section">
+      <h4>Newest sign-ups</h4>
+      <table class="admin-table">
+        <thead><tr><th>Name</th><th>Role</th><th>Organization</th><th>Joined</th></tr></thead>
+        <tbody>${recentRows || '<tr><td colspan="4" style="color:var(--muted);">No sign-ups yet</td></tr>'}</tbody>
+      </table>
+    </div>
     <div class="admin-section">
       <h4>Vendors (${vendors.length})</h4>
       <table class="admin-table">
@@ -3213,6 +3271,16 @@ document.getElementById('a11y-close').onclick = ()=>document.getElementById('a11
     const d=b.previousElementSibling; const open=d.classList.toggle('expanded');
     b.textContent = open ? 'Show less' : 'Read more'; b.setAttribute('aria-expanded', open);
   });
+})();
+
+// Admin tables: copy column headings onto cells so phone layout can label them
+(function(){
+  const box=document.getElementById('admin-panel-body'); if(!box) return;
+  function label(){ box.querySelectorAll('table.admin-table').forEach(t=>{
+    const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());
+    t.querySelectorAll('tbody tr').forEach(tr=>[...tr.children].forEach((td,i)=>{ if(h[i] && !td.hasAttribute('data-label')) td.setAttribute('data-label',h[i]); }));
+  }); }
+  new MutationObserver(label).observe(box,{childList:true});
 })();
 </script>
 </body>
