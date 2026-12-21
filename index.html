@@ -35,9 +35,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="window.__supabaseLibFailed = true;"></script>
 <style>
   :root{
-    --forest:#3B5D3A; --forest-dark:#2C4A2B; --black:#1B2430; --gray:#565B61; --silver:#C4C8CC; --silver-dark:#9BA0A6;
+    --forest:#3B5D3A; --forest-dark:#2C4A2B; --black:#1B2430; --gray:#4A5056; --silver:#C4C8CC; --silver-dark:#9BA0A6;
     --gray-light:#E4E6E8; --cream:#DCDEE1; --line:#C7CBCF; --card:#FFFFFF;
-    --muted:#565B61; --gold:#B8912F;
+    --muted:#4A5056; --gold:#B8912F;
   }
   *{box-sizing:border-box;}
   body{margin:0;background:var(--cream);color:var(--black);font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased;}
@@ -676,6 +676,71 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     .vendor-actions .primary{flex:0 0 auto; min-width:180px; margin-right:4px;}
     .vendor-select-wrap{margin-top:16px;}
   }
+
+  /* Read more for long descriptions */
+  .vendor-desc.expanded{display:block; -webkit-line-clamp:unset; overflow:visible;}
+  .vd-section .vendor-desc{display:block; -webkit-line-clamp:unset; overflow:visible;}
+  .desc-more{display:block; align-self:flex-start; text-align:left; background:none; border:0; padding:0; margin:0 0 10px; min-height:32px; color:var(--forest-dark); font:inherit; font-size:13.5px; font-weight:700; cursor:pointer; text-decoration:underline;}
+  .desc-more[hidden]{display:none;}
+
+  /* Tighter vertical rhythm on phones */
+  @media (max-width:640px){
+    .vendor-top .vendor-body > .tag-row{margin-top:8px;}
+    .vendor-top{padding-bottom:8px;}
+    .report-line{padding-bottom:0; margin-top:0;}
+    .vendor-select-wrap{padding-bottom:0;}
+  }
+
+  .admin-tiles{display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px;}
+  .admin-tile{background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px;}
+  .admin-num{font-family:'Oswald',sans-serif; font-size:28px; line-height:1; color:var(--forest-dark);}
+  .admin-lbl{font-size:12px; color:var(--muted); margin-top:4px;}
+
+  /* Readability: darker secondary text, clearer chips on the grey detail page, compact selection bar */
+  .vd-header .tag-pill, .vd-header .area-badge{background:#fff; border:1px solid var(--line);}
+  .vd-header .tag-pill.sport{background:#E3EEE2; border-color:#C9DCC7;}
+  .vd-header .area-badge.nationwide{background:#E3EEE2; border-color:#C9DCC7;}
+  .vd-section h4{color:#3A3F45;}
+  .vendor-rating, .report-line, .report-line a, .vendor-select-wrap{color:#464B51;}
+  .select-bar{gap:12px; padding:12px 16px calc(12px + env(safe-area-inset-bottom));}
+  .select-bar #select-bar-count{font-weight:700; white-space:nowrap;}
+  .select-bar #select-bar-request{white-space:nowrap; flex:1; max-width:240px;}
+  body.has-select-bar{padding-bottom:84px;}
+
+  /* Compact vendor cards on phones: about two per screen. Full details are one tap away. */
+  @media (max-width:640px){
+    .vendor-top .vendor-body > .tag-row{margin-top:6px;}
+    .tag-row .cat ~ .cat, .tag-row .tag-pill.sport, .tag-row .tag-pill.more{display:none;}
+    .vendor-top{grid-template-columns:48px 1fr; padding:14px 14px 4px; column-gap:10px;}
+    .vendor-top > .vendor-logo{width:48px; height:48px; font-size:16px; border-radius:10px;}
+    .vendor-name{font-size:19px;}
+    .vendor-top .vendor-body > div[style*="margin-top:4px"]{margin-top:6px !important;}
+    .area-badge{max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12.5px;}
+    .vendor-rating.no-rev{display:none;}
+    .vendor-desc{-webkit-line-clamp:2; font-size:14px; line-height:1.45; margin-top:8px; margin-bottom:4px;}
+    .vendor-top .vendor-body > .vendor-actions{display:flex; flex-wrap:nowrap; align-items:center; gap:6px; margin-top:8px;}
+    .vendor-actions .primary{order:0; flex:1 1 auto; min-width:0; width:auto; height:42px; font-size:15px;}
+    .vendor-actions a[data-track], .vendor-actions button[data-share]{order:1; flex:0 0 40px; width:40px; height:40px; padding:0; justify-content:center; font-size:0; gap:0; border:1px solid var(--line); border-radius:10px; background:#fff;}
+    .vendor-actions a[data-track] svg, .vendor-actions button[data-share] svg{width:19px; height:19px;}
+    .vendor-actions button[data-review]{display:none;}
+    .vendor-select-wrap{margin-top:6px; padding-top:8px; font-size:13px;}
+    .report-line{margin-top:0; font-size:12px; text-align:right;}
+    .vendor{margin-bottom:12px;}
+  }
+
+  @media (max-width:640px){
+    .vendor-actions a[data-track="website"]{display:none;}
+    .vendor-actions .primary{white-space:nowrap;}
+    .area-badge.nationwide + .area-badge{display:none;}
+    .vendor-top .vendor-body > .tag-row{margin-bottom:0; margin-top:4px;}
+    .vendor-top .vendor-body > div[style*="margin-top:4px"]{margin-top:6px !important; margin-bottom:0 !important;}
+    .vendor-top{padding-top:12px;}
+    .desc-more{min-height:24px; margin:0 0 2px; padding:2px 0;}
+    .vendor-desc{margin-top:6px;}
+    .vendor-actions{margin-top:6px !important;}
+    .vendor-select-wrap{margin-top:4px; padding-top:6px;}
+    .vendor-select-wrap input[type=checkbox]{margin:0;}
+  }
 </style>
 </head>
 <body>
@@ -760,7 +825,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
 
 <div class="select-bar" id="select-bar" style="display:none;">
   <span id="select-bar-count">0 selected</span>
-  <button id="select-bar-request">Request quotes from selected</button>
+  <button id="select-bar-request">Request quotes</button>
   <button class="clear-sel" id="select-bar-clear">Clear</button>
 </div>
 
@@ -1271,7 +1336,11 @@ function verifiedBadgeHtml(v){
 }
 function areaBadgeHtml(v){
   const isNationwide = (v.service_area_type || 'nationwide') === 'nationwide';
-  const notes = (v.service_area_notes || '').trim();
+  let notes = (v.service_area_notes || '').trim();
+  if (isNationwide) {
+    // the "Ships nationwide" badge already says it, so don't repeat it in the notes
+    notes = notes.replace(/[.,;\s]*\bships?\s+nation\s*wide\b[.,;\s]*/gi, ' ').replace(/\s+,/g, ',').replace(/[\s.,;]+$/,'').trim();
+  }
   if (isNationwide) {
     const extra = notes ? ` <span class="area-badge">${ICON.pin}${escapeHtml(notes)}</span>` : '';
     return `<span class="area-badge nationwide">${ICON.truck}Ships nationwide</span>${extra}`;
@@ -1793,17 +1862,17 @@ function renderVendors(){
           <div class="vendor-name" data-detail="${v.vendor_id}">${escapeHtml(fpName(v.business_name))}</div>
           <div class="tag-row">
             ${verifiedBadgeHtml(v)}
-            ${categories.slice(0,2).map(c=>`<span class="tag-pill">${escapeHtml(c)}</span>`).join('')}
+            ${categories.slice(0,2).map(c=>`<span class="tag-pill cat">${escapeHtml(c)}</span>`).join('')}
             ${sports.slice(0,3).map(s=>`<span class="tag-pill sport">${escapeHtml(s)}</span>`).join('')}
             ${(Math.max(0,categories.length-2)+Math.max(0,sports.length-3))>0?`<span class="tag-pill more">+${Math.max(0,categories.length-2)+Math.max(0,sports.length-3)} more</span>`:''}
           </div>
           <div style="margin-top:4px;">${areaBadgeHtml(v)}</div>
-          <div class="vendor-rating">
+          <div class="vendor-rating ${v.total_reviews>0?'':'no-rev'}">
             ${v.total_reviews>0?`<span class="stars">${starString(v.average_rating)}</span>`:''}
             <span>${v.total_reviews>0 ? Number(v.average_rating).toFixed(1)+' ('+v.total_reviews+' review'+(v.total_reviews===1?'':'s')+')' : 'No reviews yet'}</span>
           </div>
           ${responseBadgeHtml(v)}
-          ${v.description?`<div class="vendor-desc">${escapeHtml(v.description)}</div>`:''}
+          ${v.description?`<div class="vendor-desc">${escapeHtml(v.description)}</div><button type="button" class="desc-more" hidden aria-expanded="false">Read more</button>`:''}
           ${(v.account_tier==='pro' && v.promotion)?`<div class="promo-banner">${ICON.tag}${escapeHtml(v.promotion)}</div>`:''}
           <div class="vendor-actions">
             ${v.phone_number?`<a href="tel:${escapeHtml(v.phone_number)}" data-track="call" data-vid="${v.vendor_id}">${ICON.phone}Call</a>`:''}
@@ -1930,9 +1999,10 @@ document.getElementById('fav-filter-check').addEventListener('change', renderVen
 function updateSelectBar(){
   const bar = document.getElementById('select-bar');
   const n = selectedVendorIds.size;
-  if(n===0){ bar.style.display = 'none'; return; }
+  if(n===0){ bar.style.display = 'none'; document.body.classList.remove('has-select-bar'); return; }
   bar.style.display = '';
-  document.getElementById('select-bar-count').textContent = n + ' vendor' + (n===1?'':'s') + ' selected';
+  document.body.classList.add('has-select-bar');
+  document.getElementById('select-bar-count').textContent = n + ' selected';
 }
 document.getElementById('select-bar-clear').onclick = ()=>{
   selectedVendorIds.clear();
@@ -1978,7 +2048,7 @@ function openVendorDetail(vendorId){
         </div>
         <div style="margin-top:4px;">${areaBadgeHtml(v)}</div>
         <div class="vendor-rating">
-          <span class="stars">${starString(v.average_rating)}</span>
+          ${v.total_reviews>0?`<span class="stars">${starString(v.average_rating)}</span>`:''}
           <span>${v.total_reviews>0 ? Number(v.average_rating).toFixed(1)+' ('+v.total_reviews+' review'+(v.total_reviews===1?'':'s')+')' : 'No reviews yet'}</span>
         </div>
         ${responseBadgeHtml(v)}
@@ -2870,7 +2940,34 @@ async function renderAdminPanel(){
       <td><button class="del" data-delrequest="${r.request_id}">Delete</button></td>
     </tr>`).join('');
 
+  // Usage summary (counts only; any query that fails just shows a dash)
+  const weekAgo = new Date(Date.now() - 7*86400000).toISOString();
+  const cnt = async (q)=>{ try{ const {count,error} = await q; return error ? '—' : (count ?? 0); }catch(e){ return '—'; } };
+  const [nAccts, nAcctsWk, nReqs, nReqsWk, nResp, nReviews] = await Promise.all([
+    cnt(supabaseClient.from('profiles').select('*',{count:'exact',head:true})),
+    cnt(supabaseClient.from('profiles').select('*',{count:'exact',head:true}).gte('created_at',weekAgo)),
+    cnt(supabaseClient.from('quote_requests').select('*',{count:'exact',head:true})),
+    cnt(supabaseClient.from('quote_requests').select('*',{count:'exact',head:true}).gte('created_at',weekAgo)),
+    cnt(supabaseClient.from('quote_requests').select('*',{count:'exact',head:true}).eq('status','responded')),
+    cnt(supabaseClient.from('reviews').select('*',{count:'exact',head:true}))
+  ]);
+  const proCount = vendors.filter(v=>v.account_tier==='pro').length;
+  const lastReq = (qrData && qrData[0] && qrData[0].created_at) ? new Date(qrData[0].created_at).toLocaleString() : 'none yet';
+  const tile = (n,l)=>`<div class="admin-tile"><div class="admin-num">${n}</div><div class="admin-lbl">${l}</div></div>`;
+  const summaryHtml = `
+    <div class="admin-section">
+      <h4>At a glance</h4>
+      <div class="admin-tiles">
+        ${tile(nAccts,'Accounts')}${tile(nAcctsWk,'New (7 days)')}
+        ${tile(vendors.length,'Vendors listed')}${tile(proCount,'Pro vendors')}
+        ${tile(nReqs,'Quote requests')}${tile(nReqsWk,'Requests (7 days)')}
+        ${tile(nResp,'Marked responded')}${tile(nReviews,'Reviews')}
+      </div>
+      <div style="color:var(--muted); font-size:12px; margin-top:8px;">Last quote request: ${lastReq}. Your own test accounts are included in these counts.</div>
+    </div>`;
+
   body.innerHTML = `
+    ${summaryHtml}
     <div class="admin-section">
       <h4>Vendors (${vendors.length})</h4>
       <table class="admin-table">
@@ -3042,6 +3139,26 @@ document.getElementById('a11y-close').onclick = ()=>document.getElementById('a11
   });
   enhance(document);
   new MutationObserver(()=>enhance(document)).observe(document.body,{childList:true,subtree:true});
+})();
+
+// "Read more" only where the description is actually cut off
+(function(){
+  function check(){
+    document.querySelectorAll('.vendor .vendor-desc').forEach(d=>{
+      const b=d.nextElementSibling;
+      if(!b || !b.classList.contains('desc-more')) return;
+      if(d.classList.contains('expanded')){ b.hidden=false; return; }
+      b.hidden = !(d.scrollHeight > d.clientHeight + 1);
+    });
+  }
+  let t=null; const later=()=>{ clearTimeout(t); t=setTimeout(check,80); };
+  new MutationObserver(later).observe(document.body,{childList:true,subtree:true});
+  window.addEventListener('resize',later);
+  document.addEventListener('click',e=>{
+    const b=e.target.closest && e.target.closest('.desc-more'); if(!b) return;
+    const d=b.previousElementSibling; const open=d.classList.toggle('expanded');
+    b.textContent = open ? 'Show less' : 'Read more'; b.setAttribute('aria-expanded', open);
+  });
 })();
 </script>
 </body>
