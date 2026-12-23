@@ -805,6 +805,10 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
   .partner-line{font-size:14px; color:var(--muted); margin-top:2px;}
   .partner-note{font-size:12.5px; color:#3A3F45; margin-top:4px; font-style:italic;}
 .auth-pitch{margin:0 0 12px;font-size:15px;line-height:1.4;color:var(--muted,#4A5056);}
+.partner-strip{display:block;width:100%;margin:0 0 10px;padding:9px 12px;background:#fff;border:1px solid var(--line,#D9DCDF);border-radius:10px;font:inherit;font-size:14px;line-height:1.35;color:var(--muted,#4A5056);text-align:left;cursor:pointer;}
+.partner-strip strong{color:var(--forest-dark,#2C4A2B);font-weight:600;}
+.partner-strip .ps-more{color:var(--forest,#3B5D3A);font-weight:600;white-space:nowrap;}
+.partner-strip:focus-visible{outline:3px solid #1a73e8;outline-offset:2px;}
 </style>
 </head>
 <body>
@@ -847,6 +851,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
       </div>
       <details class="hiw-why"><summary>Why I built this</summary><div class="hiw-story">I&rsquo;m a coach, and I built Field Provisions to make it easier for coaches and vendors to find each other. Coaches send one request and get quotes. Vendors, big or small, local or national, get in front of coaches they might never reach.</div></details>
     </div>
+    <button type="button" class="partner-strip" id="partner-strip">Community Partners: <strong>NEGA Redzone</strong> &middot; <strong>Courtside AI</strong> <span class="ps-more">See all &rsaquo;</span></button>
     <div class="toolbar">
       <div class="search-wrap">
         <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -3338,6 +3343,7 @@ document.addEventListener('click', function(e){
 }, true);
 
 document.getElementById('partners-link').onclick = ()=>document.getElementById('partners-dialog').showModal();
+document.getElementById('partner-strip').onclick = ()=>document.getElementById('partners-dialog').showModal();
 document.getElementById('partners-close').onclick = ()=>document.getElementById('partners-dialog').close();
 
 // Anonymous visitor counter: one random device id, counted once per day (no name, no email)
