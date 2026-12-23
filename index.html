@@ -798,6 +798,13 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     .admin-table input[type=checkbox]{width:22px; height:22px;}
     .admin-table button.del{padding:8px 0; min-height:36px;}
   }
+
+  .partner-card{display:flex; gap:14px; align-items:center; padding:12px; border:1px solid var(--line); border-radius:14px; margin-bottom:10px; background:#fff;}
+  .partner-card img{width:64px; height:64px; border-radius:14px; object-fit:cover; flex:0 0 64px;}
+  .partner-name{font-weight:700; font-size:16px; color:#1E2430;}
+  .partner-line{font-size:14px; color:var(--muted); margin-top:2px;}
+  .partner-note{font-size:12.5px; color:#3A3F45; margin-top:4px; font-style:italic;}
+.auth-pitch{margin:0 0 12px;font-size:15px;line-height:1.4;color:var(--muted,#4A5056);}
 </style>
 </head>
 <body>
@@ -895,6 +902,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     <a id="about-link">About &amp; Help</a> ·
     <a id="terms-link">Terms of Service</a> ·
     <a id="privacy-link">Privacy Policy</a> ·
+    <a id="partners-link">Community Partners</a> ·
     <a id="a11y-link">Accessibility</a> ·
     <a href="mailto:Fieldprovisionsapp@gmail.com">Contact</a><span id="admin-sep" style="display:none"> ·</span>
     <a id="admin-link" style="display:none">Admin</a>
@@ -905,6 +913,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
 <dialog id="auth-dialog">
   <div class="dlg-head"><h3 id="auth-title">Welcome to Field Provisions</h3></div>
   <div class="dlg-body">
+    <p class="auth-pitch">Free for coaches. Contact any vendor, request quotes from several at once, and save your favorites.</p>
     <div class="tabs2">
       <button class="active" id="tab-signup" data-mode="signup">Create account</button>
       <button id="tab-signin" data-mode="signin">Sign in</button>
@@ -1155,6 +1164,21 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
 </dialog>
 
 <!-- PRIVACY DIALOG -->
+<dialog id="partners-dialog" style="width:min(94vw,560px);">
+  <div class="dlg-head"><h3>Community Partners</h3></div>
+  <div class="dlg-body">
+    <p style="margin:0 0 14px; color:var(--muted);">Community Partners are people and apps working with Field Provisions to help coaches.</p>
+    <div class="partner-card">
+      <img src="data:image/jpeg;base64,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" alt="NEGA Redzone logo" width="64" height="64">
+      <div><div class="partner-name">NEGA Redzone</div><div class="partner-line">Your home for Northeast Georgia high school football and Georgia Bulldogs football. Scores, news, recruiting, previews and more.</div><div style="margin-top:6px; display:flex; gap:14px; flex-wrap:wrap;"><a href="https://x.com/NEGARedzone" target="_blank" rel="noopener" style="color:var(--forest-dark); font-weight:600; font-size:14px;">Follow on X</a><a href="https://www.facebook.com/p/NEGA-Redzone-61595789460203/" target="_blank" rel="noopener" style="color:var(--forest-dark); font-weight:600; font-size:14px;">Facebook</a></div></div>
+    </div>
+    <div class="partner-card">
+      <img src="data:image/jpeg;base64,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" alt="Courtside AI logo" width="64" height="64">
+      <div><div class="partner-name">Courtside AI: Basketball Coach</div><div class="partner-line">Live stats and an end-game advisor for basketball coaches.</div><div style="margin-top:6px;"><a href="https://apps.apple.com/us/app/courtside-ai-basketball-coach/id6787331457" target="_blank" rel="noopener" style="color:var(--forest-dark); font-weight:600; font-size:14px;">View on the App Store</a></div></div>
+    </div>
+  </div>
+  <div class="dlg-foot"><button class="btn forest" id="partners-close">Close</button></div>
+</dialog>
 <dialog id="a11y-dialog" style="width:min(94vw,640px);">
   <div class="dlg-head"><h3>Accessibility Statement</h3></div>
   <div class="dlg-body legal-text">
@@ -1178,7 +1202,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     <p>When you create an account, we collect your name, email, password (encrypted), role (coach or vendor), and school/organization. Vendors additionally provide business details such as phone, email, website, categories, sports served, and photos. When you request a quote or write a review, we store that content along with your profile information.</p>
     <h4>How We Use It</h4>
     <p>We use your information to operate the directory, connect Coaches and Vendors, display reviews and listings, send account-related messages (like email confirmation), and &mdash; where configured &mdash; to notify a Vendor by email when they receive a quote request (including the requesting Coach's name, school/organization, and contact email), and to confirm to the Coach that the Vendor was notified, so the two of you can connect directly.</p>
-    <p>We also keep simple, anonymous usage counts for vendor listings, such as how many times a listing was shown or opened and how many times its Call, Email or Website link was tapped. These counts are not tied to your name or account, are not used to track you across other apps or websites, and are shown to the listing owner only as totals.</p>
+    <p>We also keep simple, anonymous usage counts for vendor listings, such as how many times a listing was shown or opened and how many times its Call, Email or Website link was tapped. These counts are not tied to your name or account, are not used to track you across other apps or websites, and are shown to the listing owner only as totals. We also count visits to the site with a random, anonymous device ID (no name, email or location) so we can see how many people use Field Provisions each week.</p>
     <h4>What We Share</h4>
     <p>Your name, school/organization, and message contents are shared with the specific Vendor(s) you contact, and vice versa, so the two of you can communicate. Vendor listing information (business name, categories, contact info) is public within the app. We do not sell your personal information to third parties.</p>
     <h4>Data Storage</h4>
@@ -1931,7 +1955,7 @@ function renderVendors(){
             <span>${v.total_reviews>0 ? Number(v.average_rating).toFixed(1)+' ('+v.total_reviews+' review'+(v.total_reviews===1?'':'s')+')' : 'No reviews yet'}</span>
           </div>
           ${responseBadgeHtml(v)}
-          ${v.description?`<div class="vendor-desc">${escapeHtml(v.description)}</div><button type="button" class="desc-more" hidden aria-expanded="false">Read more</button>`:''}
+          ${v.description?`<div class="vendor-desc">${escapeHtml(maskContact(v.description))}</div><button type="button" class="desc-more" hidden aria-expanded="false">Read more</button>`:''}
           ${(v.account_tier==='pro' && v.promotion)?`<div class="promo-banner">${ICON.tag}${escapeHtml(v.promotion)}</div>`:''}
           <div class="vendor-actions">
             ${v.phone_number?`<a href="tel:${escapeHtml(v.phone_number)}" data-track="call" data-vid="${v.vendor_id}">${ICON.phone}Call</a>`:''}
@@ -2113,7 +2137,7 @@ function openVendorDetail(vendorId){
         ${responseBadgeHtml(v)}
       </div>
     </div>
-    ${v.description?`<div class="vd-section"><h4>About</h4><div class="vendor-desc">${escapeHtml(v.description)}</div></div>`:''}
+    ${v.description?`<div class="vd-section"><h4>About</h4><div class="vendor-desc">${escapeHtml(maskContact(v.description))}</div></div>`:''}
     ${(v.account_tier==='pro' && v.promotion)?`<div class="promo-banner">${ICON.tag}${escapeHtml(v.promotion)}</div>`:''}
     <div class="vd-section">
       <div class="vendor-actions">
@@ -3001,6 +3025,7 @@ async function renderAdminPanel(){
     </tr>`).join('');
 
   // Usage summary (counts only; any query that fails just shows a dash)
+  try{ localStorage.setItem('fp_no_count','1'); }catch(e){}   // don't count my own device
   const weekAgo = Date.now() - 7*86400000;
   const cnt = async (q)=>{ try{ const {count,error} = await q; return error ? '—' : (count ?? 0); }catch(e){ return '—'; } };
   const me = currentProfile && currentProfile.id;
@@ -3028,6 +3053,8 @@ async function renderAdminPanel(){
   const nReqs = realReqs.length;
   const nReqsWk = realReqs.filter(r=>new Date(r.created_at).getTime() >= weekAgo).length;
   const nResp = realReqs.filter(r=>r.status==='responded').length;
+  let visitStats = null;
+  try{ const vr = await supabaseClient.rpc('site_visit_stats',{p_weeks:8}); if(!vr.error) visitStats = vr.data; }catch(e){}
   const nReviews = await cnt(supabaseClient.from('reviews').select('*',{count:'exact',head:true}));
   // Week-by-week history (last 8 weeks, Monday to Sunday)
   const mon = d=>{ const x=new Date(d); x.setHours(0,0,0,0); const k=(x.getDay()+6)%7; x.setDate(x.getDate()-k); return x.getTime(); };
@@ -3039,7 +3066,10 @@ async function renderAdminPanel(){
   const arrow=(cur,prev)=> cur>prev ? ' <span style="color:#2C6B2F;">&#9650;</span>' : (cur<prev ? ' <span style="color:#B3181E;">&#9660;</span>' : '');
   const weekRowsHtml = weeks.map((w,i)=>{ const pv=weeks[i+1]||{coach:0,vendor:0,reqs:0};
     const lbl = new Date(w.start).toLocaleDateString(undefined,{month:'short',day:'numeric'}) + (i===0?' (this week)':'');
-    return `<tr><td>${lbl}</td><td>${w.coach}${arrow(w.coach,pv.coach)}</td><td>${w.vendor}${arrow(w.vendor,pv.vendor)}</td><td>${w.reqs}${arrow(w.reqs,pv.reqs)}</td><td>${w.resp}</td></tr>`; }).join('');
+    const key = (()=>{ const d=new Date(w.start); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); })();
+    const vw = visitStats && (visitStats.weeks||[]).find(x=>String(x.start)===key);
+    const vcount = visitStats ? (vw ? vw.visitors : 0) : '—';
+    return `<tr><td>${lbl}</td><td>${vcount}</td><td>${w.coach}${arrow(w.coach,pv.coach)}</td><td>${w.vendor}${arrow(w.vendor,pv.vendor)}</td><td>${w.reqs}${arrow(w.reqs,pv.reqs)}</td><td>${w.resp}</td></tr>`; }).join('');
   // Newest sign-ups (everyone except you), each with a "Test" tick that leaves that account out of the counts
   const recentRows = allProfiles.filter(r=>r.id!==me).slice(0,25).map(r=>`<tr><td>${escapeHtml(r.full_name||'(no name)')}<br><span style="color:var(--muted); font-size:11px;">${escapeHtml(r.email||'')}</span></td><td>${escapeHtml(r.user_role||'')}</td><td>${escapeHtml(r.school_or_organization||'')}</td><td style="font-size:11px; color:var(--muted);">${r.created_at ? new Date(r.created_at).toLocaleDateString() : ''}</td><td><label style="display:flex; gap:6px; align-items:center;"><input type="checkbox" data-testacct="${r.id}" ${testIds.has(r.id)?'checked':''}> <span>Test</span></label></td></tr>`).join('');
   const proCount = vendors.filter(v=>v.account_tier==='pro').length;
@@ -3049,6 +3079,7 @@ async function renderAdminPanel(){
     <div class="admin-section">
       <h4>At a glance</h4>
       <div class="admin-tiles">
+        ${tile(visitStats?visitStats.today:'—','Visitors today')}${tile(visitStats?visitStats.last7:'—','Visitors (7 days)')}
         ${tile(nCoaches,'Coaches signed up')}${tile(nVendorAccts,'Vendor accounts')}
         ${tile(nAccts,'All accounts')}${tile(nAcctsWk,'New (7 days)')}
         ${tile(vendors.length,'Vendors listed')}${tile(proCount,'Pro vendors')}
@@ -3065,8 +3096,8 @@ async function renderAdminPanel(){
     <div class="admin-section">
       <h4>Week by week</h4>
       <table class="admin-table">
-        <thead><tr><th>Week of</th><th>New coaches</th><th>New vendors</th><th>Quote requests</th><th>Replied</th></tr></thead>
-        <tbody>${weekRowsHtml || '<tr><td colspan="5" style="color:var(--muted);">Not available</td></tr>'}</tbody>
+        <thead><tr><th>Week of</th><th>Visitors</th><th>New coaches</th><th>New vendors</th><th>Quote requests</th><th>Replied</th></tr></thead>
+        <tbody>${weekRowsHtml || '<tr><td colspan="6" style="color:var(--muted);">Not available</td></tr>'}</tbody>
       </table>
       <div style="color:var(--muted); font-size:12px; margin-top:6px;">&#9650; means more than the week before. Weeks run Monday to Sunday. Accounts ticked Test (and your own) are left out.</div>
     </div>
@@ -3296,6 +3327,44 @@ document.getElementById('admin-panel-body').addEventListener('change',e=>{
   try{ localStorage.setItem('fp_admin_test', JSON.stringify(m)); }catch(_){}
   renderAdminPanel();
 });
+
+// Contact details (call / email / website) need a free account. Browsing stays open.
+document.addEventListener('click', function(e){
+  const a = e.target.closest && e.target.closest('a[data-track="call"], a[data-track="email"], a[data-track="website"]');
+  if(!a || currentProfile) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  toast('Create a free account to contact vendors');
+  openAuth('signup');
+}, true);
+
+document.getElementById('partners-link').onclick = ()=>document.getElementById('partners-dialog').showModal();
+document.getElementById('partners-close').onclick = ()=>document.getElementById('partners-dialog').close();
+
+// Anonymous visitor counter: one random device id, counted once per day (no name, no email)
+function logVisit(){
+  try{
+    if(!configured || !supabaseClient) return;
+    if(localStorage.getItem('fp_no_count')) return;   // set on devices where Admin has been opened
+    let id = localStorage.getItem('fp_vid');
+    if(!id){ id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (String(Math.random()).slice(2) + Date.now()); localStorage.setItem('fp_vid', id); }
+    const today = new Date().toISOString().slice(0,10);
+    if(localStorage.getItem('fp_vday') === today) return;
+    supabaseClient.rpc('log_site_visit', {p_visitor:id, p_source: IS_IOS_APP ? 'ios' : 'web'})
+      .then(r=>{ if(r && !r.error){ try{ localStorage.setItem('fp_vday', today); }catch(e){} } }, ()=>{});
+  }catch(e){}
+}
+setTimeout(logVisit, 2500);
+
+// Hide phone numbers, emails and web addresses typed inside descriptions until the visitor has a free account.
+function maskContact(t){
+  t = String(t||'');
+  if(currentProfile) return t;
+  const note = '[free account needed]';
+  return t
+    .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, note)
+    .replace(/\b(?:https?:\/\/|www\.)\S+/gi, note)
+    .replace(/(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/g, note);
+}
 </script>
 </body>
 </html>
