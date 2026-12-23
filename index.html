@@ -815,6 +815,12 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
 .partner-strip .ps-chip{display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:600;line-height:1.2;color:var(--black,#1B2430);}
 .partner-strip .ps-logo{width:30px;height:30px;border-radius:8px;object-fit:cover;flex:0 0 30px;border:1px solid var(--line,#D9DCDF);}
 .partner-strip .ps-plus{color:#5A6168;font-weight:600;}
+.field label.us-confirm{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:15px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--black,#1B2430);line-height:1.35;}
+.field label.us-confirm input{width:22px;height:22px;flex:0 0 22px;margin:0;}
+.pending-box{border:2px solid var(--gold,#B8912F);border-radius:12px;padding:12px;background:#fffaf0;}
+.pending-card{background:#fff;border:1px solid var(--line,#D9DCDF);border-radius:10px;padding:10px;margin-bottom:8px;font-size:14px;}
+.pending-meta{color:var(--muted,#4A5056);font-size:13px;margin-top:3px;word-break:break-word;}
+.pending-actions{margin-top:8px;display:flex;gap:8px;align-items:center;}
 </style>
 </head>
 <body>
@@ -1049,6 +1055,12 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
       <div class="field"><label>Email</label><input id="f-v-email" type="email" placeholder="contact@vendor.com"></div>
     </div>
     <div class="field"><label>Website URL</label><input id="f-v-website" placeholder="https://vendor.com"></div>
+    <div class="field">
+      <label for="f-v-state">Business location (state)</label>
+      <select id="f-v-state"><option value="">Select a state</option></select>
+      <label class="us-confirm"><input type="checkbox" id="f-v-us"> This business is based in the United States.</label>
+      <div class="hint">Field Provisions lists US-based businesses. New listings are reviewed before they appear, usually within a day.</div>
+    </div>
     <div class="field" id="f-v-promotion-field"><label>Current Promotion (optional)</label><input id="f-v-promotion" placeholder="e.g. 10% off all team apparel through September"></div>
     <div class="field" id="f-v-promotion-locked" style="display:none;">
       <label>Current Promotion</label>
@@ -1157,7 +1169,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     <h4>4. Reviews &amp; Content</h4>
     <p>Reviews must reflect the reviewer's genuine experience. Fake, incentivized, defamatory, or unrelated reviews are prohibited and may be removed. You may not review your own vendor listing. By posting a review, listing, or other content, you grant Field Provisions a license to display it within the app. You are solely responsible for content you submit.</p>
     <h4>5. Vendor Listings &amp; Featured Placement</h4>
-    <p>Vendors are responsible for the accuracy of their own listing (pricing, description, contact info, promotions). Field Provisions may offer paid "Featured" or "Pro" placement; featured placement reflects a paid promotional arrangement, not an endorsement of quality by Field Provisions.</p>
+    <p>Vendors are responsible for the accuracy of their own listing (pricing, description, contact info, promotions). Field Provisions may offer paid "Featured" or "Pro" placement; featured placement reflects a paid promotional arrangement, not an endorsement of quality by Field Provisions. Vendor listings are for businesses based in the United States. New listings are reviewed before they appear, and Field Provisions may decline or remove any listing at its discretion.</p>
     <h4>6. Fees &amp; Payment (Future)</h4>
     <p>Some features of Field Provisions (such as Featured placement or Pro vendor tools) may require payment of a subscription or listing fee, as described at checkout. Fees are non-refundable except where required by law. Field Provisions does not process payments for goods or services exchanged between Coaches and Vendors.</p>
     <h4>7. Prohibited Conduct</h4>
@@ -1178,7 +1190,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
 <dialog id="partners-dialog" style="width:min(94vw,560px);">
   <div class="dlg-head"><h3>Community Partners</h3></div>
   <div class="dlg-body">
-    <p style="margin:0 0 14px; color:var(--muted);">Community Partners are people and apps working with Field Provisions to help coaches.</p>
+    <p style="margin:0 0 14px; color:var(--muted);">Our Community Partners share our mission of supporting coaches, athletes and the programs that make youth and high school sports great.</p>
     <div class="partner-card">
       <img src="data:image/jpeg;base64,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" alt="NEGA Redzone logo" width="64" height="64">
       <div><div class="partner-name">NEGA Redzone</div><div class="partner-line">Your home for Northeast Georgia high school football and Georgia Bulldogs football. Scores, news, recruiting, previews and more.</div><div style="margin-top:6px; display:flex; gap:14px; flex-wrap:wrap;"><a href="https://x.com/NEGARedzone" target="_blank" rel="noopener" style="color:var(--forest-dark); font-weight:600; font-size:14px;">Follow on X</a><a href="https://www.facebook.com/p/NEGA-Redzone-61595789460203/" target="_blank" rel="noopener" style="color:var(--forest-dark); font-weight:600; font-size:14px;">Facebook</a></div></div>
@@ -1188,7 +1200,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
       <div><div class="partner-name">Courtside AI: Basketball Coach</div><div class="partner-line">Live stats and an end-game advisor for basketball coaches.</div><div style="margin-top:6px;"><a href="https://apps.apple.com/us/app/courtside-ai-basketball-coach/id6787331457" target="_blank" rel="noopener" style="color:var(--forest-dark); font-weight:600; font-size:14px;">View on the App Store</a></div></div>
     </div>
   </div>
-  <div class="dlg-foot"><button class="btn forest" id="partners-close">Close</button></div>
+  <div class="dlg-actions"><button class="btn forest" id="partners-close">Close</button></div>
 </dialog>
 <dialog id="a11y-dialog" style="width:min(94vw,640px);">
   <div class="dlg-head"><h3>Accessibility Statement</h3></div>
@@ -1407,6 +1419,7 @@ const SPORT_OPTIONS = [
 ];
 
 let vendors = [];
+let pendingVendors = [];
 let reviews = [];
 let responseStats = {}; // vendor_id -> { avg_response_hours, response_rate }
 let quoteRequests = [];
@@ -1827,7 +1840,9 @@ async function loadVendors(){
   if(!configured) return [];
   const { data, error } = await supabaseClient.from('vendors').select('*').order('is_featured', {ascending:false}).order('average_rating', {ascending:false});
   if(error){ console.error('loadVendors error:', error); toast('Could not load vendors: ' + error.message); return []; }
-  return data;
+  // Listings waiting for approval are kept apart: only the Admin panel shows them.
+  pendingVendors = data.filter(v => v.is_approved === false);
+  return data.filter(v => v.is_approved !== false);
 }
 async function loadResponseStats(){
   // Reads from a public Postgres function (see SETUP.md / response-stats.sql) that
@@ -2231,6 +2246,8 @@ function togglePromotionField(isPro){
   if (!isPro) document.getElementById('f-v-promotion').value = '';
 }
 
+const US_STATES = ['Alabama','Alaska','Arizona','Arkansas','California','Colorado','Connecticut','Delaware','District of Columbia','Florida','Georgia','Hawaii','Idaho','Illinois','Indiana','Iowa','Kansas','Kentucky','Louisiana','Maine','Maryland','Massachusetts','Michigan','Minnesota','Mississippi','Missouri','Montana','Nebraska','Nevada','New Hampshire','New Jersey','New Mexico','New York','North Carolina','North Dakota','Ohio','Oklahoma','Oregon','Pennsylvania','Rhode Island','South Carolina','South Dakota','Tennessee','Texas','Utah','Vermont','Virginia','Washington','West Virginia','Wisconsin','Wyoming'];
+(function(){ const sel=document.getElementById('f-v-state'); US_STATES.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; sel.appendChild(o); }); })();
 document.getElementById('open-vendor-form').onclick = ()=>{
   if(!currentProfile){ pendingAction = {type:'vendor'}; toast('Sign in to list a vendor'); openAuth(); return; }
   editingVendorId = null;
@@ -2240,6 +2257,7 @@ document.getElementById('open-vendor-form').onclick = ()=>{
   resetVendorPhotoField();
   ['f-v-name','f-v-desc','f-v-phone','f-v-email','f-v-website','f-v-promotion','f-v-area-notes'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('f-v-area-type').value = 'nationwide';
+  document.getElementById('f-v-state').value = ''; document.getElementById('f-v-us').checked = false;
   togglePromotionField(false); // brand-new listings always start on the free tier
   document.querySelectorAll('#f-v-categories input, #f-v-sports input').forEach(el=>el.checked=false);
   document.getElementById('vendor-dialog').showModal();
@@ -2261,6 +2279,7 @@ function openVendorEditForm(vendorId){
   document.getElementById('f-v-promotion').value = v.promotion || '';
   document.getElementById('f-v-area-type').value = v.service_area_type || 'nationwide';
   document.getElementById('f-v-area-notes').value = v.service_area_notes || '';
+  document.getElementById('f-v-state').value = v.us_state || ''; document.getElementById('f-v-us').checked = true;
   togglePromotionField(v.account_tier === 'pro');
   if(v.logo_image){
     document.getElementById('f-v-logo').value = v.logo_image;
@@ -2400,6 +2419,11 @@ document.getElementById('save-vendor').onclick = async ()=>{
   const categories = [...document.querySelectorAll('#f-v-categories input:checked')].map(el=>el.value);
   const sports = [...document.querySelectorAll('#f-v-sports input:checked')].map(el=>el.value);
   if(categories.length===0){ toast('Pick at least one category'); return; }
+  const usState = document.getElementById('f-v-state').value;
+  if(!editingVendorId){
+    if(!usState){ toast('Choose the state where the business is based'); return; }
+    if(!document.getElementById('f-v-us').checked){ toast('Field Provisions lists businesses based in the United States'); return; }
+  }
 
   const row = {
     business_name,
@@ -2414,6 +2438,7 @@ document.getElementById('save-vendor').onclick = async ()=>{
     service_area_type: document.getElementById('f-v-area-type').value,
     service_area_notes: document.getElementById('f-v-area-notes').value.trim() || null
   };
+  if(usState) row.us_state = usState;
 
   if(editingVendorId){
     const { error } = await supabaseClient.from('vendors').update(row).eq('vendor_id', editingVendorId);
@@ -2428,8 +2453,12 @@ document.getElementById('save-vendor').onclick = async ()=>{
       delete row.referred_by;
       ({ error } = await supabaseClient.from('vendors').insert(row));
     }
+    if(error && row.us_state && /us_state/i.test(error.message || '')){        // column not added yet: save without it
+      delete row.us_state;
+      ({ error } = await supabaseClient.from('vendors').insert(row));
+    }
     if(error){ toast('Could not save vendor: ' + error.message); return; }
-    toast('Vendor listed');
+    toast(currentProfile.is_admin ? 'Vendor listed' : 'Thanks! Your listing is waiting for approval. We review new listings within a day.');
   }
 
   vendors = await loadVendors();
@@ -3016,6 +3045,20 @@ async function renderAdminPanel(){
       <td><button class="del" data-delvendor="${v.vendor_id}">Delete</button></td>
     </tr>`).join('');
 
+  const pendingHtml = pendingVendors.length ? `
+    <div class="admin-section pending-box">
+      <h4>Waiting for approval (${pendingVendors.length})</h4>
+      <div style="color:var(--muted); font-size:13px; margin-bottom:8px;">Check for a US state, a working phone and website, and a real business. Approve to make it public, or Delete.</div>
+      ${pendingVendors.map(v=>`
+        <div class="pending-card">
+          <div><strong>${escapeHtml(v.business_name)}</strong> &middot; ${escapeHtml(v.us_state||'no state given')}</div>
+          <div class="pending-meta">${escapeHtml((v.categories||[]).join(', '))}</div>
+          <div class="pending-meta">${escapeHtml(v.phone_number||'no phone')} &middot; ${escapeHtml(v.email||'no email')} &middot; ${escapeHtml(v.website_url||'no website')}</div>
+          <div class="pending-meta">${escapeHtml((v.description||'').slice(0,240))}</div>
+          <div class="pending-actions"><button class="btn forest small" data-approve="${v.vendor_id}">Approve</button> <button class="del" data-delpending="${v.vendor_id}">Delete</button></div>
+        </div>`).join('')}
+    </div>` : '';
+
   // Reviews — most recent first, capped at 50 so the panel stays fast.
   const vendorNameById = Object.fromEntries(vendors.map(v=>[v.vendor_id, v.business_name]));
   const reviewRows = reviews.slice(0, 50).map(r=>`
@@ -3126,6 +3169,7 @@ async function renderAdminPanel(){
         <tbody>${recentRows || '<tr><td colspan="5" style="color:var(--muted);">No sign-ups yet</td></tr>'}</tbody>
       </table>
     </div>
+    ${pendingHtml}
     <div class="admin-section">
       <h4>Vendors (${vendors.length})</h4>
       <table class="admin-table">
@@ -3172,6 +3216,22 @@ async function renderAdminPanel(){
       await supabaseClient.from('vendors').update({account_tier: sel.value, is_featured: isPro}).eq('vendor_id', sel.dataset.tier);
       vendors = await loadVendors(); renderAdminPanel(); renderVendors();
       toast('Tier updated');
+    };
+  });
+  body.querySelectorAll('[data-approve]').forEach(btn=>{
+    btn.onclick = async ()=>{
+      const { error } = await supabaseClient.from('vendors').update({is_approved:true}).eq('vendor_id', btn.dataset.approve);
+      if(error){ toast('Could not approve: ' + error.message + ' (run add-approval.sql in Supabase first)'); return; }
+      vendors = await loadVendors(); await renderAdminPanel(); refreshCatFilter(); renderVendors();
+      toast('Approved. It is now live.');
+    };
+  });
+  body.querySelectorAll('[data-delpending]').forEach(btn=>{
+    btn.onclick = async ()=>{
+      if(!confirm('Delete this listing?')) return;
+      await supabaseClient.from('vendors').delete().eq('vendor_id', btn.dataset.delpending);
+      vendors = await loadVendors(); await renderAdminPanel(); refreshCatFilter(); renderVendors();
+      toast('Listing deleted');
     };
   });
   body.querySelectorAll('[data-delvendor]').forEach(btn=>{
@@ -3400,6 +3460,27 @@ function maskContact(t){
     document.getElementById('partner-strip-names').innerHTML=chips+more;
   }catch(e){}
 })();
+
+// Self-update: if this page is older than the latest published version, reload once to get it.
+const FP_BUILD = 'v49';
+function fpReload(url){ location.replace(url); }
+async function fpCheckBuild(){
+  try{
+    const r = await fetch('/version.json?t=' + Date.now(), {cache:'no-store'});
+    if(!r.ok) return;
+    const d = await r.json();
+    if(!d || !d.build || d.build === FP_BUILD) return;
+    let tried = null; try{ tried = sessionStorage.getItem('fp_reload_for'); }catch(e){}
+    if(tried === d.build) return;                       // already tried once this session, never loop
+    try{ sessionStorage.setItem('fp_reload_for', d.build); }catch(e){}
+    fpReload(location.pathname + '?v=' + encodeURIComponent(d.build));
+  }catch(e){}
+}
+setTimeout(fpCheckBuild, 1200);
+let fpLastCheck = Date.now();
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState === 'visible' && Date.now() - fpLastCheck > 30000){ fpLastCheck = Date.now(); fpCheckBuild(); }
+});
 </script>
 </body>
 </html>
