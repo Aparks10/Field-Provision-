@@ -821,6 +821,8 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
 .pending-card{background:#fff;border:1px solid var(--line,#D9DCDF);border-radius:10px;padding:10px;margin-bottom:8px;font-size:14px;}
 .pending-meta{color:var(--muted,#4A5056);font-size:13px;margin-top:3px;word-break:break-word;}
 .pending-actions{margin-top:8px;display:flex;gap:8px;align-items:center;}
+.pending-banner{display:block;width:100%;margin:0 0 10px;padding:12px 14px;background:#fffaf0;border:2px solid var(--gold,#B8912F);border-radius:10px;font:inherit;font-size:16px;font-weight:700;color:var(--black,#1B2430);text-align:left;cursor:pointer;}
+.pending-banner:focus-visible{outline:3px solid #1a73e8;outline-offset:2px;}
 </style>
 </head>
 <body>
@@ -863,6 +865,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
       </div>
       <details class="hiw-why"><summary>Why I built this</summary><div class="hiw-story">I&rsquo;m a coach, and I built Field Provisions to make it easier for coaches and vendors to find each other. Coaches send one request and get quotes. Vendors, big or small, local or national, get in front of coaches they might never reach.</div></details>
     </div>
+    <button type="button" class="pending-banner" id="pending-banner" style="display:none"></button>
     <div class="toolbar">
       <div class="search-wrap">
         <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -1047,9 +1050,8 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
         <option value="local">Local service area only</option>
       </select>
       <input id="f-v-area-notes" style="margin-top:6px;" placeholder="e.g. Atlanta metro and surrounding GA counties, or 'also offers local delivery'">
-      <div class="hint">Local-only vendors: tell coaches where you work. Ship nationwide but also do local delivery? Pick "Ships nationwide" and note that here — both will show on your listing.</div>
     </div>
-    <div class="field"><label>Description</label><textarea id="f-v-desc" placeholder="Short company bio"></textarea><div class="hint">Tell coaches what you offer and where you serve. Example: &ldquo;Custom team uniforms and warm-ups for schools and clubs across Georgia.&rdquo;</div></div>
+    <div class="field"><label>Description</label><textarea id="f-v-desc" placeholder="Short company bio"></textarea></div>
     <div class="row2">
       <div class="field"><label>Phone Number</label><input id="f-v-phone" placeholder="(555) 010-1234"></div>
       <div class="field"><label>Email</label><input id="f-v-email" type="email" placeholder="contact@vendor.com"></div>
@@ -1058,8 +1060,8 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     <div class="field">
       <label for="f-v-state">Business location (state)</label>
       <select id="f-v-state"><option value="">Select a state</option></select>
-      <label class="us-confirm"><input type="checkbox" id="f-v-us"> This business is based in the United States.</label>
-      <div class="hint">Field Provisions lists US-based businesses. New listings are reviewed before they appear, usually within a day.</div>
+      <label class="us-confirm"><input type="checkbox" id="f-v-us"> Based in the United States</label>
+      <div class="hint">New listings are reviewed before they appear.</div>
     </div>
     <div class="field" id="f-v-promotion-field"><label>Current Promotion (optional)</label><input id="f-v-promotion" placeholder="e.g. 10% off all team apparel through September"></div>
     <div class="field" id="f-v-promotion-locked" style="display:none;">
@@ -1101,7 +1103,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
 
 <!-- QUOTE REQUEST DIALOG -->
 <dialog id="quote-dialog">
-  <div class="dlg-head"><h3>Request a Quote</h3></div>
+  <div class="dlg-head"><h3 id="quote-title">Request a Quote</h3></div>
   <div class="dlg-body">
     <div class="row2">
       <div class="field"><label>Sport</label><select id="q-sport" aria-label="Sport"></select></div>
@@ -2537,7 +2539,7 @@ document.getElementById('save-quote').onclick = async ()=>{
   const { error } = await supabaseClient.from('quote_requests').insert(rows);
   if(error){ toast('Could not send request: ' + error.message); return; }
   document.getElementById('quote-dialog').close();
-  toast(targetIds.length > 1 ? `Request sent to ${targetIds.length} vendors` : 'Request sent to vendor');
+  toast(targetIds.length > 1 ? `Sent to ${targetIds.length} vendors. They reply by email. See My Requests.` : 'Sent. The vendor replies by email. See My Requests.');
   // Vendor + coach emails are sent server-side by a Database Webhook -> Edge
   // Function on quote_requests INSERT (see supabase/functions/notify-vendor-of-quote).
 
@@ -3030,6 +3032,8 @@ document.getElementById('admin-link').onclick = async (e)=>{
   if(!currentProfile.is_admin){ toast('Your account is not an admin'); return; }
   await renderAdminPanel();
   document.getElementById('admin-panel-dialog').showModal();
+  // Always open at the top so "Waiting for approval" is the first thing you see.
+  try{ document.getElementById('admin-panel-body').scrollTop = 0; document.getElementById('admin-panel-dialog').scrollTop = 0; }catch(e){}
 };
 
 let adminHideMine = true;
@@ -3048,14 +3052,14 @@ async function renderAdminPanel(){
   const pendingHtml = pendingVendors.length ? `
     <div class="admin-section pending-box">
       <h4>Waiting for approval (${pendingVendors.length})</h4>
-      <div style="color:var(--muted); font-size:13px; margin-bottom:8px;">Check for a US state, a working phone and website, and a real business. Approve to make it public, or Delete.</div>
+      <div style="color:var(--muted); font-size:13px; margin-bottom:8px;">Check for a US state, a working phone and website, and a real business. Approve to make it public, or Deny to remove it.</div>
       ${pendingVendors.map(v=>`
         <div class="pending-card">
           <div><strong>${escapeHtml(v.business_name)}</strong> &middot; ${escapeHtml(v.us_state||'no state given')}</div>
           <div class="pending-meta">${escapeHtml((v.categories||[]).join(', '))}</div>
           <div class="pending-meta">${escapeHtml(v.phone_number||'no phone')} &middot; ${escapeHtml(v.email||'no email')} &middot; ${escapeHtml(v.website_url||'no website')}</div>
           <div class="pending-meta">${escapeHtml((v.description||'').slice(0,240))}</div>
-          <div class="pending-actions"><button class="btn forest small" data-approve="${v.vendor_id}">Approve</button> <button class="del" data-delpending="${v.vendor_id}">Delete</button></div>
+          <div class="pending-actions"><button class="btn forest small" data-approve="${v.vendor_id}">Approve</button> <button class="del" data-delpending="${v.vendor_id}">Deny</button></div>
         </div>`).join('')}
     </div>` : '';
 
@@ -3153,6 +3157,7 @@ async function renderAdminPanel(){
     </div>`;
 
   body.innerHTML = `
+    ${pendingHtml}
     ${summaryHtml}
     <div class="admin-section">
       <h4>Week by week</h4>
@@ -3169,7 +3174,6 @@ async function renderAdminPanel(){
         <tbody>${recentRows || '<tr><td colspan="5" style="color:var(--muted);">No sign-ups yet</td></tr>'}</tbody>
       </table>
     </div>
-    ${pendingHtml}
     <div class="admin-section">
       <h4>Vendors (${vendors.length})</h4>
       <table class="admin-table">
@@ -3228,10 +3232,10 @@ async function renderAdminPanel(){
   });
   body.querySelectorAll('[data-delpending]').forEach(btn=>{
     btn.onclick = async ()=>{
-      if(!confirm('Delete this listing?')) return;
+      if(!confirm('Deny and remove this listing?')) return;
       await supabaseClient.from('vendors').delete().eq('vendor_id', btn.dataset.delpending);
       vendors = await loadVendors(); await renderAdminPanel(); refreshCatFilter(); renderVendors();
-      toast('Listing deleted');
+      toast('Listing denied and removed');
     };
   });
   body.querySelectorAll('[data-delvendor]').forEach(btn=>{
@@ -3426,7 +3430,7 @@ function logVisit(){
     if(localStorage.getItem('fp_no_count')) return;   // set on devices where Admin has been opened
     let id = localStorage.getItem('fp_vid');
     if(!id){ id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (String(Math.random()).slice(2) + Date.now()); localStorage.setItem('fp_vid', id); }
-    const today = new Date().toISOString().slice(0,10);
+    const today = new Date().toLocaleDateString('en-CA', {timeZone:'America/New_York'});   // same New York day the database counts
     if(localStorage.getItem('fp_vday') === today) return;
     supabaseClient.rpc('log_site_visit', {p_visitor:id, p_source: IS_IOS_APP ? 'ios' : 'web'})
       .then(r=>{ if(r && !r.error){ try{ localStorage.setItem('fp_vday', today); }catch(e){} } }, ()=>{});
@@ -3462,7 +3466,7 @@ function maskContact(t){
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v49';
+const FP_BUILD = 'v52';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
@@ -3481,6 +3485,38 @@ let fpLastCheck = Date.now();
 document.addEventListener('visibilitychange', ()=>{
   if(document.visibilityState === 'visible' && Date.now() - fpLastCheck > 30000){ fpLastCheck = Date.now(); fpCheckBuild(); }
 });
+
+// Admin only: show a banner when listings are waiting for approval.
+function updatePendingBanner(){
+  try{
+    const b=document.getElementById('pending-banner'); if(!b) return;
+    const n = (currentProfile && currentProfile.is_admin) ? pendingVendors.length : 0;
+    if(!n){ b.style.display='none'; return; }
+    b.textContent = n + (n===1 ? ' listing is' : ' listings are') + ' waiting for your approval \u203A';
+    b.style.display='block';
+  }catch(e){}
+}
+document.getElementById('pending-banner').onclick = ()=>{ const a=document.getElementById('admin-link'); if(a) a.click(); };
+setInterval(updatePendingBanner, 2500);
+
+// Quote dialog title: say who the request is going to.
+(function(){
+  const dlg=document.getElementById('quote-dialog'); if(!dlg) return;
+  function setTitle(){
+    const t=document.getElementById('quote-title'); if(!t) return;
+    let txt='Request a Quote';
+    try{
+      if(quoteTargetVendorId){
+        const v=vendors.find(x=>String(x.vendor_id)===String(quoteTargetVendorId));
+        if(v&&v.business_name) txt='Request a Quote from '+v.business_name;
+      }else if(selectedVendorIds && selectedVendorIds.size>1){
+        txt='Request a Quote from '+selectedVendorIds.size+' vendors';
+      }
+    }catch(e){}
+    t.textContent=txt;
+  }
+  new MutationObserver(()=>{ if(dlg.open) setTitle(); }).observe(dlg,{attributes:true,attributeFilter:['open']});
+})();
 </script>
 </body>
 </html>
