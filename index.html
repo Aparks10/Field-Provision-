@@ -823,6 +823,46 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
 .pending-actions{margin-top:8px;display:flex;gap:8px;align-items:center;}
 .pending-banner{display:block;width:100%;margin:0 0 10px;padding:12px 14px;background:#fffaf0;border:2px solid var(--gold,#B8912F);border-radius:10px;font:inherit;font-size:16px;font-weight:700;color:var(--black,#1B2430);text-align:left;cursor:pointer;}
 .pending-banner:focus-visible{outline:3px solid #1a73e8;outline-offset:2px;}
+
+  /* Admin panel: keep the title and Close button on screen while scrolling */
+  #admin-panel-dialog .admin-head{position:sticky; top:0; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  #admin-panel-dialog .admin-x{background:transparent; color:#fff; border:1px solid rgba(255,255,255,.55); border-radius:8px; padding:6px 12px; font:inherit; font-weight:600; font-size:14px; cursor:pointer; min-height:36px;}
+  #admin-panel-dialog .dlg-actions{position:sticky; bottom:0; background:#fff; z-index:5;}
+
+  /* My Team */
+  nav.tabs .tab-track{max-width:460px;}
+  .team-card{background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; margin:0 0 14px;}
+  .team-card h3{margin:0 0 4px; font-size:20px;}
+  .team-card .team-sub{color:var(--muted); font-size:14px; margin:0 0 12px;}
+  .team-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .team-grid .full{grid-column:1/-1;}
+  .team-card label{display:block; font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); margin:0 0 4px;}
+  .team-card input:not([type=checkbox]),.team-card select,.team-card textarea{width:100%; box-sizing:border-box; padding:10px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff;}
+  .team-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;}
+  .team-summary{display:flex; flex-wrap:wrap; gap:6px 14px; font-size:14px; color:var(--muted);}
+  .team-summary b{color:var(--black);}
+  .cl-item{display:flex; gap:12px; align-items:flex-start; padding:12px 0; border-top:1px solid var(--line);}
+  .cl-item:first-of-type{border-top:0;}
+  .cl-main{flex:1; min-width:0;}
+  .cl-title{font-weight:700;}
+  .cl-meta{font-size:13px; color:var(--muted); margin-top:2px;}
+  .cl-chip{display:inline-block; font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding:2px 8px; border-radius:999px; background:#EEF0F2; color:var(--muted); margin-right:6px;}
+  .cl-chip.now{background:#F6EBCB; color:#6B4E0E;}
+  .cl-chip.done{background:#E3EDE3; color:var(--forest-dark);}
+  .cl-item.is-done .cl-title{text-decoration:line-through; color:var(--muted);}
+  .cl-check{width:22px; height:22px; margin-top:2px; accent-color:var(--forest);}
+  .cl-go{flex:0 0 auto; align-self:center;}
+  @media (max-width:640px){ .team-grid{grid-template-columns:1fr;} .cl-item{display:grid; grid-template-columns:26px 1fr; gap:6px 10px;} .cl-check{margin:2px 0 0;} .cl-go{grid-column:2; justify-self:start; margin:4px 0 0;} }
+
+  .cl-go{display:flex; gap:8px; align-items:center;}
+  .cl-cost{display:flex; align-items:center; gap:4px; border:1px solid var(--line); border-radius:8px; padding:0 8px; background:#fff; min-height:36px;}
+  .cl-cost input{width:78px !important; border:0 !important; padding:6px 2px !important; min-height:0;}
+  .bd-num{font-size:26px; font-weight:700; font-family:'Oswald',sans-serif; color:var(--forest-dark); padding-top:4px;}
+  .bd-bar{height:12px; border-radius:999px; background:#E7EAEC; overflow:hidden; margin:14px 0 6px;}
+  .bd-bar span{display:block; height:100%; background:var(--forest);}
+  .bd-bar span.over{background:#B3261E;}
+  .bd-left{font-weight:700; color:var(--forest-dark);}
+  .bd-left.over{color:#B3261E;}
 </style>
 </head>
 <body>
@@ -848,6 +888,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
 <nav class="tabs">
   <div class="tab-track">
     <button class="active" data-view="vendors">Vendors</button>
+    <button data-view="team" id="team-tab">My Team</button>
     <button data-view="requests">My Requests<span class="nav-badge" id="requests-badge" style="display:none;"></span></button>
   </div>
 </nav>
@@ -900,6 +941,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     <div id="vendor-detail-body"></div>
   </div>
 
+  <div class="view" id="view-team"><div id="team-root"></div></div>
   <div class="view" id="view-requests">
     <div class="tabs2">
       <button class="active" data-reqtab="sent">Requests I Sent</button>
@@ -1120,7 +1162,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
 
 <!-- ADMIN DIALOG -->
 <dialog id="admin-panel-dialog" style="width:min(94vw,680px);">
-  <div class="dlg-head"><h3>Admin Panel</h3></div>
+  <div class="dlg-head admin-head"><h3>Admin Panel</h3><button type="button" class="admin-x" data-close="admin-panel-dialog" aria-label="Close admin panel">Close &times;</button></div>
   <div class="dlg-body" id="admin-panel-body"></div>
   <div class="dlg-actions"><button class="btn ghost" data-close="admin-panel-dialog">Close</button></div>
 </dialog>
@@ -1392,7 +1434,8 @@ const CATEGORY_OPTIONS = [
   'Protective Equipment & Safety', 'Coaching Technology & Analytics',
   'Athletic Training & Performance', 'Photography & Video Production',
   'Officials & Umpires', 'Transportation & Travel', 'Scoreboards & Game Day Electronics',
-  'Payment Processing & Financial Services'
+  'Facility Rentals & Practice Space', 'Team Meals & Catering', 'Lodging & Hotels',
+  'Camps, Clinics & Private Coaching', 'Payment Processing & Financial Services'
 ];
 
 // RFP checklist templates: helps coaches include what the vendor actually
@@ -1411,7 +1454,12 @@ const RFP_TEMPLATES = {
   'Facility Improvements': 'Project description:\nLocation/facility:\nTimeline:\n',
   'Photography & Video Production': 'Event/team to photograph:\nDate needed:\nNumber of athletes/team size:\n',
   'Transportation & Travel': 'Pickup and destination:\nDate and time:\nNumber of passengers:\n',
-  'Scoreboards & Game Day Electronics': 'Equipment needed:\nField/facility details:\nTimeline:\n'
+  'Scoreboards & Game Day Electronics': 'Equipment needed:\nField/facility details:\nTimeline:\n',
+  'Facility Rentals & Practice Space': 'Dates and times needed:\nNumber of players:\nSport/space needed (field, gym, cages):\n',
+  'Team Meals & Catering': 'Date and time:\nNumber of people:\nLocation:\nDietary needs:\n',
+  'Lodging & Hotels': 'Dates (check in / check out):\nNumber of rooms:\nLocation/tournament:\n',
+  'Fundraising': 'Fundraiser goal:\nNumber of participants:\nPreferred dates:\n',
+  'Officials & Umpires': 'Number of games and dates:\nLevel/age group:\nLocation:\n'
 };
 const SPORT_OPTIONS = [
   'All Sports', 'Baseball', 'Boys Basketball', 'Girls Basketball', 'Cheerleading',
@@ -1493,12 +1541,13 @@ document.querySelectorAll('nav.tabs button').forEach(btn=>{
     btn.classList.add('active');
     document.getElementById('view-'+btn.dataset.view).classList.add('active');
     if(btn.dataset.view === 'requests') renderRequests();
+    if(btn.dataset.view === 'team' && window.renderTeam) renderTeam();
   });
 });
 
 try {
   const t = new URLSearchParams(location.search).get('tab');
-  if (t === 'vendors' || t === 'requests') {
+  if (t === 'vendors' || t === 'requests' || t === 'team') {
     const b = document.querySelector('nav.tabs button[data-view="'+t+'"]');
     if (b) b.click();
   }
@@ -1891,6 +1940,8 @@ function populateVendorFormCheckboxes(){
     `<label><input type="checkbox" value="${escapeHtml(s)}">${escapeHtml(s)}</label>`).join('');
 }
 
+const __fpShuffle = new Map();
+function fpShuffleKey(id){ if(!__fpShuffle.has(id)) __fpShuffle.set(id, Math.random()); return __fpShuffle.get(id); }
 function renderVendors(){
   const q = document.getElementById('vendor-search').value.toLowerCase();
   const cat = document.getElementById('cat-filter').value;
@@ -1907,8 +1958,13 @@ function renderVendors(){
     const matchesFav = !favOnly || favoriteIds.has(v.vendor_id);
     return matchesQ && matchesCat && matchesSport && matchesArea && matchesFav;
   });
-  // "Recommended" keeps the default order (Featured/Pro listings first, then by rating). The other sorts are neutral.
+  // "Best match" (default): Featured, then Pro, then everyone else. Inside each group the order is shuffled
+  // once each time the app is opened, so no vendor is always first. Filtering never reshuffles mid-visit.
   const sortMode = document.getElementById('sort-select').value;
+  if(!sortMode){
+    const rank = v => (v.is_featured ? 0 : (v.account_tier==='pro' ? 1 : 2));
+    filtered = filtered.slice().sort((a,b)=> rank(a)-rank(b) || fpShuffleKey(a.vendor_id)-fpShuffleKey(b.vendor_id));
+  }
   if(sortMode === 'rating') filtered = filtered.slice().sort((a,b)=>(b.average_rating||0)-(a.average_rating||0) || (b.total_reviews||0)-(a.total_reviews||0));
   else if(sortMode === 'reviews') filtered = filtered.slice().sort((a,b)=>(b.total_reviews||0)-(a.total_reviews||0) || (b.average_rating||0)-(a.average_rating||0));
   else if(sortMode === 'name') filtered = filtered.slice().sort((a,b)=>fpName(a.business_name).localeCompare(fpName(b.business_name)));
@@ -3466,7 +3522,7 @@ function maskContact(t){
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v52';
+const FP_BUILD = 'v57';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
@@ -3477,7 +3533,9 @@ async function fpCheckBuild(){
     let tried = null; try{ tried = sessionStorage.getItem('fp_reload_for'); }catch(e){}
     if(tried === d.build) return;                       // already tried once this session, never loop
     try{ sessionStorage.setItem('fp_reload_for', d.build); }catch(e){}
-    fpReload(location.pathname + '?v=' + encodeURIComponent(d.build));
+    // Keep any shared-link parameters (?vendor=, ?ref=, ?tab=) when reloading for the new version.
+    const u = new URL(location.href); u.searchParams.set('v', d.build);
+    fpReload(u.pathname + u.search + u.hash);
   }catch(e){}
 }
 setTimeout(fpCheckBuild, 1200);
@@ -3516,6 +3574,226 @@ setInterval(updatePendingBanner, 2500);
     t.textContent=txt;
   }
   new MutationObserver(()=>{ if(dlg.open) setTitle(); }).observe(dlg,{attributes:true,attributeFilter:['open']});
+})();
+
+// ============================================================
+// MY TEAM: saved team profile + season checklist
+// ============================================================
+const TEAM_LEVELS = ['Youth rec','Travel / club / AAU','Middle school','High school JV','High school varsity','College / other'];
+// weeks = weeks BEFORE the season starts (negative = after it starts). cat = vendor category it links to.
+const CHECKLIST_BASE = [
+  {k:'uniforms', t:'Team uniforms',         w:10, cat:'Team Uniforms & Apparel',          why:'Longest lead time. Order first.'},
+  {k:'equip',    t:'Equipment and gear',    w:8,  cat:'Sporting Goods & Equipment',       why:'Balls, bags, nets, training gear.'},
+  {k:'fund',     t:'Fundraiser',            w:12, cat:'Fundraising',                      why:'Start early so the money is in before you buy.'},
+  {k:'spirit',   t:'Spirit wear and fan gear', w:6, cat:'Spirit Wear & Fan Gear',         why:'Parents and fans buy during the first weeks.'},
+  {k:'banners',  t:'Banners and signs',     w:6,  cat:'Signs, Banners & Displays',        why:'Dugout, gym or field banners.'},
+  {k:'photo',    t:'Team photographer',     w:4,  cat:'Photography & Video Production',   why:'Book picture day before schedules fill.'},
+  {k:'travel',   t:'Travel, buses and lodging', w:3, cat:'Transportation & Travel',       why:'Away games and tournaments.'},
+  {k:'awards',   t:'Awards and trophies',   w:-12, cat:'Awards & Recognition',            why:'Order a few weeks before the end of the season.'}
+];
+const CHECKLIST_EXTRA = {
+  'Baseball':   [{k:'field', t:'Field prep and maintenance', w:4, cat:'Field Maintenance & Turf Management', why:'Mowing, lining and dragging the infield.'}],
+  'Softball':   [{k:'field', t:'Field prep and maintenance', w:4, cat:'Field Maintenance & Turf Management', why:'Mowing, lining and dragging the infield.'}],
+  'Football':   [{k:'protect', t:'Helmets and protective gear', w:12, cat:'Protective Equipment & Safety', why:'Reconditioning and safety checks take time.'}],
+  'Flag Football': [],
+  'Soccer':     [{k:'field', t:'Field prep and maintenance', w:4, cat:'Field Maintenance & Turf Management', why:'Lines and goals ready for game one.'}],
+  'Lacrosse':   [{k:'protect', t:'Protective equipment', w:8, cat:'Protective Equipment & Safety', why:'Helmets, pads and sticks.'}],
+  'Boys Basketball':  [{k:'score', t:'Scoreboard and game day setup', w:4, cat:'Scoreboards & Game Day Electronics', why:'Check the clock and scoreboard before opening night.'}],
+  'Girls Basketball': [{k:'score', t:'Scoreboard and game day setup', w:4, cat:'Scoreboards & Game Day Electronics', why:'Check the clock and scoreboard before opening night.'}],
+  'Volleyball': [{k:'score', t:'Scoreboard and game day setup', w:4, cat:'Scoreboards & Game Day Electronics', why:'Check equipment before the first match.'}]
+};
+let myTeam = null, teamLoaded = false, teamPrefill = null, teamEditing = false;
+
+function teamLocalKey(){ return 'fp_team_' + (currentProfile ? currentProfile.id : 'anon'); }
+function teamDoneKey(){ return 'fp_team_done_' + (currentProfile ? currentProfile.id : 'anon'); }
+function teamDone(){ try{ return JSON.parse(localStorage.getItem(teamDoneKey())||'{}'); }catch(e){ return {}; } }
+function setTeamDone(k,v){ const d=teamDone(); if(v) d[k]=1; else delete d[k]; try{ localStorage.setItem(teamDoneKey(), JSON.stringify(d)); }catch(e){} }
+
+async function loadMyTeam(){
+  if(!currentProfile){ myTeam = null; teamLoaded = true; return; }
+  try{
+    const { data, error } = await supabaseClient.from('team_profiles').select('*').eq('owner_id', currentProfile.id).maybeSingle();
+    if(!error){ myTeam = mergeBudgetLocal(data || null); teamLoaded = true; return; }
+  }catch(e){}
+  // Table not set up yet: fall back to this device only.
+  try{ myTeam = JSON.parse(localStorage.getItem(teamLocalKey())||'null'); }catch(e){ myTeam = null; }
+  teamLoaded = true;
+}
+function budgetLocalKey(){ return 'fp_budget_' + (currentProfile ? currentProfile.id : 'anon'); }
+function saveBudgetLocal(row){ try{ localStorage.setItem(budgetLocalKey(), JSON.stringify({total: row.budget_total||null, items: row.budget_items||{}})); }catch(e){} }
+function mergeBudgetLocal(t){
+  if(!t) return t;
+  if(t.budget_total === undefined && t.budget_items === undefined){
+    try{ const b = JSON.parse(localStorage.getItem(budgetLocalKey())||'null'); if(b){ t.budget_total = b.total; t.budget_items = b.items; } }catch(e){}
+  }
+  return t;
+}
+async function saveMyTeam(row){
+  row.updated_at = new Date().toISOString();
+  saveBudgetLocal(row);
+  const base = Object.assign({owner_id: currentProfile.id}, row);
+  try{
+    let res = await supabaseClient.from('team_profiles').upsert(base, {onConflict:'owner_id'}).select().maybeSingle();
+    if(res.error){
+      // The budget columns may not exist yet (SQL not re-run): retry without them. Budget stays on this device.
+      const lite = Object.assign({}, base); delete lite.budget_total; delete lite.budget_items;
+      res = await supabaseClient.from('team_profiles').upsert(lite, {onConflict:'owner_id'}).select().maybeSingle();
+    }
+    if(!res.error){ myTeam = mergeBudgetLocal(res.data || Object.assign({}, row)); if(myTeam.budget_total===undefined||myTeam.budget_items===undefined){ myTeam.budget_total=row.budget_total; myTeam.budget_items=row.budget_items; } try{ localStorage.removeItem(teamLocalKey()); }catch(e){} return true; }
+  }catch(e){}
+  myTeam = Object.assign({}, row);
+  try{ localStorage.setItem(teamLocalKey(), JSON.stringify(myTeam)); }catch(e){}
+  return 'local';
+}
+
+function checklistFor(team){
+  const items = CHECKLIST_BASE.concat(CHECKLIST_EXTRA[team.sport] || []);
+  const start = team.season_start ? new Date(team.season_start + 'T12:00:00') : null;
+  return items.map(it=>{
+    const due = start ? new Date(start.getTime() - it.w*7*86400000) : null;
+    return Object.assign({due}, it);
+  }).sort((a,b)=> a.due && b.due ? a.due-b.due : b.w-a.w);
+}
+function fmtDate(d){ return d.toLocaleDateString('en-US',{month:'short', day:'numeric'}); }
+
+async function renderTeam(){
+  const root = document.getElementById('team-root'); if(!root) return;
+  if(!currentProfile){
+    root.innerHTML = `<div class="team-card"><h3>Your team, saved once</h3>
+      <p class="team-sub">Save your team and get a season checklist that tells you what to order and when. Every step opens a quote request with your team details already filled in. Free for coaches.</p>
+      <div class="team-actions"><button class="btn forest" id="team-signup">Create a free account</button></div></div>`;
+    document.getElementById('team-signup').onclick = ()=>openAuth();
+    return;
+  }
+  if(currentProfile.user_role === 'vendor'){
+    root.innerHTML = `<div class="team-card"><h3>Team profiles are for coaches</h3><p class="team-sub">Coaches save their team here to get a season checklist. Your vendor tools are on the Vendors tab.</p></div>`;
+    return;
+  }
+  if(!teamLoaded) await loadMyTeam();
+  if(!myTeam || teamEditing){ root.innerHTML = teamFormHtml(myTeam||{}); wireTeamForm(); return; }
+  const t = myTeam, done = teamDone(), list = checklistFor(t), today = new Date(), costs = t.budget_items || {};
+  const planned = list.reduce((n,it)=> n + (parseFloat(costs[it.k])||0), 0), total = parseFloat(t.budget_total)||0, left = total - planned;
+  const money = n => '$' + Math.round(n).toLocaleString('en-US');
+  const pct = total ? Math.min(100, Math.round(planned/total*100)) : 0;
+  const budgetCard = `<div class="team-card"><h3>Season budget</h3>
+    <p class="team-sub">Enter what you have to spend, then add a planned cost to each item below. Use the quotes you get back.</p>
+    <div class="team-grid"><div><label for="bd-total">Total budget</label><input id="bd-total" type="number" min="0" step="1" inputmode="decimal" value="${total||''}" placeholder="Example: 5000"></div>
+    <div><label>Planned so far</label><div class="bd-num">${money(planned)}</div></div></div>
+    ${total ? `<div class="bd-bar" role="img" aria-label="${pct} percent of budget planned"><span class="${left<0?'over':''}" style="width:${pct}%"></span></div>
+    <div class="bd-left ${left<0?'over':''}">${left<0 ? money(-left)+' over budget' : money(left)+' left'}</div>` : ''}</div>`;
+  const summary = [t.sport&&`<span><b>${escapeHtml(t.sport)}</b></span>`, t.level&&`<span>${escapeHtml(t.level)}</span>`, t.roster_size&&`<span>${t.roster_size} players</span>`, t.colors&&`<span>${escapeHtml(t.colors)}</span>`, t.season_start&&`<span>Season starts <b>${fmtDate(new Date(t.season_start+'T12:00:00'))}</b></span>`].filter(Boolean).join('');
+  const rows = list.map(it=>{
+    const isDone = !!done[it.k];
+    let chip, meta;
+    if(isDone){ chip = '<span class="cl-chip done">Done</span>'; meta = ''; }
+    else if(!it.due){ chip=''; meta = it.w>0 ? `About ${it.w} weeks before the season` : 'Near the end of the season'; }
+    else if(it.w<0){ chip = '<span class="cl-chip">Later</span>'; meta = 'Around ' + fmtDate(it.due); }
+    else if(it.due <= new Date(today.getTime()+14*86400000)){ chip = '<span class="cl-chip now">Order now</span>'; meta = it.due < today ? 'Start as soon as you can' : 'Due by ' + fmtDate(it.due); }
+    else { chip = '<span class="cl-chip">Coming up</span>'; meta = 'Order by ' + fmtDate(it.due); }
+    return `<div class="cl-item ${isDone?'is-done':''}">
+      <input type="checkbox" class="cl-check" data-done="${it.k}" ${isDone?'checked':''} aria-label="Mark ${escapeHtml(it.t)} done">
+      <div class="cl-main"><div class="cl-title">${escapeHtml(it.t)}</div><div class="cl-meta">${chip}${escapeHtml(meta)}${meta?' &middot; ':''}${escapeHtml(it.why)}</div></div>
+      <div class="cl-go"><label class="cl-cost"><span aria-hidden="true">$</span><input type="number" min="0" step="1" inputmode="decimal" data-cost="${it.k}" value="${costs[it.k]!=null?costs[it.k]:''}" placeholder="Cost" aria-label="Planned cost for ${escapeHtml(it.t)}"></label>
+      <button class="btn forest small" data-getq="${it.k}">Get quotes</button></div></div>`;
+  }).join('');
+  root.innerHTML = `
+    <div class="team-card"><h3>${escapeHtml(t.team_name||'My team')}</h3>
+      <div class="team-summary">${summary}</div>
+      <div class="team-actions"><button class="btn ghost small" id="team-edit">Edit team</button>
+      <button class="btn ghost small" id="team-fillin">Need a fill-in jersey?</button></div></div>
+    ${budgetCard}
+    <div class="team-card"><h3>Season checklist</h3>
+      <p class="team-sub">${t.season_start ? 'Based on your season start date.' : 'Add your season start date to see when to order each item.'} Tap Get quotes to pick vendors with your team details already filled in.</p>
+      ${rows}</div>`;
+  document.getElementById('team-edit').onclick = ()=>{ teamEditing = true; renderTeam(); };
+  document.getElementById('team-fillin').onclick = ()=> startTeamQuote({cat:'Team Uniforms & Apparel', text:'Need 1 fill-in jersey for a player who joined mid-season.\nSize needed:\nSame design as our current uniforms? (yes/no):\nDeadline needed by:\n'});
+  root.querySelectorAll('[data-done]').forEach(c=> c.onchange = ()=>{ setTeamDone(c.dataset.done, c.checked); renderTeam(); });
+  const persistBudget = async (patch)=>{
+    const row = {team_name:t.team_name, sport:t.sport, level:t.level, roster_size:t.roster_size, colors:t.colors, season_start:t.season_start, notes:t.notes,
+      budget_total: t.budget_total||null, budget_items: t.budget_items||{}};
+    Object.assign(row, patch); await saveMyTeam(row);
+  };
+  const bt = document.getElementById('bd-total');
+  if(bt) bt.onchange = async ()=>{ const v = parseFloat(bt.value); await persistBudget({budget_total: Number.isFinite(v)&&v>=0 ? v : null}); renderTeam(); };
+  root.querySelectorAll('[data-cost]').forEach(inp=> inp.onchange = async ()=>{
+    const items = Object.assign({}, t.budget_items||{}); const v = parseFloat(inp.value);
+    if(Number.isFinite(v) && v>=0) items[inp.dataset.cost] = v; else delete items[inp.dataset.cost];
+    await persistBudget({budget_items: items}); renderTeam();
+  });
+  root.querySelectorAll('[data-getq]').forEach(b=> b.onclick = ()=>{ const it = list.find(x=>x.k===b.dataset.getq); startTeamQuote({cat: it.cat}); });
+}
+function teamFormHtml(t){
+  const sports = SPORT_OPTIONS.filter(s=>s!=='All Sports');
+  const opt = (arr,val)=>arr.map(x=>`<option value="${escapeHtml(x)}" ${x===val?'selected':''}>${escapeHtml(x)}</option>`).join('');
+  return `<div class="team-card"><h3>${t.team_name?'Edit your team':'Set up your team'}</h3>
+    <p class="team-sub">Save it once. We use it for your season checklist and to fill in your quote requests.</p>
+    <div class="team-grid">
+      <div class="full"><label for="tm-name">Team name</label><input id="tm-name" maxlength="80" value="${escapeHtml(t.team_name||'')}" placeholder="Example: Eagles 12U Baseball"></div>
+      <div><label for="tm-sport">Sport</label><select id="tm-sport">${opt(sports,t.sport||'')}</select></div>
+      <div><label for="tm-level">Level</label><select id="tm-level">${opt(TEAM_LEVELS,t.level||'')}</select></div>
+      <div><label for="tm-roster">Players on roster</label><input id="tm-roster" type="number" min="1" max="200" inputmode="numeric" value="${t.roster_size||''}"></div>
+      <div><label for="tm-start">Season starts</label><input id="tm-start" type="date" value="${t.season_start||''}"></div>
+      <div class="full"><label for="tm-colors">Team colors</label><input id="tm-colors" maxlength="80" value="${escapeHtml(t.colors||'')}" placeholder="Example: Navy and gold"></div>
+      <div class="full"><label for="tm-notes">Notes for vendors (optional)</label><textarea id="tm-notes" rows="2" maxlength="400" placeholder="Example: Logo file is in our Google Drive. Sizes mostly youth M and L.">${escapeHtml(t.notes||'')}</textarea></div>
+    </div>
+    <div class="team-actions"><button class="btn forest" id="tm-save">Save team</button>${t.team_name?'<button class="btn ghost" id="tm-cancel">Cancel</button>':''}</div></div>`;
+}
+function wireTeamForm(){
+  const sv = document.getElementById('tm-save'), cn = document.getElementById('tm-cancel');
+  if(cn) cn.onclick = ()=>{ teamEditing = false; renderTeam(); };
+  sv.onclick = async ()=>{
+    const name = document.getElementById('tm-name').value.trim();
+    if(!name){ toast('Add a team name'); return; }
+    const roster = parseInt(document.getElementById('tm-roster').value,10);
+    sv.disabled = true;
+    const r = await saveMyTeam({
+      team_name: name, sport: document.getElementById('tm-sport').value, level: document.getElementById('tm-level').value,
+      roster_size: Number.isFinite(roster) ? roster : null, colors: document.getElementById('tm-colors').value.trim() || null,
+      season_start: document.getElementById('tm-start').value || null, notes: document.getElementById('tm-notes').value.trim() || null,
+      budget_total: (myTeam && myTeam.budget_total) || null, budget_items: (myTeam && myTeam.budget_items) || {}
+    });
+    sv.disabled = false; teamEditing = false;
+    toast(r === 'local' ? 'Saved on this device' : 'Team saved');
+    renderTeam();
+  };
+}
+// Jump to the vendor list for a category. The next quote request opens with the team details filled in.
+function startTeamQuote(opts){
+  teamPrefill = {cat: opts.cat||'', text: opts.text||''};
+  document.querySelector('nav.tabs button[data-view="vendors"]').click();
+  const cs = document.getElementById('cat-filter');
+  if(cs && opts.cat){ cs.value = opts.cat; renderVendors(); }
+  toast('Tap Request a Quote on a vendor, or tick several and request them together');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+// When the quote form opens, fill in team details (once per open).
+(function(){
+  const dlg = document.getElementById('quote-dialog'); if(!dlg) return;
+  new MutationObserver(()=>{
+    if(!dlg.open || !myTeam) return;
+    try{
+      const t = myTeam, det = document.getElementById('q-details'), sp = document.getElementById('q-sport');
+      if(sp && t.sport && [...sp.options].some(o=>o.value===t.sport)) sp.value = t.sport;
+      if(det && !/^Team:/.test(det.value)){
+        const head = ['Team: ' + (t.team_name||''), [t.level, t.roster_size ? t.roster_size+' players' : '', t.colors ? 'Colors: '+t.colors : ''].filter(Boolean).join(' | '), t.notes ? 'Notes: '+t.notes : ''].filter(x=>x && x.trim()).join('\n');
+        const body = (teamPrefill && teamPrefill.text) ? teamPrefill.text : det.value;
+        det.value = head + '\n\n' + body;
+      }
+    }catch(e){}
+    teamPrefill = null;
+  }).observe(dlg,{attributes:true,attributeFilter:['open']});
+})();
+// Refresh the My Team tab after sign-in or sign-out.
+(function(){
+  let lastUser = undefined;
+  setInterval(()=>{
+    const id = currentProfile ? currentProfile.id : null;
+    if(id === lastUser) return;
+    lastUser = id; myTeam = null; teamLoaded = false; teamEditing = false;
+    const tab = document.getElementById('team-tab');
+    if(tab) tab.style.display = (currentProfile && currentProfile.user_role === 'vendor') ? 'none' : '';
+    const v = document.getElementById('view-team'); if(v && v.classList.contains('active')) renderTeam();
+  }, 800);
 })();
 </script>
 </body>
