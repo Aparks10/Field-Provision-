@@ -300,6 +300,7 @@
     border-radius:8px; font-size:13.5px; box-shadow:0 8px 24px rgba(0,0,0,0.25); z-index:100; opacity:0; pointer-events:none;
     transition:opacity .2s, transform .2s;}
   .toast.show{opacity:1; transform:translateX(-50%) translateY(-4px);}
+  .toast[popover]{position:fixed; inset:auto auto 20px 50%; margin:0; border:0; max-width:min(92vw,460px); text-align:center; overflow:visible;}
   .loading{text-align:center; padding:40px; color:var(--muted); font-family:'JetBrains Mono',monospace; font-size:13px;}
   .config-warning{background:#FFF4E5; border:1.5px solid #E8A33D; color:#7A4E00; padding:14px 18px; border-radius:8px; margin:16px; font-size:13.5px; line-height:1.5;}
   .config-warning code{background:#00000010; padding:1px 5px; border-radius:4px;}
@@ -1319,7 +1320,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
   <div class="dlg-actions"><button class="btn ghost" data-close="privacy-dialog">Close</button></div>
 </dialog>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" popover="manual" role="status" aria-live="polite"></div>
 
 <script>
 // ============================================================
@@ -1519,7 +1520,10 @@ function toast(msg){
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'), 2400);
+  // Popover puts the message in the top layer so it shows ABOVE open dialogs (forms, sign-in).
+  try{ if(t.showPopover){ if(t.matches(':popover-open')) t.hidePopover(); t.showPopover(); } }catch(e){}
+  clearTimeout(t.__hide);
+  t.__hide = setTimeout(()=>{ t.classList.remove('show'); try{ if(t.hidePopover && t.matches(':popover-open')) t.hidePopover(); }catch(e){} }, 3200);
 }
 function escapeHtml(s){
   return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -3559,7 +3563,7 @@ function maskContact(t){
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v60';
+const FP_BUILD = 'v61';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
