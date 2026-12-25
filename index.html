@@ -896,6 +896,19 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     .toolbar #open-vendor-form{grid-column:1/-1; grid-row:6; justify-self:start; justify-content:flex-start; height:36px; padding:0 2px; background:transparent; color:var(--forest-dark); border:0; box-shadow:none; font-size:14px; font-weight:600; text-decoration:underline; text-transform:none; letter-spacing:0; white-space:nowrap;}
     .toolbar #open-vendor-form:hover{color:var(--forest);}
   }
+
+  #vendor-dialog .vstep{display:none;}
+  #vendor-dialog[data-step="1"] .vstep[data-step="1"], #vendor-dialog[data-step="2"] .vstep[data-step="2"], #vendor-dialog[data-step="3"] .vstep[data-step="3"], #vendor-dialog.v-all .vstep{display:block;}
+  #vendor-dialog .vbar{font-family:'Oswald',sans-serif; text-transform:uppercase; letter-spacing:.04em; font-size:14px; color:var(--forest-dark); margin:0 0 12px;}
+  #vendor-dialog .vbar i{display:inline-block; height:6px; width:34px; border-radius:3px; background:var(--line); margin-right:5px; vertical-align:middle;}
+  #vendor-dialog .vbar i.on{background:var(--forest);}
+  #vendor-dialog .opt{text-transform:none; font-weight:400; color:var(--muted); font-size:12.5px;}
+  #vendor-dialog details.vopt{margin:4px 0 12px; border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:#fff;}
+  #vendor-dialog details.vopt summary{cursor:pointer; font-weight:600; font-size:14px;}
+  #vendor-dialog #f-v-categories{max-height:280px; overflow:auto;}
+  #vendor-dialog.v-all .vbar, #vendor-dialog.v-all #v-back, #vendor-dialog.v-all #v-next, #vendor-dialog.v-all #v-starter{display:none;}
+
+  .event-dates{display:inline-block; background:#E8F0E7; color:var(--forest-dark); border-radius:8px; padding:5px 10px; font-size:13.5px; margin:6px 0;}
 </style>
 </head>
 <body>
@@ -1118,45 +1131,67 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
 <dialog id="vendor-dialog">
   <div class="dlg-head"><h3 id="vendor-dialog-title">List a Vendor</h3></div>
   <div class="dlg-body">
-    <div class="field"><label>Business Name</label><input id="f-v-name" placeholder="Athens Team Sports"></div>
-    <div class="field"><label>Categories</label><div class="checkbox-group" id="f-v-categories"></div></div>
-    <div class="field"><label>Sports Served</label><div class="checkbox-group" id="f-v-sports"></div></div>
-    <div class="field">
-      <label>Service Area</label>
-      <select id="f-v-area-type" aria-label="Service area type">
-        <option value="nationwide">Ships / serves nationwide</option>
-        <option value="local">Local service area only</option>
-      </select>
-      <input id="f-v-area-notes" style="margin-top:6px;" placeholder="e.g. Atlanta metro and surrounding GA counties, or 'also offers local delivery'">
+    <div class="vbar" id="vstep-bar" aria-live="polite"></div>
+
+    <div class="vstep" data-step="1">
+      <div class="field"><label for="f-v-name">Business name</label><input id="f-v-name" placeholder="Athens Team Sports"></div>
+      <div class="field"><label for="f-v-email">Email <span class="opt">(quote requests are sent here)</span></label><input id="f-v-email" type="email" placeholder="contact@vendor.com"></div>
+      <div class="field"><label for="f-v-phone">Phone <span class="opt">(optional)</span></label><input id="f-v-phone" placeholder="(555) 010-1234"></div>
     </div>
-    <div class="field"><label>Description</label><textarea id="f-v-desc" placeholder="Short company bio"></textarea></div>
-    <div class="row2">
-      <div class="field"><label>Phone Number</label><input id="f-v-phone" placeholder="(555) 010-1234"></div>
-      <div class="field"><label>Email</label><input id="f-v-email" type="email" placeholder="contact@vendor.com"></div>
+
+    <div class="vstep" data-step="2">
+      <div class="field"><label>What do you offer? <span class="opt" id="v-cat-hint">(pick up to 3)</span></label><div class="checkbox-group" id="f-v-categories"></div></div>
+      <div class="field">
+        <label for="f-v-desc">Tell coaches what you do best</label>
+        <textarea id="f-v-desc" placeholder="Short company bio"></textarea>
+        <button type="button" class="btn ghost small" id="v-starter" style="margin-top:6px;">Use a starter sentence</button>
+      </div>
+      <details class="vopt"><summary>Serve only certain sports? <span class="opt">(default: all sports)</span></summary>
+        <div class="checkbox-group" id="f-v-sports" style="margin-top:8px;"></div>
+      </details>
     </div>
-    <div class="field"><label>Website URL</label><input id="f-v-website" placeholder="https://vendor.com"></div>
-    <div class="field">
-      <label for="f-v-state">Business location (state)</label>
-      <select id="f-v-state"><option value="">Select a state</option></select>
-      <label class="us-confirm"><input type="checkbox" id="f-v-us"> Based in the United States</label>
+
+    <div class="vstep" data-step="3">
+      <div class="field">
+        <label for="f-v-state">Where is your business based?</label>
+        <select id="f-v-state"><option value="">Select a state</option></select>
+        <label class="us-confirm"><input type="checkbox" id="f-v-us"> Based in the United States</label>
+      </div>
+      <div class="field">
+        <label for="f-v-area-type">Who do you serve?</label>
+        <select id="f-v-area-type" aria-label="Service area type">
+          <option value="nationwide">Ships / serves nationwide</option>
+          <option value="local">Local service area only</option>
+        </select>
+        <input id="f-v-area-notes" style="margin-top:6px;" placeholder="e.g. Atlanta metro and surrounding GA counties, or 'also offers local delivery'">
+      </div>
+      <details class="vopt"><summary>Add more details <span class="opt">(optional, you can do this later)</span></summary>
+        <div class="field" style="margin-top:8px;"><label for="f-v-dates">Upcoming dates <span class="opt">(tournaments, camps, clinics)</span></label>
+          <input id="f-v-dates" maxlength="80" placeholder="e.g. June 14-16, Macon, GA">
+          <label for="f-v-dates-until" style="margin-top:8px;">Last day of the event <span class="opt">(the dates remove themselves after this day)</span></label>
+          <input id="f-v-dates-until" type="date"></div>
+        <div class="field"><label for="f-v-website">Website</label><input id="f-v-website" placeholder="https://vendor.com"></div>
+        <div class="field" id="f-v-promotion-field"><label for="f-v-promotion">Current promotion</label><input id="f-v-promotion" placeholder="e.g. 10% off all team apparel through September"></div>
+        <div class="field" id="f-v-promotion-locked" style="display:none;">
+          <label>Current promotion</label>
+          <div class="hint no-ios-app">🔒 Promotions are available on Pro listings.<span> Upgrade your listing to run a promo banner that appears here and in the promotions strip coaches see first.</span></div>
+        </div>
+        <div class="field">
+          <label for="f-v-logo-file">Business photo</label>
+          <input id="f-v-logo-file" aria-label="Upload logo image" type="file" accept="image/png,image/jpeg,image/webp">
+          <div class="hint" id="f-v-logo-status"></div>
+          <img id="f-v-logo-preview" alt="" style="display:none; max-width:120px; max-height:120px; border-radius:10px; margin-top:8px; object-fit:cover;">
+          <div><button type="button" class="btn ghost small" id="f-v-logo-remove" style="display:none; margin-top:6px;">Remove Photo</button></div>
+          <input type="hidden" id="f-v-logo">
+        </div>
+      </details>
       <div class="hint">New listings are reviewed before they appear.</div>
-    </div>
-    <div class="field" id="f-v-promotion-field"><label>Current Promotion (optional)</label><input id="f-v-promotion" placeholder="e.g. 10% off all team apparel through September"></div>
-    <div class="field" id="f-v-promotion-locked" style="display:none;">
-      <label>Current Promotion</label>
-      <div class="hint no-ios-app">🔒 Promotions are available on Pro listings.<span> Upgrade your listing to run a promo banner that appears here and in the promotions strip coaches see first.</span></div>
-    </div>
-    <div class="field">
-      <label>Business Photo</label>
-      <input id="f-v-logo-file" aria-label="Upload logo image" type="file" accept="image/png,image/jpeg,image/webp">
-      <div class="hint" id="f-v-logo-status"></div>
-      <img id="f-v-logo-preview" style="display:none; max-width:120px; max-height:120px; border-radius:10px; margin-top:8px; object-fit:cover;">
-      <div><button type="button" class="btn ghost small" id="f-v-logo-remove" style="display:none; margin-top:6px;">Remove Photo</button></div>
-      <input type="hidden" id="f-v-logo">
     </div>
   </div>
   <div class="dlg-actions">
-    <button class="btn ghost" data-close="vendor-dialog">Cancel</button>
+    <button class="btn ghost" data-close="vendor-dialog" id="v-cancel">Cancel</button>
+    <button class="btn ghost" id="v-back" type="button">Back</button>
+    <button class="btn forest" id="v-next" type="button">Next</button>
     <button class="btn forest" id="save-vendor">List Vendor</button>
   </div>
 </dialog>
@@ -1471,12 +1506,13 @@ const CATEGORY_OPTIONS = [
   'Athletic Training & Performance', 'Photography & Video Production',
   'Officials & Umpires', 'Transportation & Travel', 'Scoreboards & Game Day Electronics',
   'Facility Rentals & Practice Space', 'Team Meals & Catering', 'Lodging & Hotels',
-  'Camps, Clinics & Private Coaching', 'Payment Processing & Financial Services'
+  'Camps, Clinics & Private Coaching', 'Tournaments & Showcases', 'Payment Processing & Financial Services'
 ];
 
 // RFP checklist templates: helps coaches include what the vendor actually
 // needs to give a fast, accurate quote. Keyed by category name.
 const RFP_TEMPLATES = {
+  'Tournaments & Showcases': 'Event or dates you are interested in:\nAge group / division:\nNumber of teams or players:\nQuestions (entry fee, schedule, games guaranteed):\n',
   'Team Uniforms & Apparel': 'Quantity needed:\nSizes (breakdown by size):\nDeadline needed by:\nTeam colors:\nLogo/artwork file available? (yes/no):\n',
   'Spirit Wear & Fan Gear': 'Quantity needed:\nSizes (breakdown by size):\nDeadline needed by:\nDesign/logo file available? (yes/no):\n',
   'Awards & Recognition': 'Quantity of awards needed:\nEngraving text/names:\nDeadline needed by:\n',
@@ -1965,6 +2001,21 @@ function refreshCatFilter(){
   sportSel.value = sportCurrent;
 }
 
+// Upcoming dates line: shows through the vendor's last-day date, then disappears on its own (no vendor action needed).
+function eventDatesActive(v){
+  if(!v || !v.event_dates) return false;
+  if(!v.event_dates_until) return true;
+  const d = new Date(); const today = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  return String(v.event_dates_until).slice(0,10) >= today;
+}
+function eventDatesHtml(v){
+  return eventDatesActive(v) ? `<div class="event-dates"><strong>Upcoming:</strong> ${escapeHtml(maskContact(v.event_dates))}</div>` : '';
+}
+// Tournaments, camps and clinics are events, not products: coaches ask about dates and registration, not for a quote.
+const EVENT_CATEGORIES = ['Tournaments & Showcases','Camps, Clinics & Private Coaching'];
+function isEventVendor(v){ return !!(v && (v.categories||[]).length && (v.categories||[]).every(c=>EVENT_CATEGORIES.includes(c))); }
+function quoteBtnLabel(v){ return isEventVendor(v) ? 'Ask About Dates' : 'Request a Quote'; }
+
 function populateVendorFormCheckboxes(){
   document.getElementById('f-v-categories').innerHTML = CATEGORY_OPTIONS.map(c=>
     `<label><input type="checkbox" value="${escapeHtml(c)}">${escapeHtml(c)}</label>`).join('');
@@ -2073,13 +2124,14 @@ function renderVendors(){
             <span>${v.total_reviews>0 ? Number(v.average_rating).toFixed(1)+' ('+v.total_reviews+' review'+(v.total_reviews===1?'':'s')+')' : 'No reviews yet'}</span>
           </div>
           ${responseBadgeHtml(v)}
+          ${eventDatesHtml(v)}
           ${v.description?`<div class="vendor-desc">${escapeHtml(maskContact(v.description))}</div><button type="button" class="desc-more" hidden aria-expanded="false">Read more</button>`:''}
           ${(v.account_tier==='pro' && v.promotion)?`<div class="promo-banner">${ICON.tag}${escapeHtml(v.promotion)}</div>`:''}
           <div class="vendor-actions">
             ${v.phone_number?`<a href="tel:${escapeHtml(v.phone_number)}" data-track="call" data-vid="${v.vendor_id}">${ICON.phone}Call</a>`:''}
             ${v.email?`<a href="mailto:${escapeHtml(v.email)}" data-track="email" data-vid="${v.vendor_id}">${ICON.mail}Email</a>`:''}
             ${v.website_url?`<a href="${escapeHtml(v.website_url)}" target="_blank" rel="noopener" data-track="website" data-vid="${v.vendor_id}">${ICON.link}Website</a>`:''}
-            <button class="primary" data-quote="${v.vendor_id}">Request a Quote</button>
+            <button class="primary" data-quote="${v.vendor_id}">${quoteBtnLabel(v)}</button>
             <button data-review="${v.vendor_id}">Review</button>
             ${currentProfile && v.claimed_by_vendor_id === currentProfile.id ? `<button data-edit-vendor="${v.vendor_id}">${ICON.edit}Edit listing</button>` : ''}
             ${currentProfile && v.claimed_by_vendor_id === currentProfile.id ? `<button data-delete-my-vendor="${v.vendor_id}" style="color:#B3181E;">${ICON.trash}Delete listing</button>` : ''}
@@ -2255,6 +2307,7 @@ function openVendorDetail(vendorId){
         ${responseBadgeHtml(v)}
       </div>
     </div>
+    ${eventDatesActive(v)?`<div class="vd-section"><h4>Upcoming dates</h4><div class="vendor-desc">${escapeHtml(maskContact(v.event_dates))}</div></div>`:''}
     ${v.description?`<div class="vd-section"><h4>About</h4><div class="vendor-desc">${escapeHtml(maskContact(v.description))}</div></div>`:''}
     ${(v.account_tier==='pro' && v.promotion)?`<div class="promo-banner">${ICON.tag}${escapeHtml(v.promotion)}</div>`:''}
     <div class="vd-section">
@@ -2262,7 +2315,7 @@ function openVendorDetail(vendorId){
         ${v.phone_number?`<a href="tel:${escapeHtml(v.phone_number)}" data-track="call" data-vid="${v.vendor_id}">${ICON.phone}Call</a>`:''}
         ${v.email?`<a href="mailto:${escapeHtml(v.email)}" data-track="email" data-vid="${v.vendor_id}">${ICON.mail}Email</a>`:''}
         ${v.website_url?`<a href="${escapeHtml(v.website_url)}" target="_blank" rel="noopener" data-track="website" data-vid="${v.vendor_id}">${ICON.link}Website</a>`:''}
-        <button class="primary" data-quote="${v.vendor_id}">Request a Quote</button>
+        <button class="primary" data-quote="${v.vendor_id}">${quoteBtnLabel(v)}</button>
         <button data-review="${v.vendor_id}">Write a review</button>
         ${currentProfile && v.claimed_by_vendor_id === currentProfile.id ? `<button data-edit-vendor="${v.vendor_id}">${ICON.edit}Edit listing</button>` : ''}
         ${currentProfile && v.claimed_by_vendor_id === currentProfile.id ? `<button data-delete-my-vendor="${v.vendor_id}" style="color:#B3181E;">${ICON.trash}Delete listing</button>` : ''}
@@ -2346,11 +2399,12 @@ document.getElementById('open-vendor-form').onclick = ()=>{
   document.getElementById('save-vendor').textContent = 'List Vendor';
   populateVendorFormCheckboxes();
   resetVendorPhotoField();
-  ['f-v-name','f-v-desc','f-v-phone','f-v-email','f-v-website','f-v-promotion','f-v-area-notes'].forEach(id=>document.getElementById(id).value='');
+  ['f-v-name','f-v-desc','f-v-phone','f-v-email','f-v-website','f-v-promotion','f-v-area-notes','f-v-dates','f-v-dates-until'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('f-v-area-type').value = 'nationwide';
   document.getElementById('f-v-state').value = ''; document.getElementById('f-v-us').checked = false;
   togglePromotionField(false); // brand-new listings always start on the free tier
   document.querySelectorAll('#f-v-categories input, #f-v-sports input').forEach(el=>el.checked=false);
+  setVMode(false);
   document.getElementById('vendor-dialog').showModal();
 };
 
@@ -2368,6 +2422,8 @@ function openVendorEditForm(vendorId){
   document.getElementById('f-v-email').value = v.email || '';
   document.getElementById('f-v-website').value = v.website_url || '';
   document.getElementById('f-v-promotion').value = v.promotion || '';
+  document.getElementById('f-v-dates').value = v.event_dates || '';
+  document.getElementById('f-v-dates-until').value = v.event_dates_until || '';
   document.getElementById('f-v-area-type').value = v.service_area_type || 'nationwide';
   document.getElementById('f-v-area-notes').value = v.service_area_notes || '';
   document.getElementById('f-v-state').value = v.us_state || ''; document.getElementById('f-v-us').checked = true;
@@ -2386,6 +2442,7 @@ function openVendorEditForm(vendorId){
     const el = document.querySelector(`#f-v-sports input[value="${CSS.escape(s)}"]`);
     if(el) el.checked = true;
   });
+  setVMode(true);
   document.getElementById('vendor-dialog').showModal();
 }
 
@@ -2503,12 +2560,14 @@ document.getElementById('save-vendor').onclick = async ()=>{
   const business_name = document.getElementById('f-v-name').value.trim();
   if(!business_name){ toast('Business name is required'); return; }
   const vendorEmail = document.getElementById('f-v-email').value.trim();
+  if(!editingVendorId && !vendorEmail){ toast('Add the email where quote requests should go'); return; }
   if(vendorEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(vendorEmail)){ toast('Enter a valid contact email'); return; }
   let website_url = document.getElementById('f-v-website').value.trim();
   if(website_url && !/^https?:\/\//i.test(website_url)) website_url = 'https://' + website_url;
 
   const categories = [...document.querySelectorAll('#f-v-categories input:checked')].map(el=>el.value);
   const sports = [...document.querySelectorAll('#f-v-sports input:checked')].map(el=>el.value);
+  if(!editingVendorId && sports.length===0) sports.push('All Sports');
   if(categories.length===0){ toast('Pick at least one category'); return; }
   const usState = document.getElementById('f-v-state').value;
   if(!editingVendorId){
@@ -2530,9 +2589,18 @@ document.getElementById('save-vendor').onclick = async ()=>{
     service_area_notes: document.getElementById('f-v-area-notes').value.trim() || null
   };
   if(usState) row.us_state = usState;
+  // Upcoming dates always expire on their own: if no last day is given, they drop off after 60 days.
+  const datesTxt = document.getElementById('f-v-dates').value.trim();
+  let datesUntil = document.getElementById('f-v-dates-until').value;
+  if(datesTxt && !datesUntil){ const d = new Date(Date.now()+60*86400000); datesUntil = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  const prevV = editingVendorId ? vendors.find(x=>x.vendor_id===editingVendorId) : null;
+  if(datesTxt || (prevV && (prevV.event_dates || prevV.event_dates_until))){   // only sent when used or being cleared, so saves still work if the columns are not added yet
+    row.event_dates = datesTxt || null; row.event_dates_until = datesTxt ? datesUntil : null;
+  }
 
   if(editingVendorId){
-    const { error } = await supabaseClient.from('vendors').update(row).eq('vendor_id', editingVendorId);
+    let { error } = await supabaseClient.from('vendors').update(row).eq('vendor_id', editingVendorId);
+    if(error && /event_dates/i.test(error.message || '')){ delete row.event_dates; delete row.event_dates_until; ({ error } = await supabaseClient.from('vendors').update(row).eq('vendor_id', editingVendorId)); }
     if(error){ toast('Could not save changes: ' + error.message); return; }
     toast('Listing updated');
   } else {
@@ -2542,6 +2610,10 @@ document.getElementById('save-vendor').onclick = async ()=>{
     let { error } = await supabaseClient.from('vendors').insert(row);
     if(error && row.referred_by && /referred_by/i.test(error.message || '')){   // column not added yet: save without it
       delete row.referred_by;
+      ({ error } = await supabaseClient.from('vendors').insert(row));
+    }
+    if(error && /event_dates/i.test(error.message || '')){
+      delete row.event_dates; delete row.event_dates_until;
       ({ error } = await supabaseClient.from('vendors').insert(row));
     }
     if(error && row.us_state && /us_state/i.test(error.message || '')){        // column not added yet: save without it
@@ -2557,7 +2629,7 @@ document.getElementById('save-vendor').onclick = async ()=>{
   { const rv = document.getElementById('view-requests'); if(rv && rv.classList.contains('active')) renderRequests(); }
   document.getElementById('vendor-dialog').close();
   editingVendorId = null;
-  ['f-v-name','f-v-desc','f-v-phone','f-v-email','f-v-website','f-v-promotion','f-v-area-notes'].forEach(id=>document.getElementById(id).value='');
+  ['f-v-name','f-v-desc','f-v-phone','f-v-email','f-v-website','f-v-promotion','f-v-area-notes','f-v-dates','f-v-dates-until'].forEach(id=>document.getElementById(id).value='');
   resetVendorPhotoField();
   document.querySelectorAll('#f-v-categories input, #f-v-sports input').forEach(el=>el.checked=false);
 };
@@ -2625,7 +2697,11 @@ document.getElementById('save-quote').onclick = async ()=>{
   if(targetIds.length===0){ toast('No vendors selected'); return; }
 
   const rows = targetIds.map(vendor_id => ({...base, vendor_id}));
+  const sendBtn = document.getElementById('save-quote');
+  if(sendBtn.disabled) return;
+  sendBtn.disabled = true; const sendLabel = sendBtn.textContent; sendBtn.textContent = 'Sending...';
   const { error } = await supabaseClient.from('quote_requests').insert(rows);
+  sendBtn.disabled = false; sendBtn.textContent = sendLabel;
   if(error){ toast('Could not send request: ' + error.message); return; }
   document.getElementById('quote-dialog').close();
   toast(targetIds.length > 1 ? `Sent to ${targetIds.length} vendors. They reply by email. See My Requests.` : 'Sent. The vendor replies by email. See My Requests.');
@@ -3563,7 +3639,7 @@ function maskContact(t){
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v61';
+const FP_BUILD = 'v65';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
@@ -3607,7 +3683,7 @@ setInterval(updatePendingBanner, 2500);
     try{
       if(quoteTargetVendorId){
         const v=vendors.find(x=>String(x.vendor_id)===String(quoteTargetVendorId));
-        if(v&&v.business_name) txt='Request a Quote from '+v.business_name;
+        if(v&&v.business_name) txt=(isEventVendor(v)?'Ask ':'Request a Quote from ')+v.business_name+(isEventVendor(v)?' about dates':'');
       }else if(selectedVendorIds && selectedVendorIds.size>1){
         txt='Request a Quote from '+selectedVendorIds.size+' vendors';
       }
@@ -3922,6 +3998,52 @@ document.getElementById('wish-send').onclick = async ()=>{
   }
   document.getElementById('wish-dialog').close();
   toast('Thanks! We will look for that.');
+};
+
+// ---- Guided "List a Vendor" form: 3 short steps for new listings; one page when editing.
+const V_STEP_TITLES = ['About you', 'What you offer', 'Where you serve'];
+function setVStep(n){
+  const d = document.getElementById('vendor-dialog');
+  d.dataset.step = String(n);
+  document.getElementById('vstep-bar').innerHTML = [1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('') + ` Step ${n} of 3: ${V_STEP_TITLES[n-1]}`;
+  document.getElementById('v-back').style.display = n>1 ? '' : 'none';
+  document.getElementById('v-next').style.display = n<3 ? '' : 'none';
+  document.getElementById('save-vendor').style.display = n===3 ? '' : 'none';
+  const b = d.querySelector('.dlg-body'); if(b) b.scrollTop = 0;
+}
+function setVMode(editing){
+  const d = document.getElementById('vendor-dialog');
+  d.classList.toggle('v-all', !!editing);
+  document.getElementById('v-cat-hint').textContent = editing ? '' : '(pick up to 3)';
+  document.querySelectorAll('#vendor-dialog details.vopt').forEach(x=>x.open = !!editing);
+  if(editing){ delete d.dataset.step; document.getElementById('save-vendor').style.display=''; }
+  else { setVStep(1); }
+}
+document.getElementById('v-back').onclick = ()=> setVStep(Math.max(1, Number(document.getElementById('vendor-dialog').dataset.step||1)-1));
+document.getElementById('v-next').onclick = ()=>{
+  const step = Number(document.getElementById('vendor-dialog').dataset.step||1);
+  if(step===1){
+    if(!document.getElementById('f-v-name').value.trim()){ toast('Add your business name'); return; }
+    const em = document.getElementById('f-v-email').value.trim();
+    if(!em){ toast('Add the email where quote requests should go'); return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){ toast('Enter a valid email'); return; }
+  }
+  if(step===2){
+    if(document.querySelectorAll('#f-v-categories input:checked').length===0){ toast('Pick at least one category'); return; }
+  }
+  setVStep(Math.min(3, step+1));
+};
+document.getElementById('f-v-categories').addEventListener('change', e=>{
+  if(editingVendorId) return;
+  if(document.querySelectorAll('#f-v-categories input:checked').length>3){ e.target.checked=false; toast('Pick up to 3 categories. Pick the ones you do most.'); }
+});
+document.getElementById('v-starter').onclick = ()=>{
+  const ta = document.getElementById('f-v-desc');
+  if(ta.value.trim()){ toast('Clear the box first if you want a starter sentence'); return; }
+  const name = document.getElementById('f-v-name').value.trim() || 'We';
+  const cat = (document.querySelector('#f-v-categories input:checked')||{}).value || 'team products and services';
+  ta.value = `${name} helps teams and athletic programs with ${cat.toLowerCase()}. Typical turnaround: ___ days. Minimum order: ___. Ask us for a quote and we reply within ___ business day(s).`;
+  ta.focus();
 };
 </script>
 </body>
