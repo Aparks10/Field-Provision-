@@ -2821,22 +2821,23 @@ function openParentOrderPage(token){
     if(!info){ bad(); return; }
     const form = ()=>{
       card.innerHTML = `<h3>${escapeHtml(info.team_name||'Your team')} sizes</h3>
-        <p class="team-sub">Your coach is collecting sizes for ${escapeHtml(info.sport ? info.sport.toLowerCase()+' ' : '')}uniforms and gear. Enter your player's <strong>first name or jersey number</strong> and pick a size. No account needed. Please do not enter last names, phone numbers or email addresses.</p>
-        <div class="team-grid"><div class="full"><label for="op-label">First name or jersey number</label><input id="op-label" maxlength="30" autocomplete="off" placeholder="Example: Jake or #12"></div>
+        <p class="team-sub">Your coach is collecting sizes for ${escapeHtml(info.sport ? info.sport.toLowerCase()+' ' : '')}uniforms and gear. Enter your player's <strong>first name</strong> (add the jersey number if you know it, so two players with the same name are not mixed up) and pick a size. No account needed. Please do not enter last names, phone numbers or email addresses.</p>
+        <div class="team-grid"><div><label for="op-label">Player's first name</label><input id="op-label" maxlength="20" autocomplete="off" placeholder="Example: Jake"></div>
+        <div><label for="op-num">Jersey number (if you know it)</label><input id="op-num" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="Example: 12"></div>
         <div class="full"><label for="op-size">Size</label><select id="op-size"><option value="">Choose a size</option>${SZ.map(x=>`<option>${x}</option>`).join('')}</select></div></div>
         <div class="team-actions"><button class="btn forest" id="op-send">Send size to coach</button></div><p class="team-sub" id="op-msg" role="status" style="margin-top:8px;"></p>`;
       card.querySelector('#op-send').onclick = async (ev)=>{
-        const label = card.querySelector('#op-label').value.trim(), size = card.querySelector('#op-size').value, msg = card.querySelector('#op-msg');
-        if(!label){ msg.textContent = 'Enter a first name or jersey number.'; return; }
+        const nm = card.querySelector('#op-label').value.trim(), num = card.querySelector('#op-num').value.replace(/\D/g,'').slice(0,3), label = nm + (nm && num ? ' #'+num : ''), size = card.querySelector('#op-size').value, msg = card.querySelector('#op-msg');
+        if(!nm){ msg.textContent = 'Enter your player\'s first name.'; return; }
         if(!size){ msg.textContent = 'Choose a size.'; return; }
         ev.target.disabled = true; msg.textContent = 'Sending...';
         let res = 'error';
         try{ const r = await supabaseClient.rpc('fp_submit_size', {p_token: token, p_label: label, p_size: size}); res = r && !r.error ? r.data : 'error'; }catch(e){}
         ev.target.disabled = false;
         if(res === 'ok'){
-          card.innerHTML = `<h3>Sent. Thank you!</h3><p class="team-sub">Your coach has the size. If you picked the wrong one, send it again with the same name and it will be replaced.</p><div class="team-actions"><button class="btn forest" id="op-again">Add another player</button></div>`;
+          card.innerHTML = `<h3>Sent. Thank you!</h3><p class="team-sub">Your coach has the size. If you picked the wrong size, send it again and tell your coach, who can remove the old one.</p><div class="team-actions"><button class="btn forest" id="op-again">Add another player</button></div>`;
           card.querySelector('#op-again').onclick = form;
-        } else if(res === 'invalid') msg.textContent = 'Please use a first name or jersey number only, with no emails, phone numbers or links.';
+        } else if(res === 'invalid') msg.textContent = 'Please use a first name and jersey number only, with no last names, emails, phone numbers or links.';
         else if(res === 'full') msg.textContent = 'This list is full. Please tell your coach.';
         else if(res === 'notfound') bad();
         else msg.textContent = 'That did not send. Check your connection and try again.';
@@ -3698,7 +3699,7 @@ function maskContact(t){
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v72';
+const FP_BUILD = 'v73';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
@@ -4064,13 +4065,14 @@ async function loadParentOrders(t){
     if(r.error) throw r.error; rows = r.data || [];
   }catch(e){ if(card) card.style.display = 'none'; return; }
   const tally = {}; rows.forEach(x=>{ tally[x.size] = (tally[x.size]||0)+1; });
+  const dupCount = {}; rows.forEach(x=>{ const k = String(x.label).toLowerCase(); dupCount[k] = (dupCount[k]||0)+1; });
   const tallyLine = SIZE_LABELS.filter(k=>tally[k]).map(k=>k+' x'+tally[k]).join(', ');
   const paidN = rows.filter(x=>x.paid).length;
   body.innerHTML = `
     <div class="fav-row"><div style="min-width:0;"><div class="cl-title">Your link</div><div class="cl-meta" style="word-break:break-all;">${escapeHtml(url(t.order_token).replace(/^https?:\/\//,''))}</div></div>
       <div class="tl-btns"><button class="btn forest small" id="po-share">Share</button><button class="btn ghost small" id="po-copy">Copy</button></div></div>
     ${rows.length ? `<h4 style="margin:14px 0 4px;">From parents (${rows.length})</h4><p class="team-sub">${escapeHtml(tallyLine)}</p>
-      <div>${rows.map(x=>`<div class="fav-row"><label style="display:flex;gap:10px;align-items:center;min-height:44px;"><input type="checkbox" data-po-paid="${x.id}" ${x.paid?'checked':''} aria-label="${escapeHtml(x.label)} paid"><span><span class="cl-title">${escapeHtml(x.label)}</span> <span class="cl-meta">${escapeHtml(x.size)}</span></span></label><button class="btn ghost small" data-po-del="${x.id}" aria-label="Remove ${escapeHtml(x.label)}">Remove</button></div>`).join('')}</div>
+      <div>${rows.map(x=>`<div class="fav-row"><label style="display:flex;gap:10px;align-items:center;min-height:44px;"><input type="checkbox" data-po-paid="${x.id}" ${x.paid?'checked':''} aria-label="${escapeHtml(x.label)} paid"><span><span class="cl-title">${escapeHtml(x.label)}</span> <span class="cl-meta">${escapeHtml(x.size)}</span>${dupCount[String(x.label).toLowerCase()]>1 ? ' <span class="cl-chip now">Same name, check</span>' : ''}</span></label><button class="btn ghost small" data-po-del="${x.id}" aria-label="Remove ${escapeHtml(x.label)}">Remove</button></div>`).join('')}</div>
       <p class="team-sub">Tick the box when a family has paid you. ${paidN} of ${rows.length} paid. We never handle money.</p>
       <div class="team-actions"><button class="btn forest small" id="po-use">Use these counts in my sizes</button></div>`
       : '<p class="team-sub" style="margin-top:10px;">Nothing yet. Text or post the link to your team parents.</p>'}
