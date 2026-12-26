@@ -6,11 +6,12 @@
 // (An earlier version cached those too, which could serve stale/failed data and
 // cause "failed to fetch" errors on login.)
 
-const CACHE_NAME = "field-provisions-v65";
+const CACHE_NAME = "field-provisions-v72";
 
 const CORE_ASSETS = [
   "/",
   "/index.html",
+  "/supabase-js.umd.js",
   "/manifest.json",
   "/icon-192.png",
   "/icon-512.png",
@@ -43,6 +44,17 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   // Leave every other domain (Supabase, Stripe, CDNs) to the browser.
   if (url.origin !== self.location.origin) return;
+
+  // The Supabase library never changes between releases: serve it from cache first so the app starts faster.
+  if (url.pathname.endsWith("/supabase-js.umd.js")) {
+    event.respondWith(
+      caches.match(req).then((hit) => hit || fetch(req).then((resp) => {
+        if (resp && resp.ok) { const copy = resp.clone(); caches.open(CACHE_NAME).then((c) => c.put(req, copy)); }
+        return resp;
+      }))
+    );
+    return;
+  }
 
   event.respondWith(
     fetch(req, { cache: "no-cache" })

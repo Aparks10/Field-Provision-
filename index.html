@@ -31,8 +31,9 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="window.__supabaseLibFailed = true;"></script>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"></noscript>
+<script src="supabase-js.umd.js" onerror="window.__supabaseLibFailed = true;"></script>
 <style>
   :root{
     --forest:#3B5D3A; --forest-dark:#2C4A2B; --black:#1B2430; --gray:#4A5056; --silver:#C4C8CC; --silver-dark:#9BA0A6;
@@ -909,6 +910,12 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
   #vendor-dialog.v-all .vbar, #vendor-dialog.v-all #v-back, #vendor-dialog.v-all #v-next, #vendor-dialog.v-all #v-starter{display:none;}
 
   .event-dates{display:inline-block; background:#E8F0E7; color:var(--forest-dark); border-radius:8px; padding:5px 10px; font-size:13.5px; margin:6px 0;}
+
+  .size-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:10px;}
+  .size-grid label{display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:600; color:var(--muted);}
+  .size-grid input{width:100%; height:38px; text-align:center; font-size:16px;}
+  @media (max-width:520px){ .size-grid{grid-template-columns:repeat(3,1fr);} }
+.tl-btns{display:flex;gap:6px;flex-shrink:0;align-items:center}.tl-btns .btn{min-height:44px;display:inline-flex;align-items:center}
 </style>
 </head>
 <body>
@@ -1012,6 +1019,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     <a id="privacy-link">Privacy Policy</a> ·
     <a id="partners-link">Community Partners</a> ·
     <a id="a11y-link">Accessibility</a> ·
+    <a id="idea-link" href="#" role="button">Share an idea</a> ·
     <a href="mailto:Fieldprovisionsapp@gmail.com">Contact</a><span id="admin-sep" style="display:none"> ·</span>
     <a id="admin-link" style="display:none">Admin</a>
   </div>
@@ -1021,8 +1029,8 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
 <dialog id="wish-dialog" aria-labelledby="wish-title">
   <div class="dlg-head"><h3 id="wish-title">Tell us what you need</h3></div>
   <div class="dlg-body">
-    <p class="hint" style="margin-top:0;">We are adding vendors every week. Tell us what you could not find and we will go and get it.</p>
-    <div class="field"><label for="wish-note">What are you looking for?</label><textarea id="wish-note" rows="3" maxlength="400" placeholder="Example: team photographer near Macon, GA"></textarea></div>
+    <p class="hint" id="wish-hint" style="margin-top:0;">We are adding vendors every week. Tell us what you could not find and we will go and get it.</p>
+    <div class="field"><label for="wish-note" id="wish-note-label">What are you looking for?</label><textarea id="wish-note" rows="3" maxlength="400" placeholder="Example: team photographer near Macon, GA"></textarea></div>
     <div class="field"><label for="wish-contact">Your email (optional)</label><input id="wish-contact" type="email" maxlength="120" placeholder="So we can tell you when we add one"></div>
   </div>
   <div class="dlg-actions"><button class="btn ghost" data-close="wish-dialog">Cancel</button><button class="btn forest" id="wish-send">Send</button></div>
@@ -1050,7 +1058,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
       </div>
       <div class="hint">At least 8 characters. Tap Show to check what you typed.</div>
       <div class="field"><label>I am a...</label>
-        <select id="su-role" aria-label="I am a"><option value="coach">Coach, team parent or booster</option><option value="vendor">Vendor</option></select>
+        <select id="su-role" aria-label="I am a"><option value="coach">Coach, tournament director, team parent or booster</option><option value="vendor">Vendor</option></select>
       </div>
       <div class="field" id="su-org-field"><label id="su-org-label">Team / Organization <span style="text-transform:none; font-weight:400; color:var(--gray);">(optional)</span></label><input id="su-org" placeholder="e.g. Lincoln High School, Atlanta Elite AAU, FC United Club"></div>
     </div>
@@ -1347,6 +1355,8 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     <p>Data is stored with our database provider (Supabase) using industry-standard security practices. Photos are stored in secure cloud storage. We retain data for as long as your account is active, or as needed to comply with legal obligations.</p>
     <h4>Your Choices</h4>
     <p>You can edit your vendor listing and remove favorites at any time, and you can permanently delete your account and associated data from Edit Profile in the app (or by emailing us). You may also request a copy of the data we hold about you.</p>
+    <h4>Parent Size Links</h4>
+    <p>A coach can share a link that lets a parent send a player's first name (or jersey number) and a clothing size without making an account. We use it only to show that list to the coach who created the link. Please do not enter last names, phone numbers, emails or photos. A coach can remove any entry or turn the link off at any time.</p>
     <h4>Children's Privacy</h4>
     <p>Field Provisions is intended for coaches, athletic staff, and vendor businesses &mdash; not for use by children. We do not knowingly collect information from children under 13.</p>
     <h4>Contact</h4>
@@ -2604,7 +2614,7 @@ document.getElementById('save-vendor').onclick = async ()=>{
     if(error){ toast('Could not save changes: ' + error.message); return; }
     toast('Listing updated');
   } else {
-    row.claimed_by_vendor_id = currentProfile.user_role === 'vendor' ? currentProfile.id : null;
+    row.claimed_by_vendor_id = currentProfile.is_admin ? null : currentProfile.id;
     const ref = storedRef();
     if(ref && ref !== currentProfile.id) row.referred_by = ref;
     let { error } = await supabaseClient.from('vendors').insert(row);
@@ -2793,6 +2803,55 @@ document.addEventListener('click', e=>{
   const ed = e.target.closest && e.target.closest('[data-meter-edit]');
   if(ed) openVendorEditForm(ed.dataset.meterEdit);
 });
+
+// ---- Parent order page: fieldprovisions.app/?order=<token>. No account. First name or jersey number plus a size, nothing else. ----
+function openParentOrderPage(token){
+  const SZ = ['Youth S','Youth M','Youth L','Youth XL','Adult S','Adult M','Adult L','Adult XL','Adult 2XL','Adult 3XL'];
+  const wrap = document.createElement('div'); wrap.id = 'order-page';
+  wrap.setAttribute('role','main');
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;overflow:auto;background:#DCDEE1;padding:16px;';
+  wrap.innerHTML = `<div style="max-width:460px;margin:0 auto;"><div class="team-card" id="op-card"><p class="team-sub" id="op-load">Loading...</p></div>
+    <p class="team-sub" style="text-align:center;margin-top:14px;">Sent through <a href="/">Field Provisions</a>, a free vendor directory for coaches. <a href="/privacy.html">Privacy</a></p></div>`;
+  document.body.appendChild(wrap);
+  const card = wrap.querySelector('#op-card');
+  const bad = ()=>{ card.innerHTML = '<h3>This link is not active</h3><p class="team-sub">Ask your coach to send a new link.</p>'; };
+  (async()=>{
+    let info = null;
+    try{ const r = await supabaseClient.rpc('fp_order_info', {p_token: token}); info = r && r.data && r.data[0]; }catch(e){}
+    if(!info){ bad(); return; }
+    const form = ()=>{
+      card.innerHTML = `<h3>${escapeHtml(info.team_name||'Your team')} sizes</h3>
+        <p class="team-sub">Your coach is collecting sizes for ${escapeHtml(info.sport ? info.sport.toLowerCase()+' ' : '')}uniforms and gear. Enter your player's <strong>first name or jersey number</strong> and pick a size. No account needed. Please do not enter last names, phone numbers or email addresses.</p>
+        <div class="team-grid"><div class="full"><label for="op-label">First name or jersey number</label><input id="op-label" maxlength="30" autocomplete="off" placeholder="Example: Jake or #12"></div>
+        <div class="full"><label for="op-size">Size</label><select id="op-size"><option value="">Choose a size</option>${SZ.map(x=>`<option>${x}</option>`).join('')}</select></div></div>
+        <div class="team-actions"><button class="btn forest" id="op-send">Send size to coach</button></div><p class="team-sub" id="op-msg" role="status" style="margin-top:8px;"></p>`;
+      card.querySelector('#op-send').onclick = async (ev)=>{
+        const label = card.querySelector('#op-label').value.trim(), size = card.querySelector('#op-size').value, msg = card.querySelector('#op-msg');
+        if(!label){ msg.textContent = 'Enter a first name or jersey number.'; return; }
+        if(!size){ msg.textContent = 'Choose a size.'; return; }
+        ev.target.disabled = true; msg.textContent = 'Sending...';
+        let res = 'error';
+        try{ const r = await supabaseClient.rpc('fp_submit_size', {p_token: token, p_label: label, p_size: size}); res = r && !r.error ? r.data : 'error'; }catch(e){}
+        ev.target.disabled = false;
+        if(res === 'ok'){
+          card.innerHTML = `<h3>Sent. Thank you!</h3><p class="team-sub">Your coach has the size. If you picked the wrong one, send it again with the same name and it will be replaced.</p><div class="team-actions"><button class="btn forest" id="op-again">Add another player</button></div>`;
+          card.querySelector('#op-again').onclick = form;
+        } else if(res === 'invalid') msg.textContent = 'Please use a first name or jersey number only, with no emails, phone numbers or links.';
+        else if(res === 'full') msg.textContent = 'This list is full. Please tell your coach.';
+        else if(res === 'notfound') bad();
+        else msg.textContent = 'That did not send. Check your connection and try again.';
+      };
+    };
+    form();
+  })();
+}
+function checkParentOrderLink(){
+  try{
+    const tk = new URLSearchParams(location.search).get('order');
+    if(tk && /^[A-Za-z0-9]{20,64}$/.test(tk) && configured && supabaseClient) openParentOrderPage(tk);
+  }catch(e){}
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', checkParentOrderLink); else checkParentOrderLink();
 // Opening fieldprovisions.app/?vendor=<id> (a shared link) goes straight to that vendor.
 function checkVendorDeepLink(){
   try{
@@ -3325,7 +3384,7 @@ async function renderAdminPanel(){
   try{
     const wr = await supabaseClient.from('vendor_wishes').select('*').order('created_at',{ascending:false}).limit(15);
     if(!wr.error && wr.data && wr.data.length){
-      wishesHtml = `<div class="admin-section"><h4>What coaches are looking for (${wr.data.length})</h4>` + wr.data.map(w=>`<div style="padding:8px 0; border-top:1px solid var(--line);"><div>${escapeHtml(w.note)}</div><div style="color:var(--muted); font-size:12px;">${escapeHtml(w.category||'')} ${w.contact?'&middot; '+escapeHtml(w.contact):''} &middot; ${formatDT(w.created_at)}</div></div>`).join('') + '</div>';
+      wishesHtml = `<div class="admin-section"><h4>What people are asking for (${wr.data.length})</h4>` + wr.data.map(w=>`<div style="padding:8px 0; border-top:1px solid var(--line);"><div>${escapeHtml(w.note)}</div><div style="color:var(--muted); font-size:12px;">${escapeHtml(w.category||'')} ${w.contact?'&middot; '+escapeHtml(w.contact):''} &middot; ${formatDT(w.created_at)}</div></div>`).join('') + '</div>';
     }
   }catch(e){}
   body.innerHTML = `
@@ -3639,7 +3698,7 @@ function maskContact(t){
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v65';
+const FP_BUILD = 'v72';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
@@ -3696,7 +3755,24 @@ setInterval(updatePendingBanner, 2500);
 // ============================================================
 // MY TEAM: saved team profile + season checklist
 // ============================================================
-const TEAM_LEVELS = ['Youth rec','Travel / club / AAU','Middle school','High school JV','High school varsity','College / other'];
+// Team size counts (how many of each size), kept inside budget_items.__sizes so no database change is needed. No names of children are stored.
+const SIZE_LABELS = ['Youth S','Youth M','Youth L','Youth XL','Adult S','Adult M','Adult L','Adult XL','Adult 2XL','Adult 3XL'];
+function teamSizes(t){ const z = t && t.budget_items && t.budget_items.__sizes; return (z && typeof z === 'object') ? z : {}; }
+function sizeCountTotal(t){ return Object.values(teamSizes(t)).reduce((n,v)=> n + (parseInt(v,10)||0), 0); }
+function sizeLine(t){ const z = teamSizes(t); const parts = SIZE_LABELS.filter(k=>parseInt(z[k],10)>0).map(k=>k+' x'+parseInt(z[k],10)); return parts.length ? 'Sizes needed: ' + parts.join(', ') : ''; }
+
+// Team links and past seasons, kept inside budget_items (__links, __seasons). Web addresses only, never passwords, no children's names.
+const LINK_PRESETS = ['Team app','Hudl','Google Drive','Team Instagram','Team Facebook','Parent group chat','Team website','Other'];
+function teamLinks(t){ const z = t && t.budget_items && t.budget_items.__links; return Array.isArray(z) ? z : []; }
+function teamSeasons(t){ const z = t && t.budget_items && t.budget_items.__seasons; return Array.isArray(z) ? z : []; }
+function cleanLinkUrl(raw){
+  let u = String(raw||'').trim(); if(!u) return null;
+  if(!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
+  try{ const x = new URL(u); if(x.protocol!=='https:' && x.protocol!=='http:') return null; if(x.username || x.password) return null; if(!x.hostname.includes('.')) return null; return x.href; }catch(e){ return null; }
+}
+const EVENT_LEVEL = 'Hosting a tournament or event';
+const TEAM_LEVELS = ['Youth rec','Travel / club / AAU','Middle school','High school JV','High school varsity','College / other', EVENT_LEVEL];
+function isEventPlan(t){ return !!(t && t.level === EVENT_LEVEL); }
 // weeks = weeks BEFORE the season starts (negative = after it starts). cat = vendor category it links to.
 const CHECKLIST_BASE = [
   {k:'uniforms', t:'Team uniforms',         w:10, cat:'Team Uniforms & Apparel',          why:'Longest lead time. Order first.'},
@@ -3719,6 +3795,20 @@ const CHECKLIST_EXTRA = {
   'Girls Basketball': [{k:'score', t:'Scoreboard and game day setup', w:4, cat:'Scoreboards & Game Day Electronics', why:'Check the clock and scoreboard before opening night.'}],
   'Volleyball': [{k:'score', t:'Scoreboard and game day setup', w:4, cat:'Scoreboards & Game Day Electronics', why:'Check equipment before the first match.'}]
 };
+// Tournament directors use the same tab: pick "Hosting a tournament or event" as the level and the checklist counts back from the event date.
+const CHECKLIST_EVENT = [
+  {k:'ev_fund',   t:'Sponsors and fundraising',      w:12, cat:'Fundraising',                       why:'Sponsors and concessions help cover your costs.'},
+  {k:'ev_venue',  t:'Book fields, courts or gym',    w:16, cat:'Facility Rentals & Practice Space', why:'Good venues fill up months ahead.'},
+  {k:'ev_off',    t:'Officials and umpires',         w:10, cat:'Officials & Umpires',               why:'Book early. The best crews go first.'},
+  {k:'ev_hotel',  t:'Hotel block for visiting teams', w:10, cat:'Lodging & Hotels',                  why:'Teams book where there is a block. It can also earn you rebates.'},
+  {k:'ev_awards', t:'Trophies, medals and awards',   w:8,  cat:'Awards & Recognition',              why:'Engraving and shipping take weeks.'},
+  {k:'ev_shirts', t:'Event shirts and spirit wear',  w:6,  cat:'Spirit Wear & Fan Gear',            why:'Sell them at the gate and to teams.'},
+  {k:'ev_signs',  t:'Banners and signs',             w:5,  cat:'Signs, Banners & Displays',         why:'Entrance, brackets and sponsor banners.'},
+  {k:'ev_photo',  t:'Photographer or video',         w:5,  cat:'Photography & Video Production',    why:'Book before the weekend fills up.'},
+  {k:'ev_food',   t:'Concessions and team meals',    w:4,  cat:'Team Meals & Catering',             why:'Food keeps families on site.'},
+  {k:'ev_score',  t:'Scoreboards and game day gear', w:4,  cat:'Scoreboards & Game Day Electronics', why:'Clocks, scoreboards and sound.'},
+  {k:'ev_med',    t:'Athletic trainer and first aid', w:3, cat:'Athletic Training & Performance',   why:'Most events need medical coverage on site.'}
+];
 let myTeam = null, teamLoaded = false, teamPrefill = null, teamEditing = false;
 
 function teamLocalKey(){ return 'fp_team_' + (currentProfile ? currentProfile.id : 'anon'); }
@@ -3764,7 +3854,7 @@ async function saveMyTeam(row){
 }
 
 function checklistFor(team){
-  const items = CHECKLIST_BASE.concat(CHECKLIST_EXTRA[team.sport] || []);
+  const items = isEventPlan(team) ? CHECKLIST_EVENT : CHECKLIST_BASE.concat(CHECKLIST_EXTRA[team.sport] || []);
   const start = team.season_start ? new Date(team.season_start + 'T12:00:00') : null;
   return items.map(it=>{
     const due = start ? new Date(start.getTime() - it.w*7*86400000) : null;
@@ -3809,15 +3899,15 @@ async function renderTeam(){
   if(!teamLoaded) await loadMyTeam();
   if(!myTeam || teamEditing){ root.innerHTML = teamFormHtml(myTeam||{}); wireTeamForm(); return; }
 
-  const t = myTeam, done = teamDone(), list = checklistFor(t), today = new Date(), costs = t.budget_items || {};
+  const t = myTeam, isEv = isEventPlan(t), EV = (a,b)=> isEv ? b : a, done = teamDone(), list = checklistFor(t), today = new Date(), costs = t.budget_items || {};
   const money = n => '$' + Math.round(n).toLocaleString('en-US');
   const planned = list.reduce((n,it)=> n + (parseFloat(costs[it.k])||0), 0), total = parseFloat(t.budget_total)||0, left = total - planned;
   const pct = total ? Math.min(100, Math.round(planned/total*100)) : 0;
   const nDone = list.filter(it=>done[it.k]).length, prog = Math.round(nDone/list.length*100);
   const dleft = daysUntil(t.season_start);
-  const countdown = dleft===null ? '<span class="tm-pill muted">Add your season start date</span>'
-    : dleft>1 ? `<span class="tm-pill">${dleft} days until your season</span>` : dleft===1 ? '<span class="tm-pill">Season starts tomorrow</span>'
-    : dleft===0 ? '<span class="tm-pill">Season starts today</span>' : '<span class="tm-pill live">Season is underway</span>';
+  const countdown = dleft===null ? `<span class="tm-pill muted">Add your ${EV('season','event')} start date</span>`
+    : dleft>1 ? `<span class="tm-pill">${dleft} days until your ${EV('season','event')}</span>` : dleft===1 ? `<span class="tm-pill">${EV('Season','Event')} starts tomorrow</span>`
+    : dleft===0 ? `<span class="tm-pill">${EV('Season','Event')} starts today</span>` : `<span class="tm-pill live">${EV('Season','Event')} is underway</span>`;
   const status = it => {
     if(done[it.k]) return 'done';
     if(!it.due) return it.w>0 ? 'soon' : 'later';
@@ -3826,7 +3916,7 @@ async function renderTeam(){
   };
   const metaFor = it => {
     if(done[it.k]) return '';
-    if(!it.due) return it.w>0 ? `About ${it.w} weeks before the season` : 'Near the end of the season';
+    if(!it.due) return it.w>0 ? `About ${it.w} weeks before the ${EV('season','event')}` : 'Near the end of the season';
     if(it.w<0) return 'Around ' + fmtDate(it.due);
     return it.due < today ? 'Start as soon as you can' : (status(it)==='now' ? 'Due by ' : 'Order by ') + fmtDate(it.due);
   };
@@ -3849,7 +3939,7 @@ async function renderTeam(){
     : `<div class="team-card next-card"><div class="next-label">All caught up</div><div class="next-title">Everything on your list is done.</div></div>`;
   const favs = vendors.filter(v=>favoriteIds && favoriteIds.has(v.vendor_id)).slice(0,5);
   const favCard = `<div class="team-card"><h3>Saved vendors</h3>${favs.length ? favs.map(v=>`<div class="fav-row"><div><div class="cl-title">${escapeHtml(fpName(v.business_name))}</div><div class="cl-meta">${escapeHtml((v.categories||[]).slice(0,2).join(' · '))}</div></div><button class="btn ghost small" data-favquote="${v.vendor_id}">Request quote</button></div>`).join('') : '<p class="team-sub">Tap the heart on a vendor to save it here.</p>'}</div>`;
-  const summary = [t.sport&&`<b>${escapeHtml(t.sport)}</b>`, t.level&&escapeHtml(t.level), t.roster_size&&`${t.roster_size} players`, t.colors&&escapeHtml(t.colors)].filter(Boolean).join(' &middot; ');
+  const summary = [t.sport&&`<b>${escapeHtml(t.sport)}</b>`, t.level&&escapeHtml(t.level), t.roster_size&&`${t.roster_size} ${EV('players','teams')}`, t.colors&&escapeHtml(t.colors)].filter(Boolean).join(' &middot; ');
 
   root.innerHTML = `
     <div class="team-card hero-card">
@@ -3864,19 +3954,41 @@ async function renderTeam(){
       <button class="stat-tile" id="st-go-req2"><span class="stat-num" id="st-back">${teamStats?teamStats.back:'–'}</span><span class="stat-lbl">Quotes back</span></button>
       <button class="stat-tile" id="st-go-fav"><span class="stat-num">${favoriteIds?favoriteIds.size:0}</span><span class="stat-lbl">Saved vendors</span></button>
     </div>
-    <div class="team-card"><h3>Season budget</h3>
+    <div class="team-card"><h3>${EV('Season','Event')} budget</h3>
       <div class="team-grid"><div><label for="bd-total">Total budget</label><input id="bd-total" type="number" min="0" step="1" inputmode="decimal" value="${total||''}" placeholder="Example: 5000"></div>
       <div><label>Planned so far</label><div class="bd-num">${money(planned)}</div></div></div>
       ${total ? `<div class="bd-bar" role="img" aria-label="${pct} percent of budget planned"><span class="${left<0?'over':''}" style="width:${pct}%"></span></div>
       <div class="bd-left ${left<0?'over':''}">${left<0 ? money(-left)+' over budget' : money(left)+' left'}</div>` : '<p class="team-sub" style="margin-top:8px;">Add a total, then a planned cost on each item below.</p>'}</div>
-    <div class="team-card"><h3>Season checklist</h3>
-      <p class="team-sub">${t.season_start ? 'Based on your season start date.' : 'Add your season start date to see when to order each item.'} Tap Get quotes to pick vendors with your team details already filled in.</p>
-      ${group('Do now', nowItems, true)}${group('Coming up', soonItems, true)}${group('Later in the season', laterItems, false)}${group('Done', doneItems, false)}
-      <div class="team-actions"><button class="btn ghost small" id="team-fillin">Need a fill-in jersey?</button></div></div>
-    ${favCard}`;
+    <div class="team-card"><h3>${EV('Season','Event')} checklist</h3>
+      <p class="team-sub">${t.season_start ? 'Based on your '+EV('season','event')+' start date.' : 'Add your '+EV('season','event')+' start date to see when to order each item.'} Tap Get quotes to pick vendors with your ${EV('team','event')} details already filled in.</p>
+      ${group('Do now', nowItems, true)}${group('Coming up', soonItems, true)}${group(EV('Later in the season','Later'), laterItems, false)}${group('Done', doneItems, false)}
+      ${isEv ? '' : '<div class="team-actions"><button class="btn ghost small" id="team-fillin">Need a fill-in jersey?</button></div>'}</div>
+
+    ${isEv ? '' : `<div class="team-card" id="po-card"><h3>Parent size link</h3><p class="team-sub">Send one link. Parents enter their player's first name or jersey number and a size. No account for them.</p><div id="po-body"><p class="team-sub">Loading...</p></div></div>`}
+    ${isEv ? '' : `<div class="team-card"><h3>Team sizes</h3><p class="team-sub">Count how many of each size you need. They are added to your uniform and apparel quote requests for you. ${sizeCountTotal(t) ? `<strong>${sizeCountTotal(t)}${t.roster_size?' of '+t.roster_size:''} counted.</strong>` : ''}</p><div class="size-grid">${SIZE_LABELS.map(k=>`<label>${k}<input type="number" min="0" max="99" inputmode="numeric" data-size="${k}" value="${parseInt(teamSizes(t)[k],10)||''}" aria-label="${k} count"></label>`).join('')}</div></div>`}
+
+    <div class="team-card"><h3>Team links</h3><p class="team-sub">Keep every link in one place: your team app, Hudl, Google Drive, social accounts. Save the web address only. Never type a password here.</p>
+      <div id="tl-list">${teamLinks(t).map((l,i)=>`<div class="fav-row"><div><div class="cl-title">${escapeHtml(l.label||'Link')}</div><div class="cl-meta">${escapeHtml((l.url||'').replace(/^https?:\/\//,'').slice(0,50))}</div></div><div class="tl-btns"><a class="btn forest small" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">Open</a><button class="btn ghost small" data-tl-del="${i}" aria-label="Remove ${escapeHtml(l.label||'link')}">Remove</button></div></div>`).join('')}</div>
+      ${teamLinks(t).length>=12 ? '<p class="team-sub">That is the maximum of 12 links.</p>' : `<div class="team-grid" style="margin-top:8px;"><div><label for="tl-label">What is it?</label><select id="tl-label">${LINK_PRESETS.map(x=>`<option>${x}</option>`).join('')}</select></div><div><label for="tl-url">Web address</label><input id="tl-url" type="url" inputmode="url" autocapitalize="off" placeholder="drive.google.com/..."></div></div>
+      <div class="team-actions"><button class="btn forest small" id="tl-add">Add link</button></div><p class="team-sub" id="tl-msg" role="status"></p>`}</div>
+    ${isEv ? '' : `<div class="team-card"><h3>Past seasons</h3><p class="team-sub">Keep your record and notes from each season so they are not lost.</p>
+      <div id="ps-list">${teamSeasons(t).map((x,i)=>`<div class="fav-row"><div><div class="cl-title">${escapeHtml(x.name||'Season')}${x.record?' &middot; '+escapeHtml(x.record):''}</div><div class="cl-meta">${escapeHtml(x.notes||'')}</div></div><div class="tl-btns">${x.url?`<a class="btn ghost small" href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">Stats</a>`:''}<button class="btn ghost small" data-ps-del="${i}" aria-label="Remove ${escapeHtml(x.name||'season')}">Remove</button></div></div>`).join('')}</div>
+      ${teamSeasons(t).length>=20 ? '' : `<div class="team-grid" style="margin-top:8px;"><div><label for="ps-name">Season</label><input id="ps-name" maxlength="40" placeholder="Fall 2026"></div><div><label for="ps-record">Record</label><input id="ps-record" maxlength="20" placeholder="14-6"></div><div class="full"><label for="ps-notes">Notes (optional)</label><input id="ps-notes" maxlength="140" placeholder="Won the regional tournament"></div><div class="full"><label for="ps-url">Stats link (optional)</label><input id="ps-url" type="url" inputmode="url" autocapitalize="off" placeholder="gc.com/..."></div></div>
+      <div class="team-actions"><button class="btn forest small" id="ps-add">Add season</button></div><p class="team-sub" id="ps-msg" role="status"></p>`}</div>`}
+    ${isEv ? `<div class="team-card"><h3>Let teams find your event</h3><p class="team-sub">List it free so coaches can find it, ask about dates and visit your registration page. Your details are filled in for you. The dates disappear on their own after the event.</p><div class="team-actions"><button class="btn forest" id="team-list-event">List my event</button></div></div>` : ''}
+    ${favCard}
+    <p class="team-sub" style="text-align:center;">Something missing? <a href="#" id="team-idea">Tell us what you want</a></p>`;
 
   document.getElementById('team-edit').onclick = ()=>{ teamEditing = true; renderTeam(); };
-  document.getElementById('team-fillin').onclick = ()=> startTeamQuote({cat:'Team Uniforms & Apparel', text:'Need 1 fill-in jersey for a player who joined mid-season.\nSize needed:\nSame design as our current uniforms? (yes/no):\nDeadline needed by:\n'});
+  if(document.getElementById('team-idea')) document.getElementById('team-idea').onclick = (e)=>{ e.preventDefault(); openIdea(); };
+  if(document.getElementById('team-list-event')) document.getElementById('team-list-event').onclick = ()=>{
+    document.getElementById('open-vendor-form').click();
+    const set = (id,v)=>{ const e=document.getElementById(id); if(e && v) e.value = v; };
+    set('f-v-name', t.team_name); set('f-v-email', currentProfile.email || (currentUser && currentUser.email) || '');
+    const cb = document.querySelector('#f-v-categories input[value="Tournaments & Showcases"]'); if(cb) cb.checked = true;
+    if(t.season_start){ const d = new Date(t.season_start+'T12:00:00'); set('f-v-dates', d.toLocaleDateString('en-US',{month:'long', day:'numeric', year:'numeric'})); set('f-v-dates-until', t.season_start); }
+  };
+  if(document.getElementById('team-fillin')) document.getElementById('team-fillin').onclick = ()=> startTeamQuote({cat:'Team Uniforms & Apparel', text:'Need 1 fill-in jersey for a player who joined mid-season.\nSize needed:\nSame design as our current uniforms? (yes/no):\nDeadline needed by:\n'});
   document.getElementById('st-go-req').onclick = document.getElementById('st-go-req2').onclick = ()=> document.querySelector('nav.tabs button[data-view="requests"]').click();
   document.getElementById('st-go-fav').onclick = ()=>{ document.querySelector('nav.tabs button[data-view="vendors"]').click(); const f = document.getElementById('fav-filter-check'); if(f){ f.checked = true; f.dispatchEvent(new Event('change')); } };
   root.querySelectorAll('[data-done]').forEach(c=> c.onchange = ()=>{ setTeamDone(c.dataset.done, c.checked); renderTeam(); });
@@ -3892,6 +4004,33 @@ async function renderTeam(){
       budget_total: t.budget_total||null, budget_items: t.budget_items||{}};
     Object.assign(row, patch); await saveMyTeam(row);
   };
+  root.querySelectorAll('[data-size]').forEach(inp=> inp.onchange = async ()=>{
+    const items = Object.assign({}, t.budget_items||{}); const z = Object.assign({}, items.__sizes||{});
+    const v = parseInt(inp.value,10);
+    if(Number.isFinite(v) && v>0) z[inp.dataset.size] = Math.min(v,99); else delete z[inp.dataset.size];
+    if(Object.keys(z).length) items.__sizes = z; else delete items.__sizes;
+    await persistBudget({budget_items: items}); renderTeam();
+  });
+
+  const saveExtra = async (key, arr)=>{ const items = Object.assign({}, t.budget_items||{}); if(arr.length) items[key] = arr; else delete items[key]; await persistBudget({budget_items: items}); renderTeam(); };
+  const tlAdd = document.getElementById('tl-add');
+  if(tlAdd) tlAdd.onclick = ()=>{
+    const url = cleanLinkUrl(document.getElementById('tl-url').value), msg = document.getElementById('tl-msg');
+    if(!url){ msg.textContent = 'Enter a web address like drive.google.com/your-folder. Do not include a password.'; return; }
+    saveExtra('__links', teamLinks(t).concat([{label: document.getElementById('tl-label').value, url}]).slice(0,12));
+  };
+  root.querySelectorAll('[data-tl-del]').forEach(b=> b.onclick = ()=> saveExtra('__links', teamLinks(t).filter((_,i)=>i!==parseInt(b.dataset.tlDel,10))));
+  const psAdd = document.getElementById('ps-add');
+  if(psAdd) psAdd.onclick = ()=>{
+    const name = document.getElementById('ps-name').value.trim(), msg = document.getElementById('ps-msg'), rawUrl = document.getElementById('ps-url').value.trim(), url = rawUrl ? cleanLinkUrl(rawUrl) : '';
+    if(!name){ msg.textContent = 'Add a season name, like Fall 2026.'; return; }
+    if(rawUrl && !url){ msg.textContent = 'That stats link does not look right. Leave it blank or check the address.'; return; }
+    const entry = {name, record: document.getElementById('ps-record').value.trim(), notes: document.getElementById('ps-notes').value.trim()}; if(url) entry.url = url;
+    saveExtra('__seasons', teamSeasons(t).concat([entry]).slice(0,20));
+  };
+  root.querySelectorAll('[data-ps-del]').forEach(b=> b.onclick = ()=> saveExtra('__seasons', teamSeasons(t).filter((_,i)=>i!==parseInt(b.dataset.psDel,10))));
+
+  if(!isEv && document.getElementById('po-body')) loadParentOrders(t);
   const bt = document.getElementById('bd-total');
   bt.onchange = async ()=>{ const v = parseFloat(bt.value); await persistBudget({budget_total: Number.isFinite(v)&&v>=0 ? v : null}); renderTeam(); };
   root.querySelectorAll('[data-cost]').forEach(inp=> inp.onchange = async ()=>{
@@ -3900,6 +4039,70 @@ async function renderTeam(){
     await persistBudget({budget_items: items}); renderTeam();
   });
   loadTeamStats().then(setStatTiles);
+}
+
+// Coach side of the parent size link.
+async function loadParentOrders(t){
+  const body = document.getElementById('po-body'); if(!body) return;
+  const card = document.getElementById('po-card');
+  const url = tk => location.origin + '/?order=' + tk;
+  const makeToken = ()=>{ const a = new Uint8Array(16); (window.crypto||{}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_,i)=>a[i]=Math.floor(Math.random()*256)); return Array.from(a).map(x=>x.toString(16).padStart(2,'0')).join(''); };
+  if(!t.id){ if(card) card.style.display = 'none'; return; }
+  if(!t.order_token){
+    body.innerHTML = '<div class="team-actions"><button class="btn forest" id="po-create">Create my link</button></div><p class="team-sub" id="po-msg" role="status"></p>';
+    document.getElementById('po-create').onclick = async ()=>{
+      const tk = makeToken();
+      const { error } = await supabaseClient.from('team_profiles').update({order_token: tk}).eq('id', t.id);
+      if(error){ document.getElementById('po-msg').textContent = 'This feature is not turned on yet. Please try again later.'; if(/order_token|column/i.test(error.message||'')) {} return; }
+      myTeam.order_token = tk; renderTeam();
+    };
+    return;
+  }
+  let rows = [];
+  try{
+    const r = await supabaseClient.from('team_size_entries').select('*').eq('team_id', t.id).order('created_at', {ascending:true});
+    if(r.error) throw r.error; rows = r.data || [];
+  }catch(e){ if(card) card.style.display = 'none'; return; }
+  const tally = {}; rows.forEach(x=>{ tally[x.size] = (tally[x.size]||0)+1; });
+  const tallyLine = SIZE_LABELS.filter(k=>tally[k]).map(k=>k+' x'+tally[k]).join(', ');
+  const paidN = rows.filter(x=>x.paid).length;
+  body.innerHTML = `
+    <div class="fav-row"><div style="min-width:0;"><div class="cl-title">Your link</div><div class="cl-meta" style="word-break:break-all;">${escapeHtml(url(t.order_token).replace(/^https?:\/\//,''))}</div></div>
+      <div class="tl-btns"><button class="btn forest small" id="po-share">Share</button><button class="btn ghost small" id="po-copy">Copy</button></div></div>
+    ${rows.length ? `<h4 style="margin:14px 0 4px;">From parents (${rows.length})</h4><p class="team-sub">${escapeHtml(tallyLine)}</p>
+      <div>${rows.map(x=>`<div class="fav-row"><label style="display:flex;gap:10px;align-items:center;min-height:44px;"><input type="checkbox" data-po-paid="${x.id}" ${x.paid?'checked':''} aria-label="${escapeHtml(x.label)} paid"><span><span class="cl-title">${escapeHtml(x.label)}</span> <span class="cl-meta">${escapeHtml(x.size)}</span></span></label><button class="btn ghost small" data-po-del="${x.id}" aria-label="Remove ${escapeHtml(x.label)}">Remove</button></div>`).join('')}</div>
+      <p class="team-sub">Tick the box when a family has paid you. ${paidN} of ${rows.length} paid. We never handle money.</p>
+      <div class="team-actions"><button class="btn forest small" id="po-use">Use these counts in my sizes</button></div>`
+      : '<p class="team-sub" style="margin-top:10px;">Nothing yet. Text or post the link to your team parents.</p>'}
+    <div class="team-actions"><button class="btn ghost small" id="po-off">Turn off this link</button></div><p class="team-sub" id="po-msg" role="status"></p>`;
+  const msg = m => { const e = document.getElementById('po-msg'); if(e) e.textContent = m; };
+  document.getElementById('po-copy').onclick = async ()=>{ try{ await navigator.clipboard.writeText(url(t.order_token)); msg('Link copied.'); }catch(e){ msg('Press and hold the link above to copy it.'); } };
+  document.getElementById('po-share').onclick = async ()=>{
+    const text = 'Please send your player\'s size for ' + (t.team_name||'our team') + ' (first name or jersey number only): ';
+    if(navigator.share){ try{ await navigator.share({title:(t.team_name||'Team')+' sizes', text, url:url(t.order_token)}); }catch(e){} }
+    else { try{ await navigator.clipboard.writeText(text + url(t.order_token)); msg('Message and link copied.'); }catch(e){ msg('Copy the link above.'); } }
+  };
+  document.getElementById('po-off').onclick = async ()=>{
+    if(!confirm('Turn off this link? Parents who open it will see that it is not active. Sizes already sent stay here.')) return;
+    const { error } = await supabaseClient.from('team_profiles').update({order_token: null}).eq('id', t.id);
+    if(error){ msg('Could not turn it off. Try again.'); return; } myTeam.order_token = null; renderTeam();
+  };
+  body.querySelectorAll('[data-po-paid]').forEach(c=> c.onchange = async ()=>{
+    const { error } = await supabaseClient.from('team_size_entries').update({paid: c.checked}).eq('id', c.dataset.poPaid);
+    if(error){ c.checked = !c.checked; msg('Could not save that. Try again.'); } else loadParentOrders(myTeam);
+  });
+  body.querySelectorAll('[data-po-del]').forEach(b=> b.onclick = async ()=>{
+    const { error } = await supabaseClient.from('team_size_entries').delete().eq('id', b.dataset.poDel);
+    if(error) msg('Could not remove that. Try again.'); else loadParentOrders(myTeam);
+  });
+  const use = document.getElementById('po-use');
+  if(use) use.onclick = async ()=>{
+    const items = Object.assign({}, myTeam.budget_items||{}); const z = {};
+    SIZE_LABELS.forEach(k=>{ if(tally[k]) z[k] = Math.min(tally[k],99); });
+    items.__sizes = z;
+    const row = {team_name:myTeam.team_name, sport:myTeam.sport, level:myTeam.level, roster_size:myTeam.roster_size, colors:myTeam.colors, season_start:myTeam.season_start, notes:myTeam.notes, budget_total: myTeam.budget_total||null, budget_items: items};
+    await saveMyTeam(row); renderTeam(); toast('Sizes updated');
+  };
 }
 function teamFormHtml(t){
   const sports = SPORT_OPTIONS.filter(s=>s!=='All Sports');
@@ -3919,6 +4122,15 @@ function teamFormHtml(t){
 }
 function wireTeamForm(){
   const sv = document.getElementById('tm-save'), cn = document.getElementById('tm-cancel');
+  const lvl = document.getElementById('tm-level');
+  const relabel = ()=>{
+    const ev = lvl.value === EVENT_LEVEL;
+    const set = (id, txt)=>{ const l = document.querySelector('label[for="'+id+'"]'); if(l) l.textContent = txt; };
+    set('tm-name', ev ? 'Event name' : 'Team name'); set('tm-roster', ev ? 'Teams attending (estimate)' : 'Players on roster');
+    set('tm-start', ev ? 'Event starts' : 'Season starts'); set('tm-colors', ev ? 'Event colors' : 'Team colors');
+    document.getElementById('tm-name').placeholder = ev ? 'Example: Macon Spring Classic' : 'Example: Eagles 12U Baseball';
+  };
+  lvl.addEventListener('change', relabel); relabel();
   if(cn) cn.onclick = ()=>{ teamEditing = false; renderTeam(); };
   sv.onclick = async ()=>{
     const name = document.getElementById('tm-name').value.trim();
@@ -3953,10 +4165,16 @@ function startTeamQuote(opts){
     try{
       const t = myTeam, det = document.getElementById('q-details'), sp = document.getElementById('q-sport');
       if(sp && t.sport && [...sp.options].some(o=>o.value===t.sport)) sp.value = t.sport;
-      if(det && !/^Team:/.test(det.value)){
-        const head = ['Team: ' + (t.team_name||''), [t.level, t.roster_size ? t.roster_size+' players' : '', t.colors ? 'Colors: '+t.colors : ''].filter(Boolean).join(' | '), t.notes ? 'Notes: '+t.notes : ''].filter(x=>x && x.trim()).join('\n');
+      if(det && !/^(Team|Event):/.test(det.value)){
+        const ev = isEventPlan(t); const head = [(ev?'Event: ':'Team: ') + (t.team_name||''), [ev ? '' : t.level, t.roster_size ? t.roster_size+(ev?' teams':' players') : '', ev && t.season_start ? 'Starts: '+t.season_start : '', t.colors ? 'Colors: '+t.colors : ''].filter(Boolean).join(' | '), t.notes ? 'Notes: '+t.notes : ''].filter(x=>x && x.trim()).join('\n');
         const body = (teamPrefill && teamPrefill.text) ? teamPrefill.text : det.value;
-        det.value = head + '\n\n' + body;
+        let szLine = '';
+        if(!ev){
+          const vsel = (typeof vendors !== 'undefined' && quoteTargetVendorId) ? vendors.find(v=>v.vendor_id===quoteTargetVendorId) : null;
+          const cats = (teamPrefill && teamPrefill.cat) ? [teamPrefill.cat] : ((vsel && vsel.categories) || []);
+          if(cats.some(c=>/Uniform|Apparel|Spirit/i.test(c))) szLine = sizeLine(t);
+        }
+        det.value = head + (szLine ? '\n' + szLine : '') + '\n\n' + body;
       }
     }catch(e){}
     teamPrefill = null;
@@ -3976,18 +4194,35 @@ function startTeamQuote(opts){
 })();
 
 // "Tell us what you need": captures searches that found nothing, so we know which vendors to recruit.
+let wishMode = 'need';
+function openIdea(){
+  wishMode = 'idea';
+  document.getElementById('wish-title').textContent = 'Share an idea';
+  document.getElementById('wish-hint').textContent = 'What would make this app more useful to you? Something broken, something missing, anything. We read every one.';
+  document.getElementById('wish-note-label').textContent = 'Your idea or feedback';
+  document.getElementById('wish-note').placeholder = 'Example: I wish I could save my roster sizes';
+  document.getElementById('wish-note').value = '';
+  document.getElementById('wish-contact').value = (currentUser && currentUser.email) || '';
+  document.getElementById('wish-dialog').showModal();
+}
 function openWish(){
+  wishMode = 'need';
+  document.getElementById('wish-title').textContent = 'Tell us what you need';
+  document.getElementById('wish-hint').textContent = 'We are adding vendors every week. Tell us what you could not find and we will go and get it.';
+  document.getElementById('wish-note-label').textContent = 'What are you looking for?';
+  document.getElementById('wish-note').placeholder = 'Example: team photographer near Macon, GA';
   const q = (document.getElementById('vendor-search')||{}).value || '';
   const c = (document.getElementById('cat-filter')||{}).value || '';
   document.getElementById('wish-note').value = [c, q].filter(Boolean).join(' - ');
   document.getElementById('wish-contact').value = (currentUser && currentUser.email) || '';
   document.getElementById('wish-dialog').showModal();
 }
+document.getElementById('idea-link').onclick = (e)=>{ e.preventDefault(); openIdea(); };
 document.getElementById('wish-send').onclick = async ()=>{
   const note = document.getElementById('wish-note').value.trim();
   if(!note){ toast('Tell us what you are looking for'); return; }
   const contact = document.getElementById('wish-contact').value.trim() || null;
-  const row = { note, contact, search_text: (document.getElementById('vendor-search')||{}).value || null, category: (document.getElementById('cat-filter')||{}).value || null };
+  const row = wishMode === 'idea' ? { note, contact, search_text: null, category: 'Feedback' } : { note, contact, search_text: (document.getElementById('vendor-search')||{}).value || null, category: (document.getElementById('cat-filter')||{}).value || null };
   const btn = document.getElementById('wish-send'); btn.disabled = true;
   let ok = false;
   try{ const { error } = await supabaseClient.from('vendor_wishes').insert(row); ok = !error; }catch(e){}
@@ -3997,7 +4232,7 @@ document.getElementById('wish-send').onclick = async ()=>{
     return;
   }
   document.getElementById('wish-dialog').close();
-  toast('Thanks! We will look for that.');
+  toast(wishMode === 'idea' ? 'Thank you! We read every idea.' : 'Thanks! We will look for that.');
 };
 
 // ---- Guided "List a Vendor" form: 3 short steps for new listings; one page when editing.
