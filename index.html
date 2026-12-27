@@ -1142,6 +1142,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     <div class="vbar" id="vstep-bar" aria-live="polite"></div>
 
     <div class="vstep" data-step="1">
+      <p class="vnote" style="margin:0 0 12px;font-size:14px;color:var(--muted);"><strong>Free to be listed.</strong> No per-lead fees and no commissions. A coach&rsquo;s request goes to you and a few other vendors at most, never a crowd.</p>
       <div class="field"><label for="f-v-name">Business name</label><input id="f-v-name" placeholder="Athens Team Sports"></div>
       <div class="field"><label for="f-v-email">Email <span class="opt">(quote requests are sent here)</span></label><input id="f-v-email" type="email" placeholder="contact@vendor.com"></div>
       <div class="field"><label for="f-v-phone">Phone <span class="opt">(optional)</span></label><input id="f-v-phone" placeholder="(555) 010-1234"></div>
@@ -2222,7 +2223,12 @@ function applyRfpTemplate(vendorId){
   });
   list.querySelectorAll('[data-select]').forEach(cb=>{
     cb.onchange = ()=>{
-      if(cb.checked) selectedVendorIds.add(cb.dataset.select); else selectedVendorIds.delete(cb.dataset.select);
+      if(cb.checked){
+        if(!selectedVendorIds.has(cb.dataset.select) && selectedVendorIds.size >= MAX_VENDORS_PER_REQUEST){
+          cb.checked = false; toast('One request can go to up to ' + MAX_VENDORS_PER_REQUEST + ' vendors, so each one gets a real chance. Pick your top ' + MAX_VENDORS_PER_REQUEST + '.'); return;
+        }
+        selectedVendorIds.add(cb.dataset.select);
+      } else selectedVendorIds.delete(cb.dataset.select);
       updateSelectBar();
     };
   });
@@ -2675,6 +2681,7 @@ document.getElementById('save-review').onclick = async ()=>{
 // enforcement would need a Postgres check/trigger on quote_requests, worth
 // adding later if abuse actually shows up.
 const QUOTE_REQUEST_DAILY_LIMIT = 20;
+const MAX_VENDORS_PER_REQUEST = 5; // a request is never sent to a crowd, so vendors are not competing with a dozen others for one lead
 async function exceedsDailyQuoteLimit(){
   const since = new Date(Date.now() - 24*60*60*1000).toISOString();
   const { count } = await supabaseClient
@@ -2703,7 +2710,7 @@ document.getElementById('save-quote').onclick = async ()=>{
   };
 
   // quoteTargetVendorId is null when this was opened from the "Select vendors" group-quote bar
-  const targetIds = quoteTargetVendorId ? [quoteTargetVendorId] : [...selectedVendorIds];
+  const targetIds = quoteTargetVendorId ? [quoteTargetVendorId] : [...selectedVendorIds].slice(0, MAX_VENDORS_PER_REQUEST);
   if(targetIds.length===0){ toast('No vendors selected'); return; }
 
   const rows = targetIds.map(vendor_id => ({...base, vendor_id}));
@@ -3708,7 +3715,7 @@ function maskContact(t){
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v76';
+const FP_BUILD = 'v77';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
@@ -3791,6 +3798,19 @@ function cleanLinkUrl(raw){
   let u = String(raw||'').trim(); if(!u) return null;
   if(!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
   try{ const x = new URL(u); if(x.protocol!=='https:' && x.protocol!=='http:') return null; if(x.username || x.password) return null; if(!x.hostname.includes('.')) return null; return x.href; }catch(e){ return null; }
+}
+
+// Sponsor request: a short, polite letter a coach can send to a local business. Nothing is stored.
+function sponsorLetter(t, o){
+  const ev = isEventPlan(t), first = String((currentProfile && currentProfile.full_name) || '').trim().split(/\s+/)[0] || '';
+  const team = t.team_name || (ev ? 'our event' : 'our team');
+  const offers = [o.banner && 'put your business name on our ' + (ev ? 'event banner' : 'team banner'), o.shirt && 'feature your logo on our ' + (ev ? 'event shirts and signs' : 'team shirts'), o.social && 'thank you on our social media'].filter(Boolean);
+  const offerTxt = offers.length ? offers.slice(0,-1).join(', ') + (offers.length>1 ? ' and ' : '') + offers[offers.length-1] : 'thank you publicly';
+  const amt = String(o.amt||'').replace(/\D/g,'').slice(0,6);
+  const lead = ev ? 'I am organizing ' + team + (t.season_start ? ' on ' + t.season_start : '') + ' and we are looking for a few local businesses to sponsor it.'
+                  : 'I coach ' + team + (t.sport ? ', a ' + t.sport.toLowerCase() + ' team' : '') + (t.roster_size ? ' of ' + t.roster_size + ' players' : '') + ', and we are looking for a few local businesses to sponsor the team this season.';
+  const uses = ev ? 'venue costs, awards and officials' : 'uniforms, equipment and tournament fees';
+  return (o.biz ? 'Hello ' + o.biz + ' team,' : 'Hello,') + '\n\n' + lead + '\n\nA sponsorship would help cover ' + uses + (amt ? '. A gift of $' + amt + ' would make a real difference' : '') + '. In return, we would ' + offerTxt + '.\n\nIf you are open to it, I would be glad to stop by or call and answer any questions. Thank you for considering supporting local youth sports.\n\n' + (first ? first + '\n' : '') + team;
 }
 const EVENT_LEVEL = 'Hosting a tournament or event';
 const TEAM_LEVELS = ['Youth rec','Travel / club / AAU','Middle school','High school JV','High school varsity','College / other', EVENT_LEVEL];
@@ -3989,6 +4009,17 @@ async function renderTeam(){
     ${isEv ? '' : `<div class="team-card" id="po-card"><h3>Parent size link</h3><p class="team-sub">Choose what you need (jersey, shorts, pants, T-shirt and more). Send one link. Parents enter a first name and the sizes. No account for them.</p><div id="po-body"><p class="team-sub">Loading...</p></div></div>`}
     ${isEv ? '' : `<div class="team-card"><h3>Team sizes</h3><p class="team-sub">Count how many of each size you need. They are added to your uniform and apparel quote requests for you. (Typing here replaces any counts you pulled in from parents.) ${sizeCountTotal(t) ? `<strong>${sizeCountTotal(t)}${t.roster_size?' of '+t.roster_size:''} counted.</strong>` : ''}</p><div class="size-grid">${SIZE_LABELS.map(k=>`<label>${k}<input type="number" min="0" max="99" inputmode="numeric" data-size="${k}" value="${parseInt(teamSizes(t)[k],10)||''}" aria-label="${k} count"></label>`).join('')}</div></div>`}
 
+
+    <div class="team-card" id="sp-card"><h3>Ask a business to sponsor you</h3><p class="team-sub">Local banks, restaurants and shops are the easiest first asks. Fill in what you like and we write the message. Edit it, then copy or email it.</p>
+      <div class="team-grid"><div class="full"><label for="sp-biz">Business name (optional)</label><input id="sp-biz" maxlength="60" placeholder="Example: Smith Family Dental"></div>
+      <div class="full"><label for="sp-amt">Amount you are hoping for, in dollars (optional)</label><input id="sp-amt" inputmode="numeric" maxlength="6" placeholder="Example: 250"></div></div>
+      <fieldset style="border:0;padding:0;margin:8px 0 0;"><legend class="team-sub" style="padding:0;">What you will give back</legend>
+        <label style="display:flex;gap:10px;align-items:center;min-height:40px;"><input type="checkbox" id="sp-banner" checked> Name on our banner</label>
+        <label style="display:flex;gap:10px;align-items:center;min-height:40px;"><input type="checkbox" id="sp-shirt"> Logo on shirts</label>
+        <label style="display:flex;gap:10px;align-items:center;min-height:40px;"><input type="checkbox" id="sp-social" checked> Thank-you on social media</label></fieldset>
+      <div class="team-actions"><button class="btn forest small" id="sp-gen">Write the message</button></div>
+      <div id="sp-out" style="display:none;margin-top:10px;"><label for="sp-text">Your message (you can edit it)</label><textarea id="sp-text" rows="11" style="width:100%;"></textarea>
+        <div class="team-actions"><button class="btn forest small" id="sp-copy">Copy</button><a class="btn ghost small" id="sp-email" href="#" style="display:inline-flex;align-items:center;">Email it</a></div><p class="team-sub" id="sp-msg" role="status"></p></div></div>
     <div class="team-card"><h3>Team links</h3><p class="team-sub">Keep every link in one place: your team app, Hudl, Google Drive, social accounts. Save the web address only. Never type a password here.</p>
       <div id="tl-list">${teamLinks(t).map((l,i)=>`<div class="fav-row"><div><div class="cl-title">${escapeHtml(l.label||'Link')}</div><div class="cl-meta">${escapeHtml((l.url||'').replace(/^https?:\/\//,'').slice(0,50))}</div></div><div class="tl-btns"><a class="btn forest small" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">Open</a><button class="btn ghost small" data-tl-del="${i}" aria-label="Remove ${escapeHtml(l.label||'link')}">Remove</button></div></div>`).join('')}</div>
       ${teamLinks(t).length>=12 ? '<p class="team-sub">That is the maximum of 12 links.</p>' : `<div class="team-grid" style="margin-top:8px;"><div><label for="tl-label">What is it?</label><select id="tl-label">${LINK_PRESETS.map(x=>`<option>${x}</option>`).join('')}</select></div><div><label for="tl-url">Web address</label><input id="tl-url" type="url" inputmode="url" autocapitalize="off" placeholder="drive.google.com/..."></div></div>
@@ -4036,6 +4067,17 @@ async function renderTeam(){
   });
 
   const saveExtra = async (key, arr)=>{ const items = Object.assign({}, t.budget_items||{}); if(arr.length) items[key] = arr; else delete items[key]; await persistBudget({budget_items: items}); renderTeam(); };
+
+  const spGen = document.getElementById('sp-gen');
+  if(spGen){
+    const upd = ()=>{ const txt = document.getElementById('sp-text').value; document.getElementById('sp-email').href = 'mailto:?subject=' + encodeURIComponent('Sponsoring ' + (t.team_name||'our team')) + '&body=' + encodeURIComponent(txt); };
+    spGen.onclick = ()=>{
+      document.getElementById('sp-text').value = sponsorLetter(t, {biz: document.getElementById('sp-biz').value.trim(), amt: document.getElementById('sp-amt').value, banner: document.getElementById('sp-banner').checked, shirt: document.getElementById('sp-shirt').checked, social: document.getElementById('sp-social').checked});
+      document.getElementById('sp-out').style.display = ''; upd();
+    };
+    document.getElementById('sp-text').oninput = upd;
+    document.getElementById('sp-copy').onclick = async ()=>{ const m = document.getElementById('sp-msg'); try{ await navigator.clipboard.writeText(document.getElementById('sp-text').value); m.textContent = 'Copied. Paste it into a text or email.'; }catch(e){ m.textContent = 'Could not copy on this device. Press and hold the text to copy it.'; } };
+  }
   const tlAdd = document.getElementById('tl-add');
   if(tlAdd) tlAdd.onclick = ()=>{
     const url = cleanLinkUrl(document.getElementById('tl-url').value), msg = document.getElementById('tl-msg');
