@@ -3715,7 +3715,7 @@ function maskContact(t){
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v77';
+const FP_BUILD = 'v78';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
@@ -3855,8 +3855,23 @@ let myTeam = null, teamLoaded = false, teamPrefill = null, teamEditing = false;
 
 function teamLocalKey(){ return 'fp_team_' + (currentProfile ? currentProfile.id : 'anon'); }
 function teamDoneKey(){ return 'fp_team_done_' + (currentProfile ? currentProfile.id : 'anon'); }
-function teamDone(){ try{ return JSON.parse(localStorage.getItem(teamDoneKey())||'{}'); }catch(e){ return {}; } }
-function setTeamDone(k,v){ const d=teamDone(); if(v) d[k]=1; else delete d[k]; try{ localStorage.setItem(teamDoneKey(), JSON.stringify(d)); }catch(e){} }
+// "Done" checkmarks are saved with the team so they follow the coach from phone to computer. This device's copy is the fallback.
+function teamDone(){
+  const synced = myTeam && myTeam.budget_items && myTeam.budget_items.__done;
+  if(synced && typeof synced === 'object') return synced;
+  try{ return JSON.parse(localStorage.getItem(teamDoneKey())||'{}') || {}; }catch(e){ return {}; }
+}
+function teamRowFrom(t, patch){
+  return Object.assign({team_name:t.team_name, sport:t.sport, level:t.level, roster_size:t.roster_size, colors:t.colors, season_start:t.season_start, notes:t.notes, budget_total:t.budget_total||null, budget_items:t.budget_items||{}}, patch||{});
+}
+function setTeamDone(k,v){
+  const d = Object.assign({}, teamDone()); if(v) d[k]=1; else delete d[k];
+  try{ localStorage.setItem(teamDoneKey(), JSON.stringify(d)); }catch(e){}
+  if(myTeam && myTeam.team_name && currentProfile){
+    const items = Object.assign({}, myTeam.budget_items||{}); items.__done = d; myTeam.budget_items = items;
+    saveMyTeam(teamRowFrom(myTeam, {budget_items: items})).catch(()=>{});
+  }
+}
 
 async function loadMyTeam(){
   if(!currentProfile){ myTeam = null; teamLoaded = true; return; }
@@ -4028,6 +4043,15 @@ async function renderTeam(){
       <div id="ps-list">${teamSeasons(t).map((x,i)=>`<div class="fav-row"><div><div class="cl-title">${escapeHtml(x.name||'Season')}${x.record?' &middot; '+escapeHtml(x.record):''}</div><div class="cl-meta">${escapeHtml(x.notes||'')}</div></div><div class="tl-btns">${x.url?`<a class="btn ghost small" href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">Stats</a>`:''}<button class="btn ghost small" data-ps-del="${i}" aria-label="Remove ${escapeHtml(x.name||'season')}">Remove</button></div></div>`).join('')}</div>
       ${teamSeasons(t).length>=20 ? '' : `<div class="team-grid" style="margin-top:8px;"><div><label for="ps-name">Season</label><input id="ps-name" maxlength="40" placeholder="Fall 2026"></div><div><label for="ps-record">Record</label><input id="ps-record" maxlength="20" placeholder="14-6"></div><div class="full"><label for="ps-notes">Notes (optional)</label><input id="ps-notes" maxlength="140" placeholder="Won the regional tournament"></div><div class="full"><label for="ps-url">Stats link (optional)</label><input id="ps-url" type="url" inputmode="url" autocapitalize="off" placeholder="gc.com/..."></div></div>
       <div class="team-actions"><button class="btn forest small" id="ps-add">Add season</button></div><p class="team-sub" id="ps-msg" role="status"></p>`}</div>`}
+
+    ${isEv ? '' : `<div class="team-card" id="ns-card"><h3>Start next season</h3><p class="team-sub">When the season ends, save it to Past seasons and start fresh. Your team, links and parent link stay. The checklist, planned costs and sizes reset, because kids grow.</p>
+      <div class="team-actions"><button class="btn forest small" id="ns-open">Start next season</button></div>
+      <div id="ns-panel" style="display:none;margin-top:10px;"><div class="team-grid"><div class="full"><label for="ns-name">Name this season</label><input id="ns-name" maxlength="40" placeholder="Fall 2026"></div>
+        <div class="full"><label for="ns-record">Final record (optional)</label><input id="ns-record" maxlength="20" placeholder="14-6"></div>
+        <div class="full"><label for="ns-date">When does the next season start? (optional)</label><input id="ns-date" type="date"></div></div>
+        ${t.order_token ? '<label style="display:flex;gap:10px;align-items:center;min-height:44px;"><input type="checkbox" id="ns-clear" checked> Clear the sizes parents sent, so you can ask for new ones</label>' : ''}
+        <p class="team-sub">This saves the season, clears the checklist and planned costs, and keeps everything else.</p>
+        <div class="team-actions"><button class="btn forest small" id="ns-go">Save this season and start fresh</button><button class="btn ghost small" id="ns-cancel">Cancel</button></div><p class="team-sub" id="ns-msg" role="status"></p></div></div>`}
     ${isEv ? `<div class="team-card"><h3>Let teams find your event</h3><p class="team-sub">List it free so coaches can find it, ask about dates and visit your registration page. Your details are filled in for you. The dates disappear on their own after the event.</p><div class="team-actions"><button class="btn forest" id="team-list-event">List my event</button></div></div>` : ''}
     ${favCard}
     <p class="team-sub" style="text-align:center;">Something missing? <a href="#" id="team-idea">Tell us what you want</a></p>`;
@@ -4077,6 +4101,29 @@ async function renderTeam(){
     };
     document.getElementById('sp-text').oninput = upd;
     document.getElementById('sp-copy').onclick = async ()=>{ const m = document.getElementById('sp-msg'); try{ await navigator.clipboard.writeText(document.getElementById('sp-text').value); m.textContent = 'Copied. Paste it into a text or email.'; }catch(e){ m.textContent = 'Could not copy on this device. Press and hold the text to copy it.'; } };
+  }
+
+  const nsOpen = document.getElementById('ns-open');
+  if(nsOpen){
+    nsOpen.onclick = ()=>{
+      const d = t.season_start ? new Date(t.season_start + 'T12:00:00') : new Date(), m = d.getMonth(), yr = isNaN(d) ? new Date().getFullYear() : d.getFullYear();
+      document.getElementById('ns-name').value = (m>=2&&m<=4?'Spring':m>=5&&m<=7?'Summer':m>=8&&m<=10?'Fall':'Winter') + ' ' + yr;
+      document.getElementById('ns-panel').style.display = ''; document.getElementById('ns-name').focus();
+    };
+    document.getElementById('ns-cancel').onclick = ()=>{ document.getElementById('ns-panel').style.display = 'none'; };
+    document.getElementById('ns-go').onclick = async ()=>{
+      const name = document.getElementById('ns-name').value.trim(), msg = document.getElementById('ns-msg');
+      if(!name){ msg.textContent = 'Give this season a name, like Fall 2026.'; return; }
+      const go = document.getElementById('ns-go'); go.disabled = true; msg.textContent = 'Saving...';
+      const old = t.budget_items || {}, items = {};
+      Object.keys(old).forEach(k=>{ if(k.startsWith('__') && !['__sizes','__sizesBy','__done'].includes(k)) items[k] = old[k]; });
+      const seasons = teamSeasons(t).concat([{name, record: document.getElementById('ns-record').value.trim(), notes: ''}]).slice(-20); items.__seasons = seasons;
+      const clearEl = document.getElementById('ns-clear');
+      if(clearEl && clearEl.checked && t.id){ try{ await supabaseClient.from('team_size_entries').delete().eq('team_id', t.id); }catch(e){} }
+      try{ localStorage.removeItem(teamDoneKey()); }catch(e){}
+      await saveMyTeam(teamRowFrom(t, {season_start: document.getElementById('ns-date').value || null, budget_items: items}));
+      renderTeam(); toast('New season started. ' + name + ' is saved in Past seasons.');
+    };
   }
   const tlAdd = document.getElementById('tl-add');
   if(tlAdd) tlAdd.onclick = ()=>{
