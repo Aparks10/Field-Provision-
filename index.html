@@ -835,6 +835,13 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
   nav.tabs .tab-track{max-width:460px;}
   .team-card{background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; margin:0 0 14px;}
   .team-card h3{margin:0 0 4px; font-size:20px;}
+  .vendor-rating.no-rev{display:none;}
+  details.team-fold>summary{cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:44px;}
+  details.team-fold>summary::-webkit-details-marker{display:none;}
+  details.team-fold>summary h3{margin:0; font-size:20px;}
+  details.team-fold>summary::after{content:'+'; font-size:22px; color:var(--forest); font-weight:400;}
+  details.team-fold[open]>summary::after{content:'\2212';}
+  details.team-fold[open]>summary{margin-bottom:8px;}
   .team-card .team-sub{color:var(--muted); font-size:14px; margin:0 0 12px;}
   .team-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
   .team-grid .full{grid-column:1/-1;}
@@ -3715,7 +3722,7 @@ function maskContact(t){
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v82';
+const FP_BUILD = 'v83';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
@@ -4056,6 +4063,21 @@ async function renderTeam(){
     ${favCard}
     <p class="team-sub" style="text-align:center;">Something missing? <a href="#" id="team-idea">Tell us what you want</a></p>`;
 
+  try{
+    window.fpFoldOpen = window.fpFoldOpen || {};
+    const FOLD = ['Ask a business to sponsor you','Team links','Past seasons','Start next season','Saved vendors'];
+    root.querySelectorAll(':scope > .team-card').forEach(card=>{
+      const h = card.querySelector(':scope > h3'); if(!h) return;
+      const name = h.textContent.trim(); if(FOLD.indexOf(name)<0) return;
+      const d = document.createElement('details'); d.className = 'team-card team-fold'; if(card.id) d.id = card.id;
+      const sm = document.createElement('summary'); sm.appendChild(h);
+      d.appendChild(sm);
+      while(card.firstChild) d.appendChild(card.firstChild);
+      if(window.fpFoldOpen[name]) d.open = true;
+      d.addEventListener('toggle', ()=>{ window.fpFoldOpen[name] = d.open; });
+      card.replaceWith(d);
+    });
+  }catch(e){}
   document.getElementById('team-edit').onclick = ()=>{ teamEditing = true; renderTeam(); };
   if(document.getElementById('team-idea')) document.getElementById('team-idea').onclick = (e)=>{ e.preventDefault(); openIdea(); };
   if(document.getElementById('team-list-event')) document.getElementById('team-list-event').onclick = ()=>{
