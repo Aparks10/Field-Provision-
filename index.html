@@ -3176,7 +3176,7 @@ async function renderRequests(){
         <div class="request-meta">${escapeHtml(r.sport||'')} ${r.needed_by ? '· needed by '+r.needed_by : ''} ${r.budget ? '· $'+r.budget : ''}
           <span class="status-pill ${r.status||'open'}">${escapeHtml(r.status||'open')}</span>
         </div>
-        <div>${escapeHtml(r.details)}</div>
+        <div style="white-space:pre-line;">${escapeHtml(r.details)}</div>
         <div style="margin-top:6px; font-size:11.5px; color:var(--muted);">Sent ${formatDT(r.created_at)}${r.quoted_at ? ' · Vendor sent a quote '+formatDT(r.quoted_at) : ''}</div>
         <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
           <button data-reorder='${JSON.stringify({vendor_id:r.vendor_id, sport:r.sport||'', details:r.details, budget:r.budget||''}).replace(/'/g,"&apos;")}'>↻ Reorder</button>
@@ -3231,7 +3231,7 @@ async function renderRequests(){
         <div class="request-meta">${escapeHtml(r.sport||'')} ${r.needed_by ? '· needed by '+r.needed_by : ''} ${r.budget ? '· $'+r.budget : ''}
           <span class="status-pill ${r.status||'open'}">${escapeHtml(r.status||'open')}</span>
         </div>
-        <div>${escapeHtml(r.details)}</div>
+        <div style="white-space:pre-line;">${escapeHtml(r.details)}</div>
         <div style="margin-top:6px; font-size:11.5px; color:var(--muted);">Received ${formatDT(r.created_at)}${r.quoted_at ? ' · You sent a quote '+formatDT(r.quoted_at) : ''}</div>
         ${r.profiles && r.profiles.email ? `<div style="margin-top:6px;"><a href="mailto:${escapeHtml(r.profiles.email)}" style="display:inline-flex;align-items:center;gap:6px;color:#2f5233;font-weight:600;">${ICON.mail} Email ${escapeHtml(r.profiles.full_name||'Coach')} directly</a></div>` : ''}
         <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
@@ -3713,7 +3713,7 @@ function maskContact(t){
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v79';
+const FP_BUILD = 'v80';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
