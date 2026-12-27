@@ -951,7 +951,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     <div class="how-it-works" id="how-it-works">
       <button type="button" class="hiw-close" id="hiw-close" aria-label="Dismiss">✕</button>
       <div class="hiw-mission">Built by a coach.<span class="hiw-mission-rest">Find team vendors, near and far, and compare quotes in one place.</span></div>
-      <div class="hiw-sub"><strong>Free for coaches.</strong> Real reviews from other coaches.</div>
+      <div class="hiw-sub"><strong>Free for coaches.</strong> Quotes, a season checklist and a size link for your parents.</div>
       <div class="hiw-steps">
         <div class="hiw-step"><span class="hiw-num">1</span><div><div class="hiw-title">Browse vendors</div><div class="hiw-text">Filter by category, sport and service area.</div></div></div>
         <div class="hiw-step"><span class="hiw-num">2</span><div><div class="hiw-title">Request quotes</div><div class="hiw-text">Pick one or more vendors and send a request in a few taps.</div></div></div>
@@ -1017,7 +1017,6 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     <a id="about-link">About &amp; Help</a> ·
     <a id="terms-link">Terms of Service</a> ·
     <a id="privacy-link">Privacy Policy</a> ·
-    <a id="partners-link">Community Partners</a> ·
     <a id="a11y-link">Accessibility</a> ·
     <a id="idea-link" href="#" role="button">Share an idea</a> ·
     <a href="mailto:Fieldprovisionsapp@gmail.com">Contact</a><span id="admin-sep" style="display:none"> ·</span>
@@ -1039,7 +1038,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
 <dialog id="auth-dialog">
   <div class="dlg-head"><h3 id="auth-title">Welcome to Field Provisions</h3></div>
   <div class="dlg-body">
-    <p class="auth-pitch">Free for coaches. Contact any vendor, request quotes from several at once, and save your favorites.</p>
+    <p class="auth-pitch">Free for coaches. Request quotes from several vendors at once, plan your season, and collect sizes from your parents with one link.</p>
     <div class="tabs2">
       <button class="active" id="tab-signup" data-mode="signup">Create account</button>
       <button id="tab-signin" data-mode="signin">Sign in</button>
@@ -1052,13 +1051,13 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
       <div class="field"><label>Email</label><input id="su-email" type="email" placeholder="jane@school.edu"></div>
       <div class="field"><label>Password</label>
         <div class="pw-wrap">
-          <input id="su-password" type="password" placeholder="At least 8 characters">
+          <input id="su-password" type="password" placeholder="Create a password">
           <button type="button" class="pw-toggle" data-toggle-pw="su-password">Show</button>
         </div>
       </div>
       <div class="hint">At least 8 characters. Tap Show to check what you typed.</div>
       <div class="field"><label>I am a...</label>
-        <select id="su-role" aria-label="I am a"><option value="coach">Coach, tournament director, team parent or booster</option><option value="vendor">Vendor</option></select>
+        <select id="su-role" aria-label="I am a"><option value="coach">Coach, director or team parent</option><option value="vendor">Vendor</option></select>
       </div>
       <div class="field" id="su-org-field"><label id="su-org-label">Team / Organization <span style="text-transform:none; font-weight:400; color:var(--gray);">(optional)</span></label><input id="su-org" placeholder="e.g. Lincoln High School, Atlanta Elite AAU, FC United Club"></div>
     </div>
@@ -1231,7 +1230,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
       <div class="field"><label>Sport</label><select id="q-sport" aria-label="Sport"></select></div>
       <div class="field"><label>Needed By</label><input id="q-needed" type="date" aria-label="Needed by date"></div>
     </div>
-    <div class="field"><label>What do you need?</label><textarea id="q-details" placeholder="Tell the vendor what you're looking for"></textarea></div>
+    <div class="field"><label>What do you need?</label><textarea id="q-details" placeholder="Example: 14 jerseys and shorts, navy and gold, sizes Youth M to Adult L, needed by March 1"></textarea></div>
     <div class="field"><label>Budget ($, optional)</label><input id="q-budget" type="number" placeholder="500"></div>
   </div>
   <div class="dlg-actions">
@@ -3668,7 +3667,6 @@ document.addEventListener('click', function(e){
   openAuth('signup');
 }, true);
 
-document.getElementById('partners-link').onclick = ()=>document.getElementById('partners-dialog').showModal();
 document.getElementById('partner-strip').onclick = ()=>document.getElementById('partners-dialog').showModal();
 document.getElementById('partners-close').onclick = ()=>document.getElementById('partners-dialog').close();
 
@@ -3715,7 +3713,7 @@ function maskContact(t){
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v78';
+const FP_BUILD = 'v79';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
@@ -4263,7 +4261,7 @@ function teamFormHtml(t){
   const sports = SPORT_OPTIONS.filter(s=>s!=='All Sports');
   const opt = (arr,val)=>arr.map(x=>`<option value="${escapeHtml(x)}" ${x===val?'selected':''}>${escapeHtml(x)}</option>`).join('');
   return `<div class="team-card"><h3>${t.team_name?'Edit your team':'Set up your team'}</h3>
-    <p class="team-sub">Save it once. We use it for your season checklist and to fill in your quote requests.</p>
+    <p class="team-sub">Save it once. We use it for your season checklist, to fill in your quote requests, and to collect sizes from your parents with one link.</p>
     <div class="team-grid">
       <div class="full"><label for="tm-name">Team name</label><input id="tm-name" maxlength="80" value="${escapeHtml(t.team_name||'')}" placeholder="Example: Eagles 12U Baseball"></div>
       <div><label for="tm-sport">Sport</label><select id="tm-sport">${opt(sports,t.sport||'')}</select></div>
