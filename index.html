@@ -837,6 +837,23 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
   .team-card{background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; margin:0 0 14px;}
   .team-card h3{margin:0 0 4px; font-size:20px;}
   .vendor-rating.no-rev{display:none;}
+  .sc-row{display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-top:1px solid var(--line);}
+  .sc-date{flex:0 0 112px; font-weight:700; font-size:14px; line-height:1.3;}
+  .sc-main{flex:1 1 auto; min-width:0; font-size:15px;}
+  .sc-sub{color:var(--muted); font-size:13px; margin-top:2px; overflow-wrap:anywhere;}
+  .sc-badge{display:inline-block; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:2px 8px; border-radius:999px; margin-right:6px; vertical-align:1px;}
+  .sc-badge.g{background:var(--forest); color:#fff;} .sc-badge.p{background:#E3E5E8; color:#2b3137;}
+  .sc-x .sc-main strong{text-decoration:line-through; color:var(--muted);} .sc-tag{color:#9a2b2b; font-weight:700; font-size:12px; margin-left:6px;}
+  .sc-btns{display:flex; flex-direction:column; gap:6px; flex:0 0 auto;} .sc-btns button{min-height:36px; padding:4px 10px;}
+  .sc-month{font-family:'Oswald',sans-serif; font-weight:700; text-transform:uppercase; letter-spacing:.06em; font-size:14px; color:var(--muted); margin:14px 0 2px;}
+  #print-sheet{display:none;}
+  @media print{
+    body.printing-sheet > *:not(#print-sheet){display:none !important;}
+    body.printing-sheet #print-sheet{display:block !important; position:static; color:#000; background:#fff; font-family:Arial,Helvetica,sans-serif;}
+    #print-sheet h1{font-size:22px; margin:0 0 2px;} #print-sheet p{margin:0 0 12px; font-size:12px; color:#333;}
+    #print-sheet table{width:100%; border-collapse:collapse; font-size:13px;} #print-sheet th,#print-sheet td{border:1px solid #999; padding:6px 8px; text-align:left; vertical-align:top;}
+    #print-sheet th{background:#eee;} #print-sheet tr.x td{text-decoration:line-through; color:#666;}
+  }
   details.team-fold>summary{cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:44px;}
   details.team-fold>summary::-webkit-details-marker{display:none;}
   details.team-fold>summary h3{margin:0; font-size:20px;}
@@ -993,6 +1010,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
       <button class="btn forest" id="open-vendor-form">Own a business? List it free</button>
     </div>
     <button type="button" class="partner-strip" id="partner-strip"><span class="ps-top"><span class="ps-label">Community Partners</span><span class="ps-more">See all &rsaquo;</span></span><span class="ps-names" id="partner-strip-names">NEGA Redzone &middot; Courtside AI</span></button>
+    <div id="promotions-head" style="display:none;font-family:Oswald,sans-serif;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px;">Current deals</div>
     <div id="promotions-strip" class="promotions-strip" style="display:none;"></div>
     <div id="vendors-list"><div class="loading">Loading vendors…</div></div>
   </div>
@@ -1187,7 +1205,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
           <label for="f-v-dates-until" style="margin-top:8px;">Last day of the event <span class="opt">(the dates remove themselves after this day)</span></label>
           <input id="f-v-dates-until" type="date"></div>
         <div class="field"><label for="f-v-website">Website</label><input id="f-v-website" placeholder="https://vendor.com"></div>
-        <div class="field" id="f-v-promotion-field"><label for="f-v-promotion">Current promotion</label><input id="f-v-promotion" placeholder="e.g. 10% off all team apparel through September"></div>
+        <div class="field" id="f-v-promotion-field"><label for="f-v-promotion">Current promotion</label><input id="f-v-promotion" placeholder="e.g. 10% off all team apparel through September"><div class="hint">Coaches see this deal on your card and at the top of the vendor list. Please update or clear it when it ends.</div></div>
         <div class="field" id="f-v-promotion-locked" style="display:none;">
           <label>Current promotion</label>
           <div class="hint no-ios-app">🔒 Promotions are available on Pro listings.<span> Upgrade your listing to run a promo banner that appears here and in the promotions strip coaches see first.</span></div>
@@ -1373,6 +1391,10 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     <p>You can edit your vendor listing and remove favorites at any time, and you can permanently delete your account and associated data from Edit Profile in the app (or by emailing us). You may also request a copy of the data we hold about you.</p>
     <h4>Parent Size Links</h4>
     <p>A coach can share a link that lets a parent send a player's first name (or jersey number) and a clothing size without making an account. We use it only to show that list to the coach who created the link. Please do not enter last names, phone numbers, emails or photos. A coach can remove any entry or turn the link off at any time.</p>
+    <h4>Team Schedules</h4>
+    <p>A coach can build a practice and game schedule and share it with parents by link. The schedule holds dates, times, places and opponents. Schedules a coach shares by link can be read by anyone who has the link. Coaches are asked not to enter players' last names or phone numbers. The coach can turn the link off at any time.</p>
+    <h4>Player Rosters</h4>
+    <p>A coach can keep a private roster of players' first names, jersey numbers and positions. It is visible only to that coach and is never shown to other users or parents. We ask coaches not to enter last names, photos, phone numbers or other personal details.</p>
     <h4>Children's Privacy</h4>
     <p>Field Provisions is intended for coaches, athletic staff, and vendor businesses &mdash; not for use by children. We do not knowingly collect information from children under 13.</p>
     <h4>Contact</h4>
@@ -1490,6 +1512,8 @@ const NATIVE_IAP = (()=>{
   return null;
 })();
 // True only where we must not show any way to pay: the iOS app without in-app purchase.
+// Deals: until Pro is on sale, every listed vendor can run a promotion.
+function promoOn(v){ return !PRO_LAUNCHED || (v && v.account_tier==='pro'); }
 // Pro is not on sale yet. Flip PRO_LAUNCHED to true (in step with Stripe and the iOS purchase) to show the upgrade box, locked stats and Pro promotions again.
 const PRO_LAUNCHED = false;
 const HIDE_PAYMENTS = !PRO_LAUNCHED || (IS_IOS_APP && !NATIVE_IAP);
@@ -2084,16 +2108,16 @@ function renderVendors(){
 
   // Promotions strip — shows vendors with an active promotion, unaffected by filters
   const promoStrip = document.getElementById('promotions-strip');
-  const withPromos = vendors.filter(v=>v.account_tier==='pro' && v.promotion && v.promotion.trim());
+  const withPromos = vendors.filter(v=>promoOn(v) && v.promotion && v.promotion.trim());
   if(withPromos.length>0){
-    promoStrip.style.display = '';
+    promoStrip.style.display = ''; document.getElementById('promotions-head').style.display = '';
     promoStrip.innerHTML = withPromos.map(v=>`
       <div class="promo-card">
         <div class="promo-vendor">${escapeHtml(fpName(v.business_name))}</div>
         <div class="promo-text">${ICON.tag}${escapeHtml(v.promotion)}</div>
       </div>`).join('');
   } else {
-    promoStrip.style.display = 'none';
+    promoStrip.style.display = 'none'; document.getElementById('promotions-head').style.display = 'none';
   }
 
   if(!configured){
@@ -2154,7 +2178,7 @@ function renderVendors(){
           ${responseBadgeHtml(v)}
           ${eventDatesHtml(v)}
           ${v.description?`<div class="vendor-desc">${escapeHtml(maskContact(v.description))}</div><button type="button" class="desc-more" hidden aria-expanded="false">Read more</button>`:''}
-          ${(v.account_tier==='pro' && v.promotion)?`<div class="promo-banner">${ICON.tag}${escapeHtml(v.promotion)}</div>`:''}
+          ${(promoOn(v) && v.promotion)?`<div class="promo-banner">${ICON.tag}${escapeHtml(v.promotion)}</div>`:''}
           <div class="vendor-actions">
             ${v.phone_number?`<a href="tel:${escapeHtml(v.phone_number)}" data-track="call" data-vid="${v.vendor_id}">${ICON.phone}Call</a>`:''}
             ${v.email?`<a href="mailto:${escapeHtml(v.email)}" data-track="email" data-vid="${v.vendor_id}">${ICON.mail}Email</a>`:''}
@@ -2342,7 +2366,7 @@ function openVendorDetail(vendorId){
     </div>
     ${eventDatesActive(v)?`<div class="vd-section"><h4>Upcoming dates</h4><div class="vendor-desc">${escapeHtml(maskContact(v.event_dates))}</div></div>`:''}
     ${v.description?`<div class="vd-section"><h4>About</h4><div class="vendor-desc">${escapeHtml(maskContact(v.description))}</div></div>`:''}
-    ${(v.account_tier==='pro' && v.promotion)?`<div class="promo-banner">${ICON.tag}${escapeHtml(v.promotion)}</div>`:''}
+    ${(promoOn(v) && v.promotion)?`<div class="promo-banner">${ICON.tag}${escapeHtml(v.promotion)}</div>`:''}
     <div class="vd-section">
       <div class="vendor-actions">
         ${v.phone_number?`<a href="tel:${escapeHtml(v.phone_number)}" data-track="call" data-vid="${v.vendor_id}">${ICON.phone}Call</a>`:''}
@@ -2418,6 +2442,7 @@ document.querySelectorAll('#star-picker span').forEach(s=>{
 document.getElementById('review-terms-link').onclick = ()=>document.getElementById('terms-dialog').showModal();
 
 function togglePromotionField(isPro){
+  if(!PRO_LAUNCHED) isPro = true;
   document.getElementById('f-v-promotion-field').style.display = isPro ? '' : 'none';
   document.getElementById('f-v-promotion-locked').style.display = isPro ? 'none' : '';
   if (!isPro) document.getElementById('f-v-promotion').value = '';
@@ -3732,7 +3757,7 @@ function maskContact(t){
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v86';
+const FP_BUILD = 'v90';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
@@ -3806,6 +3831,291 @@ function sizeLine(t){
   }
   const z = teamSizes(t); const parts = SIZE_LABELS.filter(k=>parseInt(z[k],10)>0).map(k=>k+' x'+parseInt(z[k],10)); return parts.length ? 'Sizes needed: ' + parts.join(', ') : '';
 }
+
+// ---- Practice and game schedule. Stored on team_profiles.schedule (jsonb). Parents open fieldprovisions.app/?sched=<token> (read only, no account).
+// Event: {id, ty:'g'|'p', d:'YYYY-MM-DD', t:'HH:MM'|'', e:'HH:MM'|'', pl:place, op:opponent, h:'H'|'A'|'', n:note, x:1 if cancelled}
+const SCHED_MAX = 150;
+function teamSched(t){ return Array.isArray(t && t.schedule) ? t.schedule : []; }
+function schedSorted(ev){ return ev.slice().sort((a,b)=> (a.d + (a.t||'00:00')).localeCompare(b.d + (b.t||'00:00'))); }
+function schedToday(){ const n = new Date(); return n.getFullYear() + '-' + String(n.getMonth()+1).padStart(2,'0') + '-' + String(n.getDate()).padStart(2,'0'); }
+function schedTime(t){ if(!t) return ''; const p = t.split(':'), h = parseInt(p[0],10), m = parseInt(p[1],10)||0; return ((h%12)||12) + ':' + String(m).padStart(2,'0') + ' ' + (h<12 ? 'AM' : 'PM'); }
+function schedDate(d){ return new Date(d + 'T12:00:00').toLocaleDateString('en-US',{weekday:'short', month:'short', day:'numeric'}); }
+function schedWhen(e){ return schedDate(e.d) + (e.t ? ', ' + schedTime(e.t) + (e.e ? ' to ' + schedTime(e.e) : '') : ''); }
+function schedTitle(e){ return e.ty === 'g' ? 'Game' + (e.op ? ' vs ' + e.op : '') : 'Practice'; }
+function schedRowHtml(e, mgmt){
+  const g = e.ty === 'g';
+  return `<div class="sc-row ${e.x?'sc-x':''}"><div class="sc-date">${escapeHtml(schedWhen(e))}</div>
+    <div class="sc-main"><span class="sc-badge ${g?'g':'p'}">${g?'Game':'Practice'}</span><strong>${escapeHtml(g ? (e.op ? 'vs ' + e.op : '') : '')}</strong>${g && e.h ? ' <span class="sc-sub" style="display:inline;">(' + (e.h==='H'?'Home':'Away') + ')</span>' : ''}${e.x ? '<span class="sc-tag">CANCELLED</span>' : ''}
+      ${(e.pl || e.n) ? `<div class="sc-sub">${escapeHtml(e.pl||'')}${e.pl && e.n ? ' · ' : ''}${escapeHtml(e.n||'')}</div>` : ''}</div>
+    ${mgmt ? `<div class="sc-btns"><button class="btn ghost small" type="button" data-sc-edit="${escapeHtml(e.id)}">Edit</button><button class="btn ghost small" type="button" data-sc-del="${escapeHtml(e.id)}">Delete</button></div>` : ''}</div>`;
+}
+function schedGroupedHtml(events, mgmt){
+  let out = '', last = '';
+  schedSorted(events).forEach(e=>{
+    const m = new Date(e.d + 'T12:00:00').toLocaleDateString('en-US',{month:'long', year:'numeric'});
+    if(m !== last){ out += `<div class="sc-month">${escapeHtml(m)}</div>`; last = m; }
+    out += schedRowHtml(e, mgmt);
+  });
+  return out;
+}
+function schedHex32(){ const a = new Uint8Array(16); (window.crypto || window.msCrypto).getRandomValues(a); return Array.from(a, b=>b.toString(16).padStart(2,'0')).join(''); }
+function icsLocal(d, t){ return d.replace(/-/g,'') + 'T' + (t||'00:00').replace(':','') + '00'; }
+function schedIcsText(name, events, seed){
+  const stamp = new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
+  const vs = schedSorted(events).map(e=>{
+    const g = e.ty === 'g', title = (e.x ? 'CANCELLED: ' : '') + name + ': ' + (g ? 'Game' + (e.op ? ' vs ' + e.op : '') + (e.h ? (e.h==='H' ? ' (home)' : ' (away)') : '') : 'Practice');
+    const L = ['BEGIN:VEVENT','UID:sc' + e.id + '-' + seed + '@fieldprovisions.app','DTSTAMP:' + stamp];
+    if(e.t){
+      const st = new Date(e.d + 'T' + e.t + ':00'); let en;
+      if(e.e){ en = new Date(e.d + 'T' + e.e + ':00'); if(en <= st) en = new Date(st.getTime() + 90*60000); } else en = new Date(st.getTime() + (g ? 120 : 90)*60000);
+      const f = d => d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0') + 'T' + String(d.getHours()).padStart(2,'0') + String(d.getMinutes()).padStart(2,'0') + '00';
+      L.push('DTSTART:' + f(st), 'DTEND:' + f(en));
+    } else {
+      const nx = new Date(e.d + 'T12:00:00'); nx.setDate(nx.getDate()+1);
+      L.push('DTSTART;VALUE=DATE:' + e.d.replace(/-/g,''), 'DTEND;VALUE=DATE:' + nx.getFullYear() + String(nx.getMonth()+1).padStart(2,'0') + String(nx.getDate()).padStart(2,'0'));
+    }
+    L.push('SUMMARY:' + icsEsc(title));
+    if(e.pl) L.push('LOCATION:' + icsEsc(e.pl));
+    if(e.n) L.push('DESCRIPTION:' + icsEsc(e.n));
+    if(e.x) L.push('STATUS:CANCELLED');
+    L.push('END:VEVENT'); return L.join('\r\n');
+  });
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Field Provisions//Team Schedule//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:' + icsEsc(name + ' schedule'), ...vs, 'END:VCALENDAR'].join('\r\n');
+}
+async function deliverIcs(text, fname, okMsg){
+  const folded = text.split('\r\n').map(l=>{ let o=''; while(l.length>73){ o+=l.slice(0,73)+'\r\n '; l=l.slice(73); } return o+l; }).join('\r\n');
+  const file = new File([folded], fname, {type:'text/calendar'});
+  try{
+    if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title: fname}); return; }
+  }catch(e){ if(e && e.name === 'AbortError') return; }
+  const url = URL.createObjectURL(file), a = document.createElement('a');
+  a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+  toast(okMsg || 'Calendar file saved. Open it to add the dates.');
+}
+function schedPrint(name, events, updated){
+  const old = document.getElementById('print-sheet'); if(old) old.remove();
+  const sh = document.createElement('div'); sh.id = 'print-sheet';
+  const rows = schedSorted(events).map(e=>`<tr class="${e.x?'x':''}"><td>${escapeHtml(schedDate(e.d))}</td><td>${escapeHtml(e.t ? schedTime(e.t) + (e.e ? ' to ' + schedTime(e.e) : '') : '')}</td><td>${e.ty==='g'?'Game':'Practice'}${e.x?' (CANCELLED)':''}</td><td>${escapeHtml((e.ty==='g' && e.op ? 'vs ' + e.op + (e.h ? (e.h==='H' ? ' (home)' : ' (away)') : '') : ''))}</td><td>${escapeHtml(e.pl||'')}</td><td>${escapeHtml(e.n||'')}</td></tr>`).join('');
+  sh.innerHTML = `<h1>${escapeHtml(name)}</h1><p>Practice and game schedule${updated ? '. Updated ' + escapeHtml(new Date(updated).toLocaleDateString('en-US',{month:'short', day:'numeric', year:'numeric'})) : ''}. Dates and times can change, so check the latest version with your coach.</p>
+    <table><thead><tr><th>Date</th><th>Time</th><th>Type</th><th>Opponent</th><th>Place</th><th>Notes</th></tr></thead><tbody>${rows}</tbody></table>`;
+  document.body.appendChild(sh);
+  document.body.classList.add('printing-sheet');
+  const done = ()=>{ document.body.classList.remove('printing-sheet'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done); setTimeout(done, 60000);
+  setTimeout(()=>{ try{ window.print(); }catch(e){ done(); } }, 60);
+}
+async function schedSave(events, extra){
+  if(!myTeam || !myTeam.id){ toast('Save your team above first'); return false; }
+  const upd = Object.assign({schedule: events, schedule_updated_at: new Date().toISOString()}, extra || {});
+  try{
+    const { error } = await supabaseClient.from('team_profiles').update(upd).eq('id', myTeam.id);
+    if(error) throw error;
+    Object.assign(myTeam, upd); return true;
+  }catch(e){ toast('The schedule did not save. Please try again in a minute.'); return false; }
+}
+let schedEditId = null, schedShowPast = false, schedFormOpen = false;
+function scheduleCardHtml(t){
+  const all = teamSched(t), today = schedToday();
+  const up = all.filter(e=>e.d >= today), past = all.filter(e=>e.d < today);
+  const ed = schedEditId ? all.find(e=>e.id === schedEditId) : null;
+  const f = ed || {ty:'g', d:'', t:'', e:'', pl:'', op:'', h:'', n:'', x:0};
+  const form = (schedFormOpen || ed) ? `<div class="team-grid" style="margin-top:10px;">
+      <div><label for="sc-ty">Type</label><select id="sc-ty"><option value="g" ${f.ty==='g'?'selected':''}>Game</option><option value="p" ${f.ty==='p'?'selected':''}>Practice</option></select></div>
+      <div><label for="sc-d">Date</label><input id="sc-d" type="date" value="${escapeHtml(f.d)}"></div>
+      <div><label for="sc-t">Start time</label><input id="sc-t" type="time" value="${escapeHtml(f.t||'')}"></div>
+      <div><label for="sc-e">End time (optional)</label><input id="sc-e" type="time" value="${escapeHtml(f.e||'')}"></div>
+      <div class="full"><label for="sc-pl">Place</label><input id="sc-pl" maxlength="80" value="${escapeHtml(f.pl||'')}" placeholder="Example: Lakeside Park, Field 3"></div>
+      <div id="sc-gamebits" class="full" style="${f.ty==='g'?'':'display:none;'}"><div class="team-grid"><div><label for="sc-op">Opponent</label><input id="sc-op" maxlength="60" value="${escapeHtml(f.op||'')}" placeholder="Example: Eagles"></div>
+        <div><label for="sc-h">Home or away</label><select id="sc-h"><option value="">Not set</option><option value="H" ${f.h==='H'?'selected':''}>Home</option><option value="A" ${f.h==='A'?'selected':''}>Away</option></select></div></div></div>
+      <div class="full"><label for="sc-n">Note (optional)</label><input id="sc-n" maxlength="120" value="${escapeHtml(f.n||'')}" placeholder="Example: Wear white jerseys, bring water"></div>
+      ${ed ? `<div class="full"><label style="display:flex;gap:8px;align-items:center;"><input type="checkbox" id="sc-x" ${f.x?'checked':''}> This one is cancelled</label></div>`
+           : `<div class="full"><label for="sc-rep">Repeat every week for</label><select id="sc-rep"><option value="0">Just this one</option>${[2,3,4,6,8,10,12,16,20].map(n=>`<option value="${n-1}">${n} weeks in total</option>`).join('')}</select></div>`}
+    </div>
+    <p class="team-sub" style="margin-top:6px;">Parents can see everything here. Please do not enter players' last names or phone numbers.</p>
+    <div class="team-actions"><button class="btn forest small" id="sc-save" type="button">${ed?'Save changes':'Add to schedule'}</button><button class="btn ghost small" id="sc-cancel" type="button">Cancel</button></div>
+    <p class="team-sub" id="sc-msg" role="status"></p>` : `<div class="team-actions"><button class="btn forest small" id="sc-new" type="button">Add a game or practice</button></div>`;
+  return `<div class="team-card" id="sc-card"><h3>Practice and game schedule</h3>
+    <p class="team-sub">Build your schedule, then send parents one link. They always see the latest version, can print it, and can add it to their calendar. When you change something, they see it the next time they open the link.</p>
+    ${form}
+    ${up.length ? schedGroupedHtml(up, true) : '<p class="team-sub" style="margin-top:10px;">Nothing coming up yet.</p>'}
+    ${past.length ? `<p class="team-sub"><a href="#" id="sc-past">${schedShowPast ? 'Hide' : 'Show'} ${past.length} past event${past.length===1?'':'s'}</a></p>${schedShowPast ? schedGroupedHtml(past, true) : ''}` : ''}
+    ${all.length ? `<div class="team-actions"><button class="btn forest small" id="sc-share" type="button">Send to parents</button><button class="btn ghost small" id="sc-print" type="button">Print</button><button class="btn ghost small" id="sc-ics" type="button">Add to my calendar</button></div>
+      ${t.sched_token ? '<p class="team-sub"><a href="#" id="sc-stop">Turn off the parent link</a></p>' : ''}` : ''}</div>`;
+}
+function wireSchedule(){
+  const t = myTeam; if(!t) return;
+  const root = document.getElementById('sc-card'); if(!root) return;
+  const redo = ()=> renderTeam();
+  const q = id => document.getElementById(id);
+  if(q('sc-new')) q('sc-new').onclick = ()=>{ schedFormOpen = true; redo(); };
+  if(q('sc-cancel')) q('sc-cancel').onclick = ()=>{ schedFormOpen = false; schedEditId = null; redo(); };
+  if(q('sc-ty')) q('sc-ty').onchange = ()=>{ q('sc-gamebits').style.display = q('sc-ty').value === 'g' ? '' : 'none'; };
+  if(q('sc-past')) q('sc-past').onclick = (ev)=>{ ev.preventDefault(); schedShowPast = !schedShowPast; redo(); };
+  root.querySelectorAll('[data-sc-edit]').forEach(b=> b.onclick = ()=>{ schedEditId = b.dataset.scEdit; schedFormOpen = true; redo(); const c = q('sc-card'); if(c) c.scrollIntoView({block:'start'}); });
+  root.querySelectorAll('[data-sc-del]').forEach(b=> b.onclick = async ()=>{
+    if(!confirm('Delete this event?')) return;
+    if(await schedSave(teamSched(t).filter(e=>e.id !== b.dataset.scDel))) redo();
+  });
+  if(q('sc-save')) q('sc-save').onclick = async ()=>{
+    const msg = q('sc-msg'), ty = q('sc-ty').value, d = q('sc-d').value, tm = q('sc-t').value, en = q('sc-e').value;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){ msg.textContent = 'Pick a date.'; return; }
+    const clip = (id,n)=> { const el = q(id); return el ? el.value.trim().slice(0,n) : ''; };
+    const base = {ty, t: tm, e: tm ? en : '', pl: clip('sc-pl',80), op: ty==='g' ? clip('sc-op',60) : '', h: ty==='g' ? (q('sc-h').value || '') : '', n: clip('sc-n',120)};
+    let list = teamSched(t).slice();
+    if(schedEditId){
+      list = list.map(e=> e.id === schedEditId ? Object.assign({id:e.id, d, x: q('sc-x') && q('sc-x').checked ? 1 : 0}, base) : e);
+    } else {
+      const reps = Math.max(0, Math.min(19, parseInt(q('sc-rep').value,10) || 0));
+      for(let i=0; i<=reps; i++){
+        const dt = new Date(d + 'T12:00:00'); dt.setDate(dt.getDate() + 7*i);
+        const ds = dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0');
+        list.push(Object.assign({id: schedHex32().slice(0,8), d: ds, x: 0}, base));
+      }
+    }
+    if(list.length > SCHED_MAX){ msg.textContent = 'That is more than the ' + SCHED_MAX + ' events this schedule can hold. Delete old ones first.'; return; }
+    q('sc-save').disabled = true; msg.textContent = 'Saving...';
+    const ok = await schedSave(list);
+    if(q('sc-save')) q('sc-save').disabled = false;
+    if(ok){ schedEditId = null; schedFormOpen = false; redo(); toast('Schedule saved'); } else if(msg) msg.textContent = '';
+  };
+  if(q('sc-print')) q('sc-print').onclick = ()=> schedPrint(t.team_name || 'My team', teamSched(t), t.schedule_updated_at);
+  if(q('sc-ics')) q('sc-ics').onclick = ()=>{
+    const ev = teamSched(t).filter(e=>e.d >= schedToday());
+    if(!ev.length){ toast('No upcoming events to add'); return; }
+    deliverIcs(schedIcsText(t.team_name || 'My team', ev, (t.id||'team').toString().slice(0,8)), ((t.team_name||'team').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase() || 'team') + '-schedule.ics');
+  };
+  if(q('sc-share')) q('sc-share').onclick = async ()=>{
+    let tok = t.sched_token;
+    if(!tok){ tok = schedHex32(); if(!(await schedSave(teamSched(t), {sched_token: tok}))) return; }
+    const url = location.origin + '/?sched=' + tok;
+    const text = 'Here is the ' + (t.team_name || 'team') + ' schedule. Open it any time to see changes, print it, or add it to your calendar: ' + url;
+    if(navigator.share){ try{ await navigator.share({text}); redo(); return; }catch(e){ if(e && e.name === 'AbortError'){ redo(); return; } } }
+    try{ await navigator.clipboard.writeText(text); toast('Link copied. Paste it into a message or group chat.'); }catch(e){ window.prompt('Copy this link', url); }
+    redo();
+  };
+  if(q('sc-stop')) q('sc-stop').onclick = async (ev)=>{
+    ev.preventDefault();
+    if(!confirm('Turn off the parent link? The old link will stop working. You can make a new one any time.')) return;
+    if(await schedSave(teamSched(t), {sched_token: null})){ redo(); toast('Parent link turned off'); }
+  };
+}
+
+// ---- Player roster (coach only). First name, jersey number, position. Never last names, photos or contact details.
+// Player: {id, nm, num, pos}. Stored on team_profiles.roster (jsonb).
+const ROSTER_MAX = 100;
+function teamRoster(t){ return Array.isArray(t && t.roster) ? t.roster : []; }
+function rosterSorted(l){ return l.slice().sort((a,b)=>{ const x = a.num === '' || a.num == null ? 1e6 : parseInt(a.num,10), y = b.num === '' || b.num == null ? 1e6 : parseInt(b.num,10); return x - y || String(a.nm).localeCompare(String(b.nm)); }); }
+async function rosterSave(list){
+  if(!myTeam || !myTeam.id){ toast('Save your team above first'); return false; }
+  try{
+    const { error } = await supabaseClient.from('team_profiles').update({roster: list}).eq('id', myTeam.id);
+    if(error) throw error;
+    myTeam.roster = list; return true;
+  }catch(e){ toast('The roster did not save. Please try again in a minute.'); return false; }
+}
+let rosterEditId = null;
+function rosterCardHtml(t){
+  const list = rosterSorted(teamRoster(t)), ed = rosterEditId ? list.find(p=>p.id === rosterEditId) : null, f = ed || {nm:'', num:'', pos:''};
+  const nums = {}; list.forEach(p=>{ if(p.num !== '' && p.num != null) nums[p.num] = (nums[p.num]||0) + 1; });
+  const rows = list.map(p=>`<div class="sc-row"><div class="sc-date" style="flex-basis:56px;">${p.num !== '' && p.num != null ? '#' + escapeHtml(p.num) : '&ndash;'}</div>
+      <div class="sc-main"><strong>${escapeHtml(p.nm)}</strong>${p.pos ? ' <span class="sc-sub" style="display:inline;">' + escapeHtml(p.pos) + '</span>' : ''}${p.num !== '' && p.num != null && nums[p.num] > 1 ? '<span class="sc-tag">Number used twice</span>' : ''}</div>
+      <div class="sc-btns"><button class="btn ghost small" type="button" data-rs-edit="${escapeHtml(p.id)}">Edit</button><button class="btn ghost small" type="button" data-rs-del="${escapeHtml(p.id)}">Remove</button></div></div>`).join('');
+  return `<div class="team-card" id="rs-card"><h3>Player roster</h3>
+    <p class="team-sub">Only you can see this. Use <strong>first names and jersey numbers only</strong>. Please do not add last names, photos, phone numbers or other details.${list.length ? ' <strong>' + list.length + ' player' + (list.length===1?'':'s') + '.</strong>' : ''}</p>
+    <div class="team-grid" style="margin-top:8px;"><div><label for="rs-nm">First name</label><input id="rs-nm" maxlength="20" autocomplete="off" value="${escapeHtml(f.nm)}" placeholder="Example: Jake"></div>
+      <div><label for="rs-num">Number</label><input id="rs-num" inputmode="numeric" maxlength="3" autocomplete="off" value="${escapeHtml(f.num||'')}" placeholder="12"></div>
+      <div class="full"><label for="rs-pos">Position (optional)</label><input id="rs-pos" maxlength="12" autocomplete="off" value="${escapeHtml(f.pos||'')}" placeholder="Example: SS, QB, Guard"></div></div>
+    <div class="team-actions"><button class="btn forest small" id="rs-save" type="button">${ed ? 'Save changes' : 'Add player'}</button>${ed ? '<button class="btn ghost small" id="rs-cancel" type="button">Cancel</button>' : ''}${!ed && t.order_token ? '<button class="btn ghost small" id="rs-import" type="button">Add players from my size link</button>' : ''}</div>
+    <p class="team-sub" id="rs-msg" role="status"></p>
+    ${rows || '<p class="team-sub">No players yet.</p>'}
+    ${list.length ? `<div class="team-actions"><button class="btn ghost small" id="rs-print" type="button">Print roster</button>${parseInt(t.roster_size,10) !== list.length ? `<button class="btn ghost small" id="rs-size" type="button">Set team size to ${list.length}</button>` : ''}</div>` : ''}</div>`;
+}
+function wireRoster(){
+  const t = myTeam; if(!t) return; const q = id => document.getElementById(id); if(!q('rs-card')) return;
+  const msg = m => { const e = q('rs-msg'); if(e) e.textContent = m; };
+  const cleanName = v => { v = String(v||'').trim().replace(/\s+/g,' '); return /^[A-Za-z][A-Za-z .'-]{0,19}$/.test(v) ? v : null; };
+  const newId = ()=> schedHex32().slice(0,8);
+  if(q('rs-cancel')) q('rs-cancel').onclick = ()=>{ rosterEditId = null; renderTeam(); };
+  q('rs-card').querySelectorAll('[data-rs-edit]').forEach(b=> b.onclick = ()=>{ rosterEditId = b.dataset.rsEdit; renderTeam(); const c = q('rs-card'); if(c) c.scrollIntoView({block:'start'}); });
+  q('rs-card').querySelectorAll('[data-rs-del]').forEach(b=> b.onclick = async ()=>{ if(await rosterSave(teamRoster(t).filter(p=>p.id !== b.dataset.rsDel))) renderTeam(); });
+  q('rs-save').onclick = async ()=>{
+    const nm = cleanName(q('rs-nm').value), num = q('rs-num').value.replace(/\D/g,'').slice(0,3), pos = q('rs-pos').value.trim();
+    if(!nm){ msg('Enter a first name using letters only. No last names, emails or phone numbers.'); return; }
+    if(pos && !/^[A-Za-z0-9\/ .-]{1,12}$/.test(pos)){ msg('Position can use letters, numbers and / only.'); return; }
+    let list = teamRoster(t).slice();
+    if(rosterEditId) list = list.map(p=> p.id === rosterEditId ? {id:p.id, nm, num, pos} : p);
+    else { if(list.length >= ROSTER_MAX){ msg('The roster is full at ' + ROSTER_MAX + ' players.'); return; } list.push({id:newId(), nm, num, pos}); }
+    q('rs-save').disabled = true;
+    const ok = await rosterSave(list); if(q('rs-save')) q('rs-save').disabled = false;
+    if(ok){ const wasEdit = !!rosterEditId; rosterEditId = null; renderTeam(); if(!wasEdit){ const n = q('rs-nm'); if(n) n.focus(); } }
+  };
+  [q('rs-nm'), q('rs-num'), q('rs-pos')].forEach(el=>{ if(el) el.onkeydown = ev=>{ if(ev.key === 'Enter'){ ev.preventDefault(); q('rs-save').click(); } }; });
+  if(q('rs-import')) q('rs-import').onclick = async ()=>{
+    msg('Looking...');
+    let rows = [];
+    try{ const r = await supabaseClient.from('team_size_entries').select('label,num').eq('team_id', t.id).order('created_at', {ascending:true}); rows = (r && r.data) || []; }catch(e){}
+    const list = teamRoster(t).slice(); let added = 0;
+    rows.forEach(e=>{
+      const nm = cleanName(e.label); if(!nm || list.length >= ROSTER_MAX) return;
+      const num = String(e.num||'').replace(/\D/g,'').slice(0,3);
+      if(list.some(p=>p.nm.toLowerCase() === nm.toLowerCase() && (String(p.num||'') === num || !num))) return;
+      list.push({id:newId(), nm, num, pos:''}); added++;
+    });
+    if(!added){ msg(rows.length ? 'Everyone from your size link is already on the roster.' : 'No one has sent sizes yet.'); return; }
+    if(await rosterSave(list)){ renderTeam(); toast(added + ' player' + (added===1?'':'s') + ' added'); }
+  };
+  if(q('rs-print')) q('rs-print').onclick = ()=>{
+    const old = document.getElementById('print-sheet'); if(old) old.remove();
+    const sh = document.createElement('div'); sh.id = 'print-sheet';
+    sh.innerHTML = `<h1>${escapeHtml(t.team_name || 'My team')} roster</h1><p>${rosterSorted(teamRoster(t)).length} players</p><table><thead><tr><th>#</th><th>Name</th><th>Position</th></tr></thead><tbody>${rosterSorted(teamRoster(t)).map(p=>`<tr><td>${escapeHtml(p.num||'')}</td><td>${escapeHtml(p.nm)}</td><td>${escapeHtml(p.pos||'')}</td></tr>`).join('')}</tbody></table>`;
+    document.body.appendChild(sh); document.body.classList.add('printing-sheet');
+    const done = ()=>{ document.body.classList.remove('printing-sheet'); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done); setTimeout(done, 60000);
+    setTimeout(()=>{ try{ window.print(); }catch(e){ done(); } }, 60);
+  };
+  if(q('rs-size')) q('rs-size').onclick = async ()=>{
+    const n = teamRoster(t).length;
+    await saveMyTeam(teamRowFrom(t, {roster_size: n})); renderTeam(); toast('Team size set to ' + n);
+  };
+}
+
+// ---- Parent schedule page: fieldprovisions.app/?sched=<token>. Read only. No account.
+function openParentSchedulePage(token){
+  const wrap = document.createElement('div'); wrap.id = 'order-page';
+  wrap.setAttribute('role','main');
+  wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;overflow:auto;background:#DCDEE1;padding:16px;';
+  wrap.innerHTML = `<div style="max-width:560px;margin:0 auto;"><div class="team-card" id="sp-page"><p class="team-sub">Loading...</p></div>
+    <p class="team-sub" style="text-align:center;margin-top:14px;">Sent through <a href="/">Field Provisions</a>, a free vendor directory for coaches. <a href="/privacy.html">Privacy</a></p></div>`;
+  document.body.appendChild(wrap);
+  const card = wrap.querySelector('#sp-page');
+  (async()=>{
+    let info = null;
+    try{ const r = await supabaseClient.rpc('fp_schedule_info', {p_token: token}); info = r && r.data && r.data[0]; }catch(e){}
+    if(!info){ card.innerHTML = '<h3>This link is not active</h3><p class="team-sub">Ask your coach to send a new link.</p>'; return; }
+    const all = Array.isArray(info.schedule) ? info.schedule.filter(e=>e && /^\d{4}-\d{2}-\d{2}$/.test(e.d||'')) : [], today = schedToday();
+    const up = all.filter(e=>e.d >= today), past = all.filter(e=>e.d < today);
+    let showPast = false;
+    const draw = ()=>{
+      card.innerHTML = `<h3>${escapeHtml(info.team_name || 'Team')} schedule</h3>
+        <p class="team-sub">${info.updated ? 'Updated ' + escapeHtml(new Date(info.updated).toLocaleDateString('en-US',{month:'short', day:'numeric'})) + '. ' : ''}Plans can change, so check back here for the latest.</p>
+        ${up.length ? schedGroupedHtml(up, false) : '<p class="team-sub">Nothing is scheduled right now.</p>'}
+        ${past.length ? `<p class="team-sub"><a href="#" id="spp-past">${showPast ? 'Hide' : 'Show'} past events</a></p>${showPast ? schedGroupedHtml(past, false) : ''}` : ''}
+        <div class="team-actions"><button class="btn forest small" id="spp-ics" type="button">Add to my calendar</button><button class="btn ghost small" id="spp-print" type="button">Print</button></div>`;
+      const pb = card.querySelector('#spp-past'); if(pb) pb.onclick = ev=>{ ev.preventDefault(); showPast = !showPast; draw(); };
+      card.querySelector('#spp-print').onclick = ()=> schedPrint(info.team_name || 'Team', all, info.updated);
+      card.querySelector('#spp-ics').onclick = ()=>{ if(!up.length){ toast('Nothing upcoming to add'); return; } deliverIcs(schedIcsText(info.team_name || 'Team', up, token.slice(0,8)), 'team-schedule.ics'); };
+    };
+    draw();
+  })();
+}
+function checkParentScheduleLink(){
+  try{
+    const tk = new URLSearchParams(location.search).get('sched');
+    if(tk && /^[A-Za-z0-9]{20,64}$/.test(tk) && configured && supabaseClient) openParentSchedulePage(tk);
+  }catch(e){}
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', checkParentScheduleLink); else checkParentScheduleLink();
 
 // Team links and past seasons, kept inside budget_items (__links, __seasons). Web addresses only, never passwords, no children's names.
 const LINK_PRESETS = ['Team app','GameChanger','TeamSnap','Hudl','Google Drive','MaxPreps','SportsEngine','Exposure Events','Tourney Machine','Perfect Game','GroupMe','Team Instagram','Team Facebook','Parent group chat','Team website','Other'];
@@ -3935,6 +4245,34 @@ function checklistFor(team){
     return Object.assign({due}, it);
   }).sort((a,b)=> a.due && b.due ? a.due-b.due : b.w-a.w);
 }
+// Calendar export: one all-day event per unfinished checklist date, plus the season start. Works with Google, Apple and Outlook calendars.
+function icsEsc(x){ return String(x||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n'); }
+function icsDate(d){ return d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0'); }
+async function exportTeamCalendar(){
+  const t = myTeam; if(!t || !t.season_start){ toast('Add your start date first'); return; }
+  const isEv = isEventPlan(t), done = teamDone(), name = t.team_name || 'My team';
+  const today = new Date(); today.setHours(0,0,0,0);
+  const stamp = new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
+  const ev = [];
+  const add = (key, date, title, note, alarm)=>{
+    const next = new Date(date.getTime() + 86400000);
+    ev.push(['BEGIN:VEVENT','UID:' + key + '-' + (t.id||'team') + '@fieldprovisions.app','DTSTAMP:' + stamp,'DTSTART;VALUE=DATE:' + icsDate(date),'DTEND;VALUE=DATE:' + icsDate(next),
+      'SUMMARY:' + icsEsc(title),'DESCRIPTION:' + icsEsc(note + ' Open Field Provisions: https://fieldprovisions.app'),
+      alarm ? 'BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:' + icsEsc(title) + '\r\nTRIGGER:-P' + alarm + 'D\r\nEND:VALARM' : '','END:VEVENT'].filter(Boolean).join('\r\n'));
+  };
+  checklistFor(t).forEach(it=>{
+    if(!it.due || done[it.k]) return;
+    const d = new Date(it.due.getFullYear(), it.due.getMonth(), it.due.getDate());
+    if(d < today) return;
+    add(it.k, d, name + ': ' + it.t, it.why, 7);
+  });
+  const sd = new Date(t.season_start + 'T12:00:00'); const sday = new Date(sd.getFullYear(), sd.getMonth(), sd.getDate());
+  if(sday >= today) add('start', sday, name + ': ' + (isEv ? 'Event starts' : 'Season starts'), 'Your first day.', 0);
+  if(!ev.length){ toast('No upcoming dates to add'); return; }
+  const text = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Field Provisions//Season Checklist//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:' + icsEsc(name + ' season'), ...ev, 'END:VCALENDAR'].join('\r\n');
+  const fname = (name.replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase() || 'team') + '-season.ics';
+  await deliverIcs(text, fname, 'Calendar file saved. Open it to add the dates.');
+}
 function fmtDate(d){ return d.toLocaleDateString('en-US',{month:'short', day:'numeric'}); }
 
 let teamStats = null;
@@ -4036,8 +4374,10 @@ async function renderTeam(){
     <div class="team-card"><h3>${EV('Season','Event')} checklist</h3>
       <p class="team-sub">${t.season_start ? 'Based on your '+EV('season','event')+' start date.' : 'Add your '+EV('season','event')+' start date to see when to order each item.'} Tap Get quotes to pick vendors with your ${EV('team','event')} details already filled in.</p>
       ${group('Do now', nowItems, true)}${group('Coming up', soonItems, true)}${group(EV('Later in the season','Later'), laterItems, false)}${group('Done', doneItems, false)}
-      ${isEv ? '' : '<div class="team-actions"><button class="btn ghost small" id="team-fillin">Need a fill-in jersey?</button></div>'}</div>
+      <div class="team-actions">${t.season_start ? '<button class="btn forest small" id="team-ics" type="button">Add these dates to my calendar</button>' : ''}${isEv ? '' : '<button class="btn ghost small" id="team-fillin">Need a fill-in jersey?</button>'}</div></div>
 
+    ${scheduleCardHtml(t)}
+    ${isEv ? '' : rosterCardHtml(t)}
     ${isEv ? '' : `<div class="team-card" id="po-card"><h3>Parent size link</h3><p class="team-sub">Choose what you need (jersey, shorts, pants, T-shirt and more). Send one link. Parents enter a first name and the sizes. No account for them.</p><div id="po-body"><p class="team-sub">Loading...</p></div></div>`}
     ${isEv ? '' : `<div class="team-card"><h3>Team sizes</h3><p class="team-sub">Count how many of each size you need. They are added to your uniform and apparel quote requests for you. (Typing here replaces any counts you pulled in from parents.) ${sizeCountTotal(t) ? `<strong>${sizeCountTotal(t)}${t.roster_size?' of '+t.roster_size:''} counted.</strong>` : ''}</p><div class="size-grid">${SIZE_LABELS.map(k=>`<label>${k}<input type="number" min="0" max="99" inputmode="numeric" data-size="${k}" value="${parseInt(teamSizes(t)[k],10)||''}" aria-label="${k} count"></label>`).join('')}</div></div>`}
 
@@ -4089,6 +4429,9 @@ async function renderTeam(){
     });
   }catch(e){}
   document.getElementById('team-edit').onclick = ()=>{ teamEditing = true; renderTeam(); };
+  { const ib = document.getElementById('team-ics'); if(ib) ib.onclick = ()=> exportTeamCalendar(); }
+  wireSchedule();
+  wireRoster();
   if(document.getElementById('team-idea')) document.getElementById('team-idea').onclick = (e)=>{ e.preventDefault(); openIdea(); };
   if(document.getElementById('team-list-event')) document.getElementById('team-list-event').onclick = ()=>{
     document.getElementById('open-vendor-form').click();
@@ -4154,6 +4497,7 @@ async function renderTeam(){
       if(clearEl && clearEl.checked && t.id){ try{ await supabaseClient.from('team_size_entries').delete().eq('team_id', t.id); }catch(e){} }
       try{ localStorage.removeItem(teamDoneKey()); }catch(e){}
       await saveMyTeam(teamRowFrom(t, {season_start: document.getElementById('ns-date').value || null, budget_items: items}));
+      try{ await schedSave([]); }catch(e){}
       renderTeam(); toast('New season started. ' + name + ' is saved in Past seasons.');
     };
   }
