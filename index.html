@@ -941,7 +941,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
 <nav class="tabs">
   <div class="tab-track">
     <button class="active" data-view="vendors">Vendors</button>
-    <button data-view="team" id="team-tab">My Team</button>
+    <button data-view="team" id="team-tab">My Team<span class="nav-badge" id="team-badge" style="display:none;"></span></button>
     <button data-view="requests">My Requests<span class="nav-badge" id="requests-badge" style="display:none;"></span></button>
   </div>
 </nav>
@@ -3348,6 +3348,8 @@ async function renderAdminPanel(){
   const nReqs = realReqs.length;
   const nReqsWk = realReqs.filter(r=>new Date(r.created_at).getTime() >= weekAgo).length;
   const nResp = realReqs.filter(r=>r.status==='responded').length;
+  let teamStats = null;
+  try{ const tr = await supabaseClient.rpc('fp_admin_team_stats',{p_exclude_mine: !!adminHideMine}); if(!tr.error && tr.data) teamStats = tr.data; }catch(e){}
   let visitStats = null;
   try{ const vr = await supabaseClient.rpc('site_visit_stats',{p_weeks:8}); if(!vr.error) visitStats = vr.data; }catch(e){}
   const nReviews = await cnt(supabaseClient.from('reviews').select('*',{count:'exact',head:true}));
@@ -3380,6 +3382,8 @@ async function renderAdminPanel(){
         ${tile(vendors.length,'Vendors listed')}${tile(proCount,'Pro vendors')}
         ${tile(nReqs,'Quote requests')}${tile(nReqsWk,'Requests (7 days)')}
         ${tile(nResp,'Marked responded')}${tile(nReviews,'Reviews')}
+        ${tile(teamStats?teamStats.teams:'—','Teams created')}${tile(teamStats?teamStats.links:'—','Parent links on')}
+        ${tile(teamStats?teamStats.entries:'—','Sizes sent by parents')}
       </div>
       <div style="color:var(--muted); font-size:12px; margin-top:8px;">Last quote request: ${lastReq}. </div>
       <div style="color:var(--muted); font-size:12px; margin-top:6px;">&ldquo;Vendors listed&rdquo; counts listings in the directory. &ldquo;Vendor accounts&rdquo; counts people who signed up as a vendor. They can differ, since you added some listings yourself.</div>
@@ -3704,7 +3708,7 @@ function maskContact(t){
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v75';
+const FP_BUILD = 'v76';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
@@ -3780,7 +3784,7 @@ function sizeLine(t){
 }
 
 // Team links and past seasons, kept inside budget_items (__links, __seasons). Web addresses only, never passwords, no children's names.
-const LINK_PRESETS = ['Team app','Hudl','Google Drive','Team Instagram','Team Facebook','Parent group chat','Team website','Other'];
+const LINK_PRESETS = ['Team app','GameChanger','TeamSnap','Hudl','Google Drive','MaxPreps','SportsEngine','Exposure Events','Tourney Machine','Perfect Game','GroupMe','Team Instagram','Team Facebook','Parent group chat','Team website','Other'];
 function teamLinks(t){ const z = t && t.budget_items && t.budget_items.__links; return Array.isArray(z) ? z : []; }
 function teamSeasons(t){ const z = t && t.budget_items && t.budget_items.__seasons; return Array.isArray(z) ? z : []; }
 function cleanLinkUrl(raw){
@@ -3983,7 +3987,7 @@ async function renderTeam(){
       ${isEv ? '' : '<div class="team-actions"><button class="btn ghost small" id="team-fillin">Need a fill-in jersey?</button></div>'}</div>
 
     ${isEv ? '' : `<div class="team-card" id="po-card"><h3>Parent size link</h3><p class="team-sub">Choose what you need (jersey, shorts, pants, T-shirt and more). Send one link. Parents enter a first name and the sizes. No account for them.</p><div id="po-body"><p class="team-sub">Loading...</p></div></div>`}
-    ${isEv ? '' : `<div class="team-card"><h3>Team sizes</h3><p class="team-sub">Count how many of each size you need. They are added to your uniform and apparel quote requests for you. ${sizeCountTotal(t) ? `<strong>${sizeCountTotal(t)}${t.roster_size?' of '+t.roster_size:''} counted.</strong>` : ''}</p><div class="size-grid">${SIZE_LABELS.map(k=>`<label>${k}<input type="number" min="0" max="99" inputmode="numeric" data-size="${k}" value="${parseInt(teamSizes(t)[k],10)||''}" aria-label="${k} count"></label>`).join('')}</div></div>`}
+    ${isEv ? '' : `<div class="team-card"><h3>Team sizes</h3><p class="team-sub">Count how many of each size you need. They are added to your uniform and apparel quote requests for you. (Typing here replaces any counts you pulled in from parents.) ${sizeCountTotal(t) ? `<strong>${sizeCountTotal(t)}${t.roster_size?' of '+t.roster_size:''} counted.</strong>` : ''}</p><div class="size-grid">${SIZE_LABELS.map(k=>`<label>${k}<input type="number" min="0" max="99" inputmode="numeric" data-size="${k}" value="${parseInt(teamSizes(t)[k],10)||''}" aria-label="${k} count"></label>`).join('')}</div></div>`}
 
     <div class="team-card"><h3>Team links</h3><p class="team-sub">Keep every link in one place: your team app, Hudl, Google Drive, social accounts. Save the web address only. Never type a password here.</p>
       <div id="tl-list">${teamLinks(t).map((l,i)=>`<div class="fav-row"><div><div class="cl-title">${escapeHtml(l.label||'Link')}</div><div class="cl-meta">${escapeHtml((l.url||'').replace(/^https?:\/\//,'').slice(0,50))}</div></div><div class="tl-btns"><a class="btn forest small" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">Open</a><button class="btn ghost small" data-tl-del="${i}" aria-label="Remove ${escapeHtml(l.label||'link')}">Remove</button></div></div>`).join('')}</div>
@@ -4027,6 +4031,7 @@ async function renderTeam(){
     const v = parseInt(inp.value,10);
     if(Number.isFinite(v) && v>0) z[inp.dataset.size] = Math.min(v,99); else delete z[inp.dataset.size];
     if(Object.keys(z).length) items.__sizes = z; else delete items.__sizes;
+    delete items.__sizesBy;
     await persistBudget({budget_items: items}); renderTeam();
   });
 
@@ -4059,13 +4064,27 @@ async function renderTeam(){
   loadTeamStats().then(setStatTiles);
 }
 
+
+// Small count on the My Team tab when parents have sent new sizes since the coach last looked.
+function setTeamBadge(n){ const b = document.getElementById('team-badge'); if(!b) return; b.textContent = n > 99 ? '99+' : String(n); b.style.display = n > 0 ? '' : 'none'; b.setAttribute('aria-label', n + ' new from parents'); }
+async function refreshTeamBadge(){
+  try{
+    if(!currentProfile || currentProfile.user_role === 'vendor'){ setTeamBadge(0); return; }
+    const tp = await supabaseClient.from('team_profiles').select('id,order_token').eq('owner_id', currentProfile.id).maybeSingle();
+    if(tp.error || !tp.data || !tp.data.order_token){ setTeamBadge(0); return; }
+    let seen = ''; try{ seen = localStorage.getItem('fp_team_seen_'+tp.data.id) || ''; }catch(e){}
+    let q = supabaseClient.from('team_size_entries').select('id', {count:'exact', head:true}).eq('team_id', tp.data.id);
+    if(seen) q = q.gt('created_at', seen);
+    const r = await q; setTeamBadge(r.error ? 0 : (r.count || 0));
+  }catch(e){ setTeamBadge(0); }
+}
 // Coach side of the parent size link.
 async function loadParentOrders(t){
   const body = document.getElementById('po-body'); if(!body) return;
   const card = document.getElementById('po-card');
   const url = tk => location.origin + '/?order=' + tk;
   const makeToken = ()=>{ const a = new Uint8Array(16); (window.crypto||{}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_,i)=>a[i]=Math.floor(Math.random()*256)); return Array.from(a).map(x=>x.toString(16).padStart(2,'0')).join(''); };
-  if(!t.id){ if(card) card.style.display = 'none'; return; }
+  if(!t.id){ body.innerHTML = '<p class="team-sub">Save your team above first, then your parent link appears here.</p>'; return; }
   const msg = m => { const e = document.getElementById('po-msg'); if(e) e.textContent = m; };
   const items = Array.isArray(t.order_items) ? t.order_items : ORDER_DEFAULT, askNum = t.order_ask_number !== false;
   const cfg = `<fieldset style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0 0;"><legend style="font-weight:700;font-size:14px;padding:0 6px;">What should parents send?</legend>
@@ -4096,20 +4115,22 @@ async function loadParentOrders(t){
     const r = await supabaseClient.from('team_size_entries').select('*').eq('team_id', t.id).order('created_at', {ascending:true});
     if(r.error) throw r.error; rows = r.data || [];
   }catch(e){ if(card) card.style.display = 'none'; return; }
+  if(!document.body.contains(body)) return; // the page redrew while this was loading
   const sizesOf = x => (x.sizes && Object.keys(x.sizes).length) ? x.sizes : (x.size ? {jersey:x.size} : {});
   const by = {}; rows.forEach(x=>{ const z = sizesOf(x); Object.keys(z).forEach(k=>{ (by[k] = by[k] || {})[z[k]] = ((by[k]||{})[z[k]]||0)+1; }); });
   const tallyHtml = ORDER_ITEMS.filter(i=>by[i.k]).map(i=>`<div class="team-sub" style="margin:2px 0;"><strong>${i.t}:</strong> ${escapeHtml(i.sz.filter(x=>by[i.k][x]).map(x=>x+' x'+by[i.k][x]).join(', '))}</div>`).join('');
   const nameOf = x => x.label + (x.num ? ' #'+x.num : '');
   const dupCount = {}; rows.forEach(x=>{ const k = nameOf(x).toLowerCase(); dupCount[k] = (dupCount[k]||0)+1; });
+  const numCount = {}; rows.forEach(x=>{ if(x.num) numCount[x.num] = (numCount[x.num]||0)+1; });
   const paidN = rows.filter(x=>x.paid).length;
   body.innerHTML = `
     <div class="fav-row"><div style="min-width:0;"><div class="cl-title">Your link</div><div class="cl-meta" style="word-break:break-all;">${escapeHtml(url(t.order_token).replace(/^https?:\/\//,''))}</div></div>
       <div class="tl-btns"><button class="btn forest small" id="po-share">Share</button><button class="btn ghost small" id="po-copy">Copy</button></div></div>
     <details style="margin-top:8px;"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;">Change what parents are asked</summary>${cfg}</details>
     ${rows.length ? `<h4 style="margin:14px 0 4px;">From parents (${rows.length})</h4>${tallyHtml}
-      <div>${rows.map(x=>`<div class="fav-row"><label style="display:flex;gap:10px;align-items:flex-start;min-height:44px;"><input type="checkbox" data-po-paid="${x.id}" ${x.paid?'checked':''} aria-label="${escapeHtml(nameOf(x))} paid" style="margin-top:12px;"><span style="padding-top:8px;"><span class="cl-title">${escapeHtml(nameOf(x))}</span>${dupCount[nameOf(x).toLowerCase()]>1 ? ' <span class="cl-chip now">Same name, check</span>' : ''}<span class="cl-meta" style="display:block;">${escapeHtml(ORDER_ITEMS.filter(i=>sizesOf(x)[i.k]).map(i=>i.t+' '+sizesOf(x)[i.k]).join(' · '))}</span></span></label><button class="btn ghost small" data-po-del="${x.id}" aria-label="Remove ${escapeHtml(nameOf(x))}">Remove</button></div>`).join('')}</div>
+      <div>${rows.map(x=>`<div class="fav-row"><label style="display:flex;gap:10px;align-items:flex-start;min-height:44px;"><input type="checkbox" data-po-paid="${x.id}" ${x.paid?'checked':''} aria-label="${escapeHtml(nameOf(x))} paid" style="margin-top:12px;"><span style="padding-top:8px;"><span class="cl-title">${escapeHtml(nameOf(x))}</span>${dupCount[nameOf(x).toLowerCase()]>1 ? ' <span class="cl-chip now">Same name, check</span>' : ''}${(x.num && numCount[x.num]>1 && dupCount[nameOf(x).toLowerCase()]===1) ? ' <span class="cl-chip now">Number #'+escapeHtml(x.num)+' asked twice</span>' : ''}<span class="cl-meta" style="display:block;">${escapeHtml(ORDER_ITEMS.filter(i=>sizesOf(x)[i.k]).map(i=>i.t+' '+sizesOf(x)[i.k]).join(' · '))}</span></span></label><button class="btn ghost small" data-po-del="${x.id}" aria-label="Remove ${escapeHtml(nameOf(x))}">Remove</button></div>`).join('')}</div>
       <p class="team-sub">Tick the box when a family has paid you. ${paidN} of ${rows.length} paid. We never handle money.</p>
-      <div class="team-actions"><button class="btn forest small" id="po-use">Use these counts in my quotes</button></div>`
+      <div class="team-actions"><button class="btn forest small" id="po-use">Update my quotes with these counts</button> <button class="btn ghost small" id="po-copylist">Copy list</button></div>`
       : '<p class="team-sub" style="margin-top:10px;">Nothing yet. Text or post the link to your team parents.</p>'}
     <div class="team-actions"><button class="btn ghost small" id="po-off">Turn off this link</button></div><p class="team-sub" id="po-msg" role="status"></p>`;
   wireCfg();
@@ -4132,13 +4153,21 @@ async function loadParentOrders(t){
     const { error } = await supabaseClient.from('team_size_entries').delete().eq('id', b.dataset.poDel);
     if(error) msg('Could not remove that. Try again.'); else loadParentOrders(myTeam);
   });
+  const cp = document.getElementById('po-copylist');
+  if(cp) cp.onclick = async ()=>{
+    const cols = ORDER_ITEMS.filter(i=>by[i.k]);
+    const head = ['Name','Number'].concat(cols.map(i=>i.t),['Paid']).join('\t');
+    const lines = rows.map(x=>[x.label, x.num||''].concat(cols.map(i=>sizesOf(x)[i.k]||''), [x.paid?'Yes':'No']).join('\t'));
+    try{ await navigator.clipboard.writeText([head].concat(lines).join('\n')); msg('List copied. Paste it into a spreadsheet, an email or a vendor order form.'); }catch(e){ msg('Could not copy on this device.'); }
+  };
+  try{ const newest = rows.reduce((m,x)=> x.created_at && x.created_at > m ? x.created_at : m, ''); if(newest) localStorage.setItem('fp_team_seen_'+t.id, newest); setTeamBadge(0); }catch(e){}
   const use = document.getElementById('po-use');
   if(use) use.onclick = async ()=>{
     const bi = Object.assign({}, myTeam.budget_items||{}); const sb = {};
     Object.keys(by).forEach(k=>{ sb[k] = {}; Object.keys(by[k]).forEach(sz=>{ sb[k][sz] = Math.min(by[k][sz],99); }); });
     bi.__sizesBy = sb; if(sb.jersey) bi.__sizes = sb.jersey;
     const row = {team_name:myTeam.team_name, sport:myTeam.sport, level:myTeam.level, roster_size:myTeam.roster_size, colors:myTeam.colors, season_start:myTeam.season_start, notes:myTeam.notes, budget_total: myTeam.budget_total||null, budget_items: bi};
-    await saveMyTeam(row); renderTeam(); toast('Sizes added to your quote requests');
+    await saveMyTeam(row); renderTeam(); toast('Quote requests updated with these counts');
   };
 }
 function teamFormHtml(t){
@@ -4227,7 +4256,9 @@ function startTeamQuote(opts){
     const tab = document.getElementById('team-tab');
     if(tab) tab.style.display = (currentProfile && currentProfile.user_role === 'vendor') ? 'none' : '';
     const v = document.getElementById('view-team'); if(v && v.classList.contains('active')) renderTeam();
+    refreshTeamBadge();
   }, 800);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) refreshTeamBadge(); });
 })();
 
 // "Tell us what you need": captures searches that found nothing, so we know which vendors to recruit.
