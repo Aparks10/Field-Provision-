@@ -2804,9 +2804,8 @@ document.addEventListener('click', e=>{
   if(ed) openVendorEditForm(ed.dataset.meterEdit);
 });
 
-// ---- Parent order page: fieldprovisions.app/?order=<token>. No account. First name or jersey number plus a size, nothing else. ----
+// ---- Parent order page: fieldprovisions.app/?order=<token>. No account. First name, optional jersey number, and the sizes the coach asked for. ----
 function openParentOrderPage(token){
-  const SZ = ['Youth S','Youth M','Youth L','Youth XL','Adult S','Adult M','Adult L','Adult XL','Adult 2XL','Adult 3XL'];
   const wrap = document.createElement('div'); wrap.id = 'order-page';
   wrap.setAttribute('role','main');
   wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;overflow:auto;background:#DCDEE1;padding:16px;';
@@ -2819,25 +2818,31 @@ function openParentOrderPage(token){
     let info = null;
     try{ const r = await supabaseClient.rpc('fp_order_info', {p_token: token}); info = r && r.data && r.data[0]; }catch(e){}
     if(!info){ bad(); return; }
+    const keys = Array.isArray(info.items) ? info.items : ORDER_DEFAULT;
+    const asked = ORDER_ITEMS.filter(i=>keys.includes(i.k));
+    const askNum = info.ask_number !== false;
     const form = ()=>{
       card.innerHTML = `<h3>${escapeHtml(info.team_name||'Your team')} sizes</h3>
-        <p class="team-sub">Your coach is collecting sizes for ${escapeHtml(info.sport ? info.sport.toLowerCase()+' ' : '')}uniforms and gear. Enter your player's <strong>first name</strong> (add the jersey number if you know it, so two players with the same name are not mixed up) and pick a size. No account needed. Please do not enter last names, phone numbers or email addresses.</p>
-        <div class="team-grid"><div><label for="op-label">Player's first name</label><input id="op-label" maxlength="20" autocomplete="off" placeholder="Example: Jake"></div>
-        <div><label for="op-num">Jersey number (if you know it)</label><input id="op-num" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="Example: 12"></div>
-        <div class="full"><label for="op-size">Size</label><select id="op-size"><option value="">Choose a size</option>${SZ.map(x=>`<option>${x}</option>`).join('')}</select></div></div>
-        <div class="team-actions"><button class="btn forest" id="op-send">Send size to coach</button></div><p class="team-sub" id="op-msg" role="status" style="margin-top:8px;"></p>`;
+        <p class="team-sub">Your coach is collecting sizes for ${escapeHtml(info.sport ? info.sport.toLowerCase()+' ' : '')}uniforms and gear. No account needed. Please use a <strong>first name only</strong>. Do not enter last names, phone numbers or email addresses.</p>
+        <div class="team-grid"><div class="full"><label for="op-label">Player's first name</label><input id="op-label" maxlength="20" autocomplete="off" placeholder="Example: Jake"></div>
+        ${askNum ? `<div class="full"><label for="op-num">Jersey number (if you know it)</label><input id="op-num" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="Example: 12"></div>` : ''}
+        ${asked.map(i=>`<div class="full"><label for="op-s-${i.k}">${i.t} size</label><select id="op-s-${i.k}" data-item="${i.k}"><option value="">Choose a size</option>${i.sz.map(x=>`<option>${x}</option>`).join('')}</select></div>`).join('')}</div>
+        <div class="team-actions"><button class="btn forest" id="op-send">Send to coach</button></div><p class="team-sub" id="op-msg" role="status" style="margin-top:8px;"></p>`;
       card.querySelector('#op-send').onclick = async (ev)=>{
-        const nm = card.querySelector('#op-label').value.trim(), num = card.querySelector('#op-num').value.replace(/\D/g,'').slice(0,3), label = nm + (nm && num ? ' #'+num : ''), size = card.querySelector('#op-size').value, msg = card.querySelector('#op-msg');
+        const nm = card.querySelector('#op-label').value.trim(), msg = card.querySelector('#op-msg');
+        const numEl = card.querySelector('#op-num'), num = numEl ? numEl.value.replace(/\D/g,'').slice(0,3) : '';
+        const sizes = {}; let missing = null;
+        asked.forEach(i=>{ const v = card.querySelector('#op-s-'+i.k).value; if(v) sizes[i.k] = v; else if(!missing) missing = i.t; });
         if(!nm){ msg.textContent = 'Enter your player\'s first name.'; return; }
-        if(!size){ msg.textContent = 'Choose a size.'; return; }
+        if(missing){ msg.textContent = 'Choose a size for: ' + missing + '.'; return; }
         ev.target.disabled = true; msg.textContent = 'Sending...';
         let res = 'error';
-        try{ const r = await supabaseClient.rpc('fp_submit_size', {p_token: token, p_label: label, p_size: size}); res = r && !r.error ? r.data : 'error'; }catch(e){}
+        try{ const r = await supabaseClient.rpc('fp_submit_order', {p_token: token, p_label: nm, p_num: num, p_sizes: sizes}); res = r && !r.error ? r.data : 'error'; }catch(e){}
         ev.target.disabled = false;
         if(res === 'ok'){
-          card.innerHTML = `<h3>Sent. Thank you!</h3><p class="team-sub">Your coach has the size. If you picked the wrong size, send it again and tell your coach, who can remove the old one.</p><div class="team-actions"><button class="btn forest" id="op-again">Add another player</button></div>`;
+          card.innerHTML = `<h3>Sent. Thank you!</h3><p class="team-sub">Your coach has it. If something is wrong, tell your coach, who can remove it so you can send it again.</p><div class="team-actions"><button class="btn forest" id="op-again">Add another player</button></div>`;
           card.querySelector('#op-again').onclick = form;
-        } else if(res === 'invalid') msg.textContent = 'Please use a first name and jersey number only, with no last names, emails, phone numbers or links.';
+        } else if(res === 'invalid') msg.textContent = 'Please use a first name only (letters), a number for the jersey, and no emails, phone numbers or links.';
         else if(res === 'full') msg.textContent = 'This list is full. Please tell your coach.';
         else if(res === 'notfound') bad();
         else msg.textContent = 'That did not send. Check your connection and try again.';
@@ -3699,7 +3704,7 @@ function maskContact(t){
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v73';
+const FP_BUILD = 'v75';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
@@ -3758,9 +3763,21 @@ setInterval(updatePendingBanner, 2500);
 // ============================================================
 // Team size counts (how many of each size), kept inside budget_items.__sizes so no database change is needed. No names of children are stored.
 const SIZE_LABELS = ['Youth S','Youth M','Youth L','Youth XL','Adult S','Adult M','Adult L','Adult XL','Adult 2XL','Adult 3XL'];
+const ORDER_ITEMS = [
+  {k:'jersey', t:'Jersey', sz:SIZE_LABELS}, {k:'shorts', t:'Shorts', sz:SIZE_LABELS}, {k:'pants', t:'Pants', sz:SIZE_LABELS},
+  {k:'tee', t:'T-shirt', sz:SIZE_LABELS}, {k:'warmup', t:'Warm-up or hoodie', sz:SIZE_LABELS},
+  {k:'hat', t:'Hat', sz:['Youth','Adult S/M','Adult L/XL']}, {k:'socks', t:'Socks', sz:['Youth S/M','Youth L','Adult M','Adult L']}];
+const ORDER_DEFAULT = ['jersey','shorts','tee'];
 function teamSizes(t){ const z = t && t.budget_items && t.budget_items.__sizes; return (z && typeof z === 'object') ? z : {}; }
 function sizeCountTotal(t){ return Object.values(teamSizes(t)).reduce((n,v)=> n + (parseInt(v,10)||0), 0); }
-function sizeLine(t){ const z = teamSizes(t); const parts = SIZE_LABELS.filter(k=>parseInt(z[k],10)>0).map(k=>k+' x'+parseInt(z[k],10)); return parts.length ? 'Sizes needed: ' + parts.join(', ') : ''; }
+function sizeLine(t){
+  const by = t && t.budget_items && t.budget_items.__sizesBy;
+  if(by && typeof by === 'object'){
+    const lines = ORDER_ITEMS.filter(i=>by[i.k] && Object.keys(by[i.k]).length).map(i=> i.t + ': ' + i.sz.filter(x=>parseInt(by[i.k][x],10)>0).map(x=>x+' x'+parseInt(by[i.k][x],10)).join(', ')).filter(l=>!/: $/.test(l));
+    if(lines.length) return 'Sizes needed:\n' + lines.join('\n');
+  }
+  const z = teamSizes(t); const parts = SIZE_LABELS.filter(k=>parseInt(z[k],10)>0).map(k=>k+' x'+parseInt(z[k],10)); return parts.length ? 'Sizes needed: ' + parts.join(', ') : '';
+}
 
 // Team links and past seasons, kept inside budget_items (__links, __seasons). Web addresses only, never passwords, no children's names.
 const LINK_PRESETS = ['Team app','Hudl','Google Drive','Team Instagram','Team Facebook','Parent group chat','Team website','Other'];
@@ -3965,7 +3982,7 @@ async function renderTeam(){
       ${group('Do now', nowItems, true)}${group('Coming up', soonItems, true)}${group(EV('Later in the season','Later'), laterItems, false)}${group('Done', doneItems, false)}
       ${isEv ? '' : '<div class="team-actions"><button class="btn ghost small" id="team-fillin">Need a fill-in jersey?</button></div>'}</div>
 
-    ${isEv ? '' : `<div class="team-card" id="po-card"><h3>Parent size link</h3><p class="team-sub">Send one link. Parents enter their player's first name or jersey number and a size. No account for them.</p><div id="po-body"><p class="team-sub">Loading...</p></div></div>`}
+    ${isEv ? '' : `<div class="team-card" id="po-card"><h3>Parent size link</h3><p class="team-sub">Choose what you need (jersey, shorts, pants, T-shirt and more). Send one link. Parents enter a first name and the sizes. No account for them.</p><div id="po-body"><p class="team-sub">Loading...</p></div></div>`}
     ${isEv ? '' : `<div class="team-card"><h3>Team sizes</h3><p class="team-sub">Count how many of each size you need. They are added to your uniform and apparel quote requests for you. ${sizeCountTotal(t) ? `<strong>${sizeCountTotal(t)}${t.roster_size?' of '+t.roster_size:''} counted.</strong>` : ''}</p><div class="size-grid">${SIZE_LABELS.map(k=>`<label>${k}<input type="number" min="0" max="99" inputmode="numeric" data-size="${k}" value="${parseInt(teamSizes(t)[k],10)||''}" aria-label="${k} count"></label>`).join('')}</div></div>`}
 
     <div class="team-card"><h3>Team links</h3><p class="team-sub">Keep every link in one place: your team app, Hudl, Google Drive, social accounts. Save the web address only. Never type a password here.</p>
@@ -4049,12 +4066,27 @@ async function loadParentOrders(t){
   const url = tk => location.origin + '/?order=' + tk;
   const makeToken = ()=>{ const a = new Uint8Array(16); (window.crypto||{}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_,i)=>a[i]=Math.floor(Math.random()*256)); return Array.from(a).map(x=>x.toString(16).padStart(2,'0')).join(''); };
   if(!t.id){ if(card) card.style.display = 'none'; return; }
+  const msg = m => { const e = document.getElementById('po-msg'); if(e) e.textContent = m; };
+  const items = Array.isArray(t.order_items) ? t.order_items : ORDER_DEFAULT, askNum = t.order_ask_number !== false;
+  const cfg = `<fieldset style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0 0;"><legend style="font-weight:700;font-size:14px;padding:0 6px;">What should parents send?</legend>
+    ${ORDER_ITEMS.map(i=>`<label style="display:flex;gap:10px;align-items:center;min-height:40px;"><input type="checkbox" data-po-item="${i.k}" ${items.includes(i.k)?'checked':''}> ${i.t} size</label>`).join('')}
+    <label style="display:flex;gap:10px;align-items:center;min-height:40px;"><input type="checkbox" id="po-num" ${askNum?'checked':''}> Jersey number (optional for parents)</label></fieldset>`;
+  const wireCfg = ()=>{
+    const save = async ()=>{
+      const sel = ORDER_ITEMS.filter(i=>body.querySelector('[data-po-item="'+i.k+'"]').checked).map(i=>i.k);
+      const patch = {order_items: sel, order_ask_number: body.querySelector('#po-num').checked};
+      const { error } = await supabaseClient.from('team_profiles').update(patch).eq('id', t.id);
+      if(error){ msg('Could not save that. Try again.'); return; } Object.assign(myTeam, patch); msg('Saved.');
+    };
+    body.querySelectorAll('[data-po-item],#po-num').forEach(c=> c.onchange = save);
+  };
   if(!t.order_token){
-    body.innerHTML = '<div class="team-actions"><button class="btn forest" id="po-create">Create my link</button></div><p class="team-sub" id="po-msg" role="status"></p>';
+    body.innerHTML = cfg + '<div class="team-actions"><button class="btn forest" id="po-create">Create my link</button></div><p class="team-sub" id="po-msg" role="status"></p>';
+    wireCfg();
     document.getElementById('po-create').onclick = async ()=>{
       const tk = makeToken();
       const { error } = await supabaseClient.from('team_profiles').update({order_token: tk}).eq('id', t.id);
-      if(error){ document.getElementById('po-msg').textContent = 'This feature is not turned on yet. Please try again later.'; if(/order_token|column/i.test(error.message||'')) {} return; }
+      if(error){ msg('This feature is not turned on yet. Please try again later.'); return; }
       myTeam.order_token = tk; renderTeam();
     };
     return;
@@ -4064,23 +4096,26 @@ async function loadParentOrders(t){
     const r = await supabaseClient.from('team_size_entries').select('*').eq('team_id', t.id).order('created_at', {ascending:true});
     if(r.error) throw r.error; rows = r.data || [];
   }catch(e){ if(card) card.style.display = 'none'; return; }
-  const tally = {}; rows.forEach(x=>{ tally[x.size] = (tally[x.size]||0)+1; });
-  const dupCount = {}; rows.forEach(x=>{ const k = String(x.label).toLowerCase(); dupCount[k] = (dupCount[k]||0)+1; });
-  const tallyLine = SIZE_LABELS.filter(k=>tally[k]).map(k=>k+' x'+tally[k]).join(', ');
+  const sizesOf = x => (x.sizes && Object.keys(x.sizes).length) ? x.sizes : (x.size ? {jersey:x.size} : {});
+  const by = {}; rows.forEach(x=>{ const z = sizesOf(x); Object.keys(z).forEach(k=>{ (by[k] = by[k] || {})[z[k]] = ((by[k]||{})[z[k]]||0)+1; }); });
+  const tallyHtml = ORDER_ITEMS.filter(i=>by[i.k]).map(i=>`<div class="team-sub" style="margin:2px 0;"><strong>${i.t}:</strong> ${escapeHtml(i.sz.filter(x=>by[i.k][x]).map(x=>x+' x'+by[i.k][x]).join(', '))}</div>`).join('');
+  const nameOf = x => x.label + (x.num ? ' #'+x.num : '');
+  const dupCount = {}; rows.forEach(x=>{ const k = nameOf(x).toLowerCase(); dupCount[k] = (dupCount[k]||0)+1; });
   const paidN = rows.filter(x=>x.paid).length;
   body.innerHTML = `
     <div class="fav-row"><div style="min-width:0;"><div class="cl-title">Your link</div><div class="cl-meta" style="word-break:break-all;">${escapeHtml(url(t.order_token).replace(/^https?:\/\//,''))}</div></div>
       <div class="tl-btns"><button class="btn forest small" id="po-share">Share</button><button class="btn ghost small" id="po-copy">Copy</button></div></div>
-    ${rows.length ? `<h4 style="margin:14px 0 4px;">From parents (${rows.length})</h4><p class="team-sub">${escapeHtml(tallyLine)}</p>
-      <div>${rows.map(x=>`<div class="fav-row"><label style="display:flex;gap:10px;align-items:center;min-height:44px;"><input type="checkbox" data-po-paid="${x.id}" ${x.paid?'checked':''} aria-label="${escapeHtml(x.label)} paid"><span><span class="cl-title">${escapeHtml(x.label)}</span> <span class="cl-meta">${escapeHtml(x.size)}</span>${dupCount[String(x.label).toLowerCase()]>1 ? ' <span class="cl-chip now">Same name, check</span>' : ''}</span></label><button class="btn ghost small" data-po-del="${x.id}" aria-label="Remove ${escapeHtml(x.label)}">Remove</button></div>`).join('')}</div>
+    <details style="margin-top:8px;"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;">Change what parents are asked</summary>${cfg}</details>
+    ${rows.length ? `<h4 style="margin:14px 0 4px;">From parents (${rows.length})</h4>${tallyHtml}
+      <div>${rows.map(x=>`<div class="fav-row"><label style="display:flex;gap:10px;align-items:flex-start;min-height:44px;"><input type="checkbox" data-po-paid="${x.id}" ${x.paid?'checked':''} aria-label="${escapeHtml(nameOf(x))} paid" style="margin-top:12px;"><span style="padding-top:8px;"><span class="cl-title">${escapeHtml(nameOf(x))}</span>${dupCount[nameOf(x).toLowerCase()]>1 ? ' <span class="cl-chip now">Same name, check</span>' : ''}<span class="cl-meta" style="display:block;">${escapeHtml(ORDER_ITEMS.filter(i=>sizesOf(x)[i.k]).map(i=>i.t+' '+sizesOf(x)[i.k]).join(' · '))}</span></span></label><button class="btn ghost small" data-po-del="${x.id}" aria-label="Remove ${escapeHtml(nameOf(x))}">Remove</button></div>`).join('')}</div>
       <p class="team-sub">Tick the box when a family has paid you. ${paidN} of ${rows.length} paid. We never handle money.</p>
-      <div class="team-actions"><button class="btn forest small" id="po-use">Use these counts in my sizes</button></div>`
+      <div class="team-actions"><button class="btn forest small" id="po-use">Use these counts in my quotes</button></div>`
       : '<p class="team-sub" style="margin-top:10px;">Nothing yet. Text or post the link to your team parents.</p>'}
     <div class="team-actions"><button class="btn ghost small" id="po-off">Turn off this link</button></div><p class="team-sub" id="po-msg" role="status"></p>`;
-  const msg = m => { const e = document.getElementById('po-msg'); if(e) e.textContent = m; };
+  wireCfg();
   document.getElementById('po-copy').onclick = async ()=>{ try{ await navigator.clipboard.writeText(url(t.order_token)); msg('Link copied.'); }catch(e){ msg('Press and hold the link above to copy it.'); } };
   document.getElementById('po-share').onclick = async ()=>{
-    const text = 'Please send your player\'s size for ' + (t.team_name||'our team') + ' (first name or jersey number only): ';
+    const text = 'Please send your player\'s size for ' + (t.team_name||'our team') + ' (first name and jersey number only, no last names): ';
     if(navigator.share){ try{ await navigator.share({title:(t.team_name||'Team')+' sizes', text, url:url(t.order_token)}); }catch(e){} }
     else { try{ await navigator.clipboard.writeText(text + url(t.order_token)); msg('Message and link copied.'); }catch(e){ msg('Copy the link above.'); } }
   };
@@ -4099,11 +4134,11 @@ async function loadParentOrders(t){
   });
   const use = document.getElementById('po-use');
   if(use) use.onclick = async ()=>{
-    const items = Object.assign({}, myTeam.budget_items||{}); const z = {};
-    SIZE_LABELS.forEach(k=>{ if(tally[k]) z[k] = Math.min(tally[k],99); });
-    items.__sizes = z;
-    const row = {team_name:myTeam.team_name, sport:myTeam.sport, level:myTeam.level, roster_size:myTeam.roster_size, colors:myTeam.colors, season_start:myTeam.season_start, notes:myTeam.notes, budget_total: myTeam.budget_total||null, budget_items: items};
-    await saveMyTeam(row); renderTeam(); toast('Sizes updated');
+    const bi = Object.assign({}, myTeam.budget_items||{}); const sb = {};
+    Object.keys(by).forEach(k=>{ sb[k] = {}; Object.keys(by[k]).forEach(sz=>{ sb[k][sz] = Math.min(by[k][sz],99); }); });
+    bi.__sizesBy = sb; if(sb.jersey) bi.__sizes = sb.jersey;
+    const row = {team_name:myTeam.team_name, sport:myTeam.sport, level:myTeam.level, roster_size:myTeam.roster_size, colors:myTeam.colors, season_start:myTeam.season_start, notes:myTeam.notes, budget_total: myTeam.budget_total||null, budget_items: bi};
+    await saveMyTeam(row); renderTeam(); toast('Sizes added to your quote requests');
   };
 }
 function teamFormHtml(t){
