@@ -1474,7 +1474,9 @@ const NATIVE_IAP = (()=>{
   return null;
 })();
 // True only where we must not show any way to pay: the iOS app without in-app purchase.
-const HIDE_PAYMENTS = IS_IOS_APP && !NATIVE_IAP;
+// Pro is not on sale yet. Flip PRO_LAUNCHED to true (in step with Stripe and the iOS purchase) to show the upgrade box, locked stats and Pro promotions again.
+const PRO_LAUNCHED = false;
+const HIDE_PAYMENTS = !PRO_LAUNCHED || (IS_IOS_APP && !NATIVE_IAP);
 if (HIDE_PAYMENTS) document.documentElement.classList.add('ios-app');
 const FP_SUPPORT_EMAIL = window.FP_SUPPORT_EMAIL || 'Fieldprovisionsapp@gmail.com';
 // Display-only: a business name typed entirely in lowercase is shown in Title Case.
@@ -3235,7 +3237,7 @@ async function renderRequests(){
         <div style="margin-top:6px; font-size:11.5px; color:var(--muted);">Received ${formatDT(r.created_at)}${r.quoted_at ? ' · You sent a quote '+formatDT(r.quoted_at) : ''}</div>
         ${r.profiles && r.profiles.email ? `<div style="margin-top:6px;"><a href="mailto:${escapeHtml(r.profiles.email)}" style="display:inline-flex;align-items:center;gap:6px;color:#2f5233;font-weight:600;">${ICON.mail} Email ${escapeHtml(r.profiles.full_name||'Coach')} directly</a></div>` : ''}
         <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
-          ${r.status==='open' ? `<button data-quotesent="${r.request_id}">Quote Sent / Work Initiated</button>` : ''}
+          ${r.status==='open' ? `<button data-quotesent="${r.request_id}">Quote sent</button>` : ''}
           ${r.status==='responded' ? `<button data-closereq="${r.request_id}">Mark as Closed</button>` : ''}
         </div>
       </div>`).join('');
@@ -3713,7 +3715,7 @@ function maskContact(t){
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v80';
+const FP_BUILD = 'v81';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
