@@ -817,6 +817,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
 .partner-strip .ps-chip{display:inline-flex;align-items:center;gap:8px;font-size:16px;font-weight:600;line-height:1.2;color:var(--black,#1B2430);}
 .partner-strip .ps-logo{width:30px;height:30px;border-radius:8px;object-fit:cover;flex:0 0 30px;border:1px solid var(--line,#D9DCDF);}
 .partner-strip .ps-plus{color:#5A6168;font-weight:600;}
+@media (max-width:560px){.partner-strip .ps-names{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;}.partner-strip .ps-chip{font-size:14px;gap:6px;min-width:0;}.partner-strip .ps-logo{width:26px;height:26px;flex:0 0 26px;}.partner-strip .ps-chip span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}}
 .field label.us-confirm{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:15px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--black,#1B2430);line-height:1.35;}
 .field label.us-confirm input{width:22px;height:22px;flex:0 0 22px;margin:0;}
 .pending-box{border:2px solid var(--gold,#B8912F);border-radius:12px;padding:12px;background:#fffaf0;}
@@ -3714,7 +3715,7 @@ function maskContact(t){
     .replace(/(?:\+?1[\s.-]?)?\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/g, note);
 }
 
-// Partner strip: show up to 3 partners (logo + name) from the Partners card, then "+N more".
+// Partner strip: show up to 4 partners (logo + name) from the Partners card, then "+N more".
 (function(){
   try{
     const cards=[...document.querySelectorAll('#partners-dialog .partner-card')].map(c=>({
@@ -3724,14 +3725,14 @@ function maskContact(t){
     const strip=document.getElementById('partner-strip');
     if(!cards.length){ strip.style.display='none'; return; }
     const esc=t=>String(t).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
-    const chips=cards.slice(0,3).map(x=>'<span class="ps-chip">'+(x.logo?'<img class="ps-logo" alt="" src="'+x.logo+'">':'')+'<span>'+esc(x.name)+'</span></span>').join('');
-    const more=cards.length>3?'<span class="ps-chip ps-plus">+'+(cards.length-3)+' more</span>':'';
+    const chips=cards.slice(0,4).map(x=>'<span class="ps-chip">'+(x.logo?'<img class="ps-logo" alt="" src="'+x.logo+'">':'')+'<span>'+esc(x.name)+'</span></span>').join('');
+    const more=cards.length>4?'<span class="ps-chip ps-plus">+'+(cards.length-4)+' more</span>':'';
     document.getElementById('partner-strip-names').innerHTML=chips+more;
   }catch(e){}
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v85';
+const FP_BUILD = 'v86';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
