@@ -854,6 +854,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     #print-sheet table{width:100%; border-collapse:collapse; font-size:13px;} #print-sheet th,#print-sheet td{border:1px solid #999; padding:6px 8px; text-align:left; vertical-align:top;}
     #print-sheet th{background:#eee;} #print-sheet tr.x td{text-decoration:line-through; color:#666;}
   }
+  details.po-cfg>summary{list-style:none;} details.po-cfg>summary::-webkit-details-marker{display:none;} .po-arrow{font-size:26px; color:var(--forest); transition:transform .15s;} details.po-cfg[open] .po-arrow{transform:rotate(90deg);}
   details.team-fold>summary{cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:44px;}
   details.team-fold>summary::-webkit-details-marker{display:none;}
   details.team-fold>summary h3{margin:0; font-size:20px;}
@@ -3757,7 +3758,7 @@ function maskContact(t){
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v90';
+const FP_BUILD = 'v91';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
@@ -4588,14 +4589,23 @@ async function loadParentOrders(t){
   const dupCount = {}; rows.forEach(x=>{ const k = nameOf(x).toLowerCase(); dupCount[k] = (dupCount[k]||0)+1; });
   const numCount = {}; rows.forEach(x=>{ if(x.num) numCount[x.num] = (numCount[x.num]||0)+1; });
   const paidN = rows.filter(x=>x.paid).length;
+  const keyOf = (nm,num)=> String(nm||'').trim().toLowerCase() + '|' + String(num||'');
+  const sentKeys = new Set(rows.map(x=>keyOf(x.label,x.num))), sentNames = new Set(rows.map(x=>String(x.label||'').trim().toLowerCase()));
+  const rosterL = teamRoster(t), uniqueSent = new Set(rows.map(x=>keyOf(x.label,x.num))).size;
+  const missing = rosterL.filter(p=> !(sentNames.has(String(p.nm).trim().toLowerCase()) || (p.num && rows.some(x=>String(x.num||'')===String(p.num)))));
+  const expected = rosterL.length || parseInt(t.roster_size,10) || 0;
+  const waiting = rosterL.length ? missing.length : Math.max(0, expected - uniqueSent);
+  const progressHtml = (rows.length && expected) ? `<div style="margin:10px 0 4px;"><div class="cl-title" style="text-transform:none;letter-spacing:0;font-size:16px;">${Math.min(uniqueSent, expected)} of ${expected} players have sizes in</div>
+      <div style="height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0;"><div style="height:100%;width:${Math.min(100, Math.round(uniqueSent/expected*100))}%;background:var(--forest);"></div></div>
+      ${waiting ? `<div class="team-sub" style="margin:2px 0;">${rosterL.length ? 'Still waiting on: <strong>' + escapeHtml(missing.map(p=>p.nm + (p.num ? ' #' + p.num : '')).join(', ')) + '</strong>' : 'Still waiting on about <strong>' + waiting + '</strong> ' + (waiting===1 ? 'family' : 'families') + '. Add your players in Player roster to see names here.'}</div><div class="team-actions" style="margin-top:6px;"><button class="btn ghost small" id="po-remind">Copy a reminder for parents</button></div>` : '<div class="team-sub" style="margin:2px 0;">Everyone is in.</div>'}</div>` : '';
   body.innerHTML = `
     <div class="fav-row"><div style="min-width:0;"><div class="cl-title">Your link</div><div class="cl-meta" style="word-break:break-all;">${escapeHtml(url(t.order_token).replace(/^https?:\/\//,''))}</div></div>
       <div class="tl-btns"><button class="btn forest small" id="po-share">Share</button><button class="btn ghost small" id="po-copy">Copy</button></div></div>
-    <details style="margin-top:8px;"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;">Change what parents are asked</summary>${cfg}</details>
-    ${rows.length ? `<h4 style="margin:14px 0 4px;">From parents (${rows.length})</h4>${tallyHtml}
-      <div>${rows.map(x=>`<div class="fav-row"><label style="display:flex;gap:10px;align-items:flex-start;min-height:44px;"><input type="checkbox" data-po-paid="${x.id}" ${x.paid?'checked':''} aria-label="${escapeHtml(nameOf(x))} paid" style="margin-top:12px;"><span style="padding-top:8px;"><span class="cl-title">${escapeHtml(nameOf(x))}</span>${dupCount[nameOf(x).toLowerCase()]>1 ? ' <span class="cl-chip now">Same name, check</span>' : ''}${(x.num && numCount[x.num]>1 && dupCount[nameOf(x).toLowerCase()]===1) ? ' <span class="cl-chip now">Number #'+escapeHtml(x.num)+' asked twice</span>' : ''}<span class="cl-meta" style="display:block;">${escapeHtml(ORDER_ITEMS.filter(i=>sizesOf(x)[i.k]).map(i=>i.t+' '+sizesOf(x)[i.k]).join(' · '))}</span></span></label><button class="btn ghost small" data-po-del="${x.id}" aria-label="Remove ${escapeHtml(nameOf(x))}">Remove</button></div>`).join('')}</div>
+    <details class="po-cfg" style="margin-top:8px;"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:700;">Change what parents are asked <span class="po-arrow" aria-hidden="true">\u203A</span></summary>${cfg}</details>
+    ${rows.length ? `${progressHtml}<h4 style="margin:14px 0 4px;">From parents (${rows.length})</h4>${tallyHtml}
+      <div>${rows.map(x=>`<div class="fav-row"><label style="display:flex;gap:10px;align-items:flex-start;min-height:44px;"><input type="checkbox" data-po-paid="${x.id}" ${x.paid?'checked':''} aria-label="${escapeHtml(nameOf(x))} paid" style="margin-top:12px;"><span style="padding-top:8px;"><span class="cl-title" style="text-transform:none;letter-spacing:0;font-size:16px;">${escapeHtml(nameOf(x))}</span>${dupCount[nameOf(x).toLowerCase()]>1 ? ' <span class="cl-chip now">Same name, check</span>' : ''}${(x.num && numCount[x.num]>1 && dupCount[nameOf(x).toLowerCase()]===1) ? ' <span class="cl-chip now">Number #'+escapeHtml(x.num)+' asked twice</span>' : ''}<span class="cl-meta" style="display:block;text-transform:none;letter-spacing:0;font-size:14px;font-weight:400;">${escapeHtml(ORDER_ITEMS.filter(i=>sizesOf(x)[i.k]).map(i=>i.t+': '+sizesOf(x)[i.k]).join(', '))}</span></span></label><button class="btn ghost small" data-po-del="${x.id}" aria-label="Remove ${escapeHtml(nameOf(x))}">Remove</button></div>`).join('')}</div>
       <p class="team-sub">Tick the box when a family has paid you. ${paidN} of ${rows.length} paid. We never handle money.</p>
-      <div class="team-actions"><button class="btn forest small" id="po-use">Update my quotes with these counts</button> <button class="btn ghost small" id="po-copylist">Copy list</button></div>`
+      <div class="team-actions"><button class="btn forest small" id="po-use">Use these counts in my quotes</button> <button class="btn ghost small" id="po-copylist">Copy list</button></div>`
       : '<p class="team-sub" style="margin-top:10px;">Nothing yet. Text or post the link to your team parents.</p>'}
     <div class="team-actions"><button class="btn ghost small" id="po-off">Turn off this link</button></div><p class="team-sub" id="po-msg" role="status"></p>`;
   wireCfg();
@@ -4615,9 +4625,18 @@ async function loadParentOrders(t){
     if(error){ c.checked = !c.checked; msg('Could not save that. Try again.'); } else loadParentOrders(myTeam);
   });
   body.querySelectorAll('[data-po-del]').forEach(b=> b.onclick = async ()=>{
+    const who = (rows.find(x=>String(x.id)===b.dataset.poDel)||{}).label || 'this entry';
+    if(!confirm('Remove ' + who + "'s sizes? This cannot be undone.")) return;
     const { error } = await supabaseClient.from('team_size_entries').delete().eq('id', b.dataset.poDel);
     if(error) msg('Could not remove that. Try again.'); else loadParentOrders(myTeam);
   });
+  const rm = document.getElementById('po-remind');
+  if(rm) rm.onclick = async ()=>{
+    const who = rosterL.length ? missing.map(p=>p.nm).join(', ') : '';
+    const text = 'Reminder: we still need sizes for ' + (t.team_name || 'our team') + (who ? ' from: ' + who + '.' : '.') + ' Please send your player\'s size here (first name and jersey number only, no last names): ' + url(t.order_token);
+    if(navigator.share){ try{ await navigator.share({text}); return; }catch(e){ if(e && e.name === 'AbortError') return; } }
+    try{ await navigator.clipboard.writeText(text); msg('Reminder copied. Paste it into your group chat.'); }catch(e){ msg('Could not copy on this device.'); }
+  };
   const cp = document.getElementById('po-copylist');
   if(cp) cp.onclick = async ()=>{
     const cols = ORDER_ITEMS.filter(i=>by[i.k]);
@@ -4632,7 +4651,7 @@ async function loadParentOrders(t){
     Object.keys(by).forEach(k=>{ sb[k] = {}; Object.keys(by[k]).forEach(sz=>{ sb[k][sz] = Math.min(by[k][sz],99); }); });
     bi.__sizesBy = sb; if(sb.jersey) bi.__sizes = sb.jersey;
     const row = {team_name:myTeam.team_name, sport:myTeam.sport, level:myTeam.level, roster_size:myTeam.roster_size, colors:myTeam.colors, season_start:myTeam.season_start, notes:myTeam.notes, budget_total: myTeam.budget_total||null, budget_items: bi};
-    await saveMyTeam(row); renderTeam(); toast('Quote requests updated with these counts');
+    await saveMyTeam(row); renderTeam(); toast('Added to your quote requests: ' + (ORDER_ITEMS.filter(i=>by[i.k]).map(i=>Object.keys(by[i.k]).reduce((n,k)=>n+by[i.k][k],0) + ' ' + i.t.toLowerCase()).join(', ') || 'no sizes yet'));
   };
 }
 function teamFormHtml(t){
