@@ -1192,11 +1192,11 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
           <div class="hint no-ios-app">🔒 Promotions are available on Pro listings.<span> Upgrade your listing to run a promo banner that appears here and in the promotions strip coaches see first.</span></div>
         </div>
         <div class="field">
-          <label for="f-v-logo-file">Business photo</label>
+          <label for="f-v-logo-file">Your logo (or a business photo)</label>
           <input id="f-v-logo-file" aria-label="Upload logo image" type="file" accept="image/png,image/jpeg,image/webp">
-          <div class="hint" id="f-v-logo-status"></div>
+          <div class="hint" id="f-v-logo-status">Tap to choose a PNG, JPG or WebP file, up to 5 MB. A square logo looks best. It shows on your listing card.</div>
           <img id="f-v-logo-preview" alt="" style="display:none; max-width:120px; max-height:120px; border-radius:10px; margin-top:8px; object-fit:cover;">
-          <div><button type="button" class="btn ghost small" id="f-v-logo-remove" style="display:none; margin-top:6px;">Remove Photo</button></div>
+          <div><button type="button" class="btn ghost small" id="f-v-logo-remove" style="display:none; margin-top:6px;">Remove logo</button></div>
           <input type="hidden" id="f-v-logo">
         </div>
       </details>
@@ -2545,7 +2545,7 @@ document.getElementById('f-v-logo-remove').onclick = ()=>{
   document.getElementById('f-v-logo-file').value = '';
   document.getElementById('f-v-logo-preview').style.display = 'none';
   document.getElementById('f-v-logo-preview').src = '';
-  document.getElementById('f-v-logo-status').textContent = 'Photo removed — save to apply.';
+  document.getElementById('f-v-logo-status').textContent = 'Logo removed. Now tap the green button at the bottom to save.';
   document.getElementById('f-v-logo-remove').style.display = 'none';
 };
 
@@ -2553,7 +2553,8 @@ document.getElementById('f-v-logo-file').addEventListener('change', async (e)=>{
   const file = e.target.files[0];
   if(!file) return;
   if(!currentProfile){ toast('Sign in to upload a photo'); return; }
-  if(file.size > 5 * 1024 * 1024){ toast('Photo must be under 5MB'); e.target.value = ''; return; }
+  if(file.size > 5 * 1024 * 1024){ toast('That file is over 5 MB. Please pick a smaller one.'); e.target.value = ''; return; }
+  if(!/^image\/(png|jpe?g|webp)$/i.test(file.type||'')){ toast('Please choose a PNG, JPG or WebP image. PDF and SVG files do not work here.'); e.target.value = ''; return; }
 
   const statusEl = document.getElementById('f-v-logo-status');
   statusEl.textContent = 'Uploading…';
@@ -2566,7 +2567,7 @@ document.getElementById('f-v-logo-file').addEventListener('change', async (e)=>{
   document.getElementById('save-vendor').disabled = false;
   if(uploadError){
     statusEl.textContent = '';
-    toast('Photo upload failed: ' + uploadError.message);
+    toast('Your logo did not upload. Please try a smaller PNG or JPG, or try again in a minute.'); try{ console.warn('logo upload', uploadError.message); }catch(_){}
     e.target.value = '';
     return;
   }
@@ -2576,7 +2577,7 @@ document.getElementById('f-v-logo-file').addEventListener('change', async (e)=>{
   document.getElementById('f-v-logo-preview').src = urlData.publicUrl;
   document.getElementById('f-v-logo-preview').style.display = '';
   document.getElementById('f-v-logo-remove').style.display = '';
-  statusEl.textContent = 'Photo uploaded ✓';
+  statusEl.textContent = 'Logo added. Now tap the green button at the bottom to save.';
 });
 
 document.getElementById('save-vendor').onclick = async ()=>{
@@ -3722,7 +3723,7 @@ function maskContact(t){
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v83';
+const FP_BUILD = 'v84';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
