@@ -92,7 +92,8 @@
     color:#fff; border:none; padding:10px 18px; border-radius:7px; cursor:pointer; font-size:15px;}
   .btn.forest{background:var(--forest);} .btn.forest:hover{background:var(--forest-dark);}
   .btn.ghost{background:none; border:1.5px solid var(--line); color:var(--black);}
-  .btn.small{padding:7px 12px; font-size:12.5px; border-radius:6px;}
+  .btn.small{padding:9px 14px; font-size:13px; border-radius:6px; min-height:40px;}
+  button[data-reorder], button[data-reviewvendor], button[data-didntworkout]{min-height:40px; padding-left:14px; padding-right:14px;}
   .btn[disabled]{opacity:0.5; cursor:not-allowed;}
 
   .empty{text-align:center; padding:50px 20px; color:var(--muted); border:1.5px dashed var(--line); border-radius:10px;}
@@ -232,7 +233,7 @@
   .invite-block textarea{width:100%; min-height:92px; font:inherit; font-size:13.5px; padding:8px 10px; border:1.5px solid var(--line); border-radius:8px; resize:vertical; box-sizing:border-box;}
   .request-title{font-family:'Oswald',sans-serif; font-weight:700; font-size:17px;}
   .request-meta{font-size:12px; color:var(--muted); margin:4px 0 8px;}
-  .status-pill{font-family:'JetBrains Mono',monospace; font-size:9.5px; text-transform:uppercase; padding:2px 8px; border-radius:10px; background:var(--gray-light); color:var(--muted);}
+  .status-pill{font-family:'JetBrains Mono',monospace; font-size:11px; text-transform:uppercase; padding:3px 8px; border-radius:10px; background:var(--gray-light); color:var(--muted);}
   .status-pill.open{background:#E4F0E3; color:var(--forest-dark);}
 
   dialog{border:none; border-radius:12px; padding:0; width:min(92vw,480px); max-height:88vh; overflow:auto;}
@@ -576,7 +577,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
   .brand-shield{height:48px;}
   .brand-wordmark{height:17px;}
   .brand-text{gap:4px;}
-  .brand-lockup .header-tagline{font-size:8.5px; letter-spacing:.08em;}
+  .brand-lockup .header-tagline{font-size:9.5px; letter-spacing:.06em;}
 }
 
 /* ===== Banner headline: uppercase, matches other headings ===== */
@@ -883,8 +884,11 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
   @media (max-width:640px){ .team-grid{grid-template-columns:1fr;} .cl-item{display:grid; grid-template-columns:26px 1fr; gap:6px 10px;} .cl-check{margin:2px 0 0;} .cl-go{grid-column:2; justify-self:start; margin:4px 0 0;} }
 
   .cl-go{display:flex; gap:8px; align-items:center;}
-  .cl-cost{display:flex; align-items:center; gap:4px; border:1px solid var(--line); border-radius:8px; padding:0 8px; background:#fff; min-height:36px;}
-  .cl-cost input{width:78px !important; border:0 !important; padding:6px 2px !important; min-height:0;}
+  .cl-cost{display:flex; align-items:center; gap:4px; border:1px solid var(--line); border-radius:8px; padding:0 8px; background:#fff; min-height:40px;}
+  .cl-cost input{width:78px !important; border:0 !important; padding:8px 2px !important; min-height:0;}
+  .team-jump{display:flex; gap:8px; overflow-x:auto; padding:2px 0 10px; margin:0 0 4px; -webkit-overflow-scrolling:touch;}
+  .team-jump a{flex:0 0 auto; border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:9px 14px; min-height:40px; box-sizing:border-box; display:inline-flex; align-items:center; font-size:13.5px; font-weight:700; color:var(--forest-dark); text-decoration:none;}
+  .team-jump a:focus-visible{outline:3px solid #1F5FBF; outline-offset:1px;}
   .bd-num{font-size:26px; font-weight:700; font-family:'Oswald',sans-serif; color:var(--forest-dark); padding-top:4px;}
   .bd-bar{height:12px; border-radius:999px; background:#E7EAEC; overflow:hidden; margin:14px 0 6px;}
   .bd-bar span{display:block; height:100%; background:var(--forest);}
@@ -2861,23 +2865,26 @@ function openParentOrderPage(token){
   wrap.setAttribute('role','main');
   wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;overflow:auto;background:#DCDEE1;padding:16px;';
   wrap.innerHTML = `<div style="max-width:460px;margin:0 auto;"><div class="team-card" id="op-card"><p class="team-sub" id="op-load">Loading...</p></div>
-    <p class="team-sub" style="text-align:center;margin-top:14px;">Sent through <a href="/">Field Provisions</a>, a free vendor directory for coaches. <a href="/privacy.html">Privacy</a></p></div>`;
+    <p class="team-sub" style="text-align:center;margin-top:14px;">Sent through <a href="/">Field Provisions</a>, a free vendor directory for coaches. <a href="https://apps.apple.com/app/id6804350225" rel="noopener">Are you a coach? Get the free app.</a> <a href="/privacy.html">Privacy</a></p></div>`;
   document.body.appendChild(wrap);
   const card = wrap.querySelector('#op-card');
   const bad = ()=>{ card.innerHTML = '<h3>This link is not active</h3><p class="team-sub">Ask your coach to send a new link.</p>'; };
+  const closedView = info=>{ card.innerHTML = `<h3>${escapeHtml((info && info.team_name) || 'This team')} sizes are closed</h3><p class="team-sub">This size list closed${info && info.deadline ? ' on ' + escapeHtml(orderFmtDate(info.deadline)) : ''}. Please ask your coach if you still need to send a size.</p>`; };
   (async()=>{
     let info = null;
     try{ const r = await supabaseClient.rpc('fp_order_info', {p_token: token}); info = r && r.data && r.data[0]; }catch(e){}
     if(!info){ bad(); return; }
+    if(info.deadline && orderTodayStr() > info.deadline){ closedView(info); return; }
     const keys = Array.isArray(info.items) ? info.items : ORDER_DEFAULT;
     const asked = ORDER_ITEMS.filter(i=>keys.includes(i.k));
     const askNum = info.ask_number !== false;
     const form = ()=>{
       card.innerHTML = `<h3>${escapeHtml(info.team_name||'Your team')} sizes</h3>
-        <p class="team-sub">Your coach is collecting sizes for ${escapeHtml(info.sport ? info.sport.toLowerCase()+' ' : '')}uniforms and gear. No account needed. Please use a <strong>first name only</strong>. Do not enter last names, phone numbers or email addresses.</p>
+        <p class="team-sub">Your coach is collecting sizes for ${escapeHtml(info.sport ? info.sport.toLowerCase()+' ' : '')}uniforms and gear. No account needed. Please use a <strong>first name only</strong>. Do not enter last names, phone numbers or email addresses.</p>${info.deadline ? `<p class="team-sub"><strong>Please send sizes by ${escapeHtml(orderFmtDate(info.deadline))}.</strong></p>` : ''}
         <div class="team-grid"><div class="full"><label for="op-label">Player's first name</label><input id="op-label" maxlength="20" autocomplete="off" placeholder="Example: Jake"></div>
         ${askNum ? `<div class="full"><label for="op-num">Jersey number (if you know it)</label><input id="op-num" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="Example: 12"></div>` : ''}
         ${asked.map(i=>`<div class="full"><label for="op-s-${i.k}">${i.t} size</label><select id="op-s-${i.k}" data-item="${i.k}"><option value="">Choose a size</option>${i.sz.map(x=>`<option>${x}</option>`).join('')}</select></div>`).join('')}</div>
+        ${/^https:\/\/[^\s<>"]{4,255}$/.test(info.chart || '') ? `<p class="team-sub" style="margin-top:8px;">Not sure? <a href="${escapeHtml(info.chart)}" target="_blank" rel="noopener noreferrer">See the size chart</a></p>` : ''}
         <div class="team-actions"><button class="btn forest" id="op-send">Send to coach</button></div><p class="team-sub" id="op-msg" role="status" style="margin-top:8px;"></p>`;
       card.querySelector('#op-send').onclick = async (ev)=>{
         const nm = card.querySelector('#op-label').value.trim(), msg = card.querySelector('#op-msg');
@@ -2894,6 +2901,7 @@ function openParentOrderPage(token){
           card.innerHTML = `<h3>Sent. Thank you!</h3><p class="team-sub">Your coach has it. If something is wrong, tell your coach, who can remove it so you can send it again.</p><div class="team-actions"><button class="btn forest" id="op-again">Add another player</button></div>`;
           card.querySelector('#op-again').onclick = form;
         } else if(res === 'invalid') msg.textContent = 'Please use a first name only (letters), a number for the jersey, and no emails, phone numbers or links.';
+        else if(res === 'closed') closedView(info);
         else if(res === 'full') msg.textContent = 'This list is full. Please tell your coach.';
         else if(res === 'notfound') bad();
         else msg.textContent = 'That did not send. Check your connection and try again.';
@@ -3758,7 +3766,7 @@ function maskContact(t){
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v91';
+const FP_BUILD = 'v94';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
@@ -3915,6 +3923,79 @@ async function schedSave(events, extra){
     Object.assign(myTeam, upd); return true;
   }catch(e){ toast('The schedule did not save. Please try again in a minute.'); return false; }
 }
+// ---- Paste a schedule: reads plain text lines like "Sept 10  Bears  Home  7:00". No AI, runs in the browser, nothing is saved until the coach confirms.
+const SCHED_MONTHS = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function schedParsePaste(text, defTy, today){
+  const rows = [], skipped = [];
+  const ymd = (y,m,d)=> y + '-' + String(m).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+  const valid = (y,m,d)=>{ const dt = new Date(y, m-1, d); return dt.getFullYear() === y && dt.getMonth() === m-1 && dt.getDate() === d; };
+  const tp = today.split('-').map(Number);
+  let curYear = null, prev = null;
+  const lines = String(text||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean).slice(0, 400);
+  lines.forEach(raw=>{
+    let s = raw.replace(/\s+/g,' ');
+    let y = null, m = null, d = null, mt;
+    if((mt = s.match(/\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/))){ y = +mt[1]; m = +mt[2]; d = +mt[3]; s = s.replace(mt[0], ' '); }
+    else if((mt = s.match(/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s*(\d{1,2})(?:st|nd|rd|th)?(?:\s*,?\s*(20\d{2}))?\b/i))){ m = SCHED_MONTHS[mt[1].slice(0,3).toLowerCase()]; d = +mt[2]; if(mt[3]) y = +mt[3]; s = s.replace(mt[0], ' '); }
+    else if((mt = s.match(/\b(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2}|\d{4}))?(?![\d:])/))){ m = +mt[1]; d = +mt[2]; if(mt[3]) y = mt[3].length === 2 ? 2000 + +mt[3] : +mt[3]; s = s.replace(mt[0], ' '); }
+    if(!m || !d || m > 12 || d > 31){ skipped.push(raw); return; }
+    if(!y){
+      if(curYear === null){ curYear = tp[0]; if(new Date(curYear, m-1, d) < new Date(tp[0], tp[1]-1, tp[2] - 45)) curYear++; }
+      else if(prev && new Date(curYear, m-1, d) < new Date(curYear, prev[0]-1, prev[1] - 30)) curYear++;
+      y = curYear; prev = [m, d];
+    }
+    if(!valid(y, m, d)){ skipped.push(raw); return; }
+    // times
+    const times = []; let sm;
+    const tr = /(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?(?![a-z])|(\d{1,2}):(\d{2})(?!\d)/gi;
+    s = s.replace(tr, (all, h1, mi1, ap, h2, mi2)=>{ times.push({h: +(h1 || h2), m: +(mi1 || mi2 || 0), ap: ap ? ap.toLowerCase() : ''}); return ' '; });
+    const fix = (x, inherit)=>{
+      if(x.h > 23 || x.m > 59) return '';
+      let h = x.h; const ap = x.ap || inherit || '';
+      if(ap === 'p' && h < 12) h += 12; else if(ap === 'a' && h === 12) h = 0;
+      else if(!ap && h <= 12){ h = (h >= 1 && h <= 7) ? h + 12 : (h === 12 ? 12 : h); }
+      return String(h).padStart(2,'0') + ':' + String(x.m).padStart(2,'0');
+    };
+    let tm = '', en = '';
+    if(times[0]){ tm = fix(times[0], times[1] && times[1].ap && !times[0].ap && times[1].h >= times[0].h ? times[1].ap : ''); if(times[1]) en = fix(times[1]); if(en && tm && en <= tm) en = ''; }
+    // home / away, type
+    let h = '';
+    if(/\b(away)\b|\(\s*a\s*\)/i.test(s) || /(^|\s)@\s*\w/.test(s)) h = 'A'; else if(/\bhome\b|\(\s*h\s*\)/i.test(s)) h = 'H';
+    let ty = defTy;
+    if(/\bpractice\b|\bpractices\b/i.test(s)) ty = 'p'; else if(/\bgame\b|\bvs\.?\b|\bversus\b|(^|\s)@\s*\w/i.test(s)) ty = 'g';
+    let rest = s.replace(/\b(mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(day|sday|nesday|rsday|urday)?\b\.?/gi, ' ')
+      .replace(/\(\s*[ha]\s*\)|\b(home|away|game|games|practice|practices|vs\.?|versus)\b|@|\*/gi, ' ')
+      .replace(/[|\t·•]+/g, ' ').replace(/\s+[-–—]+\s+/g, ' ').replace(/^[\s,:;\-–—.]+|[\s,:;\-–—.]+$/g, '').replace(/\s+/g, ' ').trim();
+    rest = rest.replace(/^(at|vs|@)\s+/i, '');
+    if(/^(open|bye|off|no game|tbd|tba)$/i.test(rest) ){ skipped.push(raw); return; }
+    rest = rest.replace(/\b(tbd|tba)\b/ig, '').trim();
+    const ev = {ty, d: ymd(y,m,d), t: tm, e: tm ? en : '', pl: '', op: '', h: ty === 'g' ? h : '', n: '', x: 0};
+    if(ty === 'g') ev.op = rest.slice(0, 60); else ev.n = rest.slice(0, 120);
+    if(ty === 'g' && !ev.op && !raw.match(/game/i)){ ev.op = ''; }
+    rows.push(ev);
+  });
+  return {rows, skipped};
+}
+let schedPasteOpen = false, schedPasteText = '', schedPasteRes = null, schedPasteTy = 'g', schedPastePl = '';
+function schedPasteHtml(){
+  if(!schedPasteOpen) return '';
+  const r = schedPasteRes;
+  let out = '';
+  if(r){
+    out = r.rows.length ? `<p class="team-sub" style="margin-top:10px;"><strong>Found ${r.rows.length} event${r.rows.length===1?'':'s'}.</strong> Check the dates and times. Untick any you do not want.</p>` +
+      r.rows.map((e,i)=>`<label class="sc-row" style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;text-transform:none;letter-spacing:normal;font-weight:400;font-size:14px;color:inherit;"><input type="checkbox" data-sc-pk="${i}" ${e.__off?'':'checked'} style="width:auto;margin-top:4px;"><span><strong>${escapeHtml(schedWhen(e))}</strong> &middot; ${e.ty==='g'?'Game':'Practice'}${e.op ? ' vs ' + escapeHtml(e.op) : ''}${e.h ? ' (' + (e.h==='H'?'Home':'Away') + ')' : ''}${e.pl ? ' &middot; ' + escapeHtml(e.pl) : ''}${e.n ? ' &middot; ' + escapeHtml(e.n) : ''}${!e.t ? ' <span class="sc-sub" style="display:inline;">(no time found)</span>' : ''}</span></label>`).join('')
+      : '<p class="team-sub" style="margin-top:10px;"><strong>I could not find any dates.</strong> Each line needs a date, like "Sept 10" or "9/10".</p>';
+    if(r.skipped.length) out += `<p class="team-sub">Skipped ${r.skipped.length} line${r.skipped.length===1?'':'s'} with no date: ${escapeHtml(r.skipped.slice(0,3).join(' / ').slice(0,160))}${r.skipped.length>3?'...':''}</p>`;
+    if(r.rows.length) out += `<div class="team-actions"><button class="btn forest small" id="sc-pgo" type="button">Add to schedule</button></div>`;
+  }
+  return `<div id="sc-pastebox" style="margin-top:10px;"><p class="team-sub">Paste your schedule from an email, text, spreadsheet or league page. One game or practice per line, like <em>Sept 10 Bears Home 7:00</em>. You will see what I found before anything is saved.</p>
+    <label for="sc-pt">Your schedule</label><textarea id="sc-pt" rows="7" maxlength="6000" placeholder="Aug 27  Tigers  Home  7:00&#10;Sept 3  Eagles  Away  7:00">${escapeHtml(schedPasteText)}</textarea>
+    <div class="team-grid" style="margin-top:8px;"><div><label for="sc-pty">These are mostly</label><select id="sc-pty"><option value="g" ${schedPasteTy==='g'?'selected':''}>Games</option><option value="p" ${schedPasteTy==='p'?'selected':''}>Practices</option></select></div>
+      <div><label for="sc-ppl">Place for all (optional)</label><input id="sc-ppl" maxlength="80" value="${escapeHtml(schedPastePl)}" placeholder="Example: Lakeside Park"></div></div>
+    <div class="team-actions"><button class="btn forest small" id="sc-pread" type="button">Read my schedule</button><button class="btn ghost small" id="sc-pclose" type="button">Cancel</button></div>
+    <p class="team-sub" id="sc-pmsg" role="status"></p>${out}</div>`;
+}
+
 let schedEditId = null, schedShowPast = false, schedFormOpen = false;
 function scheduleCardHtml(t){
   const all = teamSched(t), today = schedToday();
@@ -3935,10 +4016,11 @@ function scheduleCardHtml(t){
     </div>
     <p class="team-sub" style="margin-top:6px;">Parents can see everything here. Please do not enter players' last names or phone numbers.</p>
     <div class="team-actions"><button class="btn forest small" id="sc-save" type="button">${ed?'Save changes':'Add to schedule'}</button><button class="btn ghost small" id="sc-cancel" type="button">Cancel</button></div>
-    <p class="team-sub" id="sc-msg" role="status"></p>` : `<div class="team-actions"><button class="btn forest small" id="sc-new" type="button">Add a game or practice</button></div>`;
+    <p class="team-sub" id="sc-msg" role="status"></p>` : `<div class="team-actions"><button class="btn forest small" id="sc-new" type="button">Add a game or practice</button>${schedPasteOpen ? '' : '<button class="btn ghost small" id="sc-paste" type="button">Paste a schedule</button>'}</div>`;
   return `<div class="team-card" id="sc-card"><h3>Practice and game schedule</h3>
     <p class="team-sub">Build your schedule, then send parents one link. They always see the latest version, can print it, and can add it to their calendar. When you change something, they see it the next time they open the link.</p>
     ${form}
+    ${schedPasteHtml()}
     ${up.length ? schedGroupedHtml(up, true) : '<p class="team-sub" style="margin-top:10px;">Nothing coming up yet.</p>'}
     ${past.length ? `<p class="team-sub"><a href="#" id="sc-past">${schedShowPast ? 'Hide' : 'Show'} ${past.length} past event${past.length===1?'':'s'}</a></p>${schedShowPast ? schedGroupedHtml(past, true) : ''}` : ''}
     ${all.length ? `<div class="team-actions"><button class="btn forest small" id="sc-share" type="button">Send to parents</button><button class="btn ghost small" id="sc-print" type="button">Print</button><button class="btn ghost small" id="sc-ics" type="button">Add to my calendar</button></div>
@@ -3949,7 +4031,34 @@ function wireSchedule(){
   const root = document.getElementById('sc-card'); if(!root) return;
   const redo = ()=> renderTeam();
   const q = id => document.getElementById(id);
-  if(q('sc-new')) q('sc-new').onclick = ()=>{ schedFormOpen = true; redo(); };
+  if(q('sc-new')) q('sc-new').onclick = ()=>{ schedFormOpen = true; schedPasteOpen = false; redo(); };
+  if(q('sc-paste')) q('sc-paste').onclick = ()=>{ schedPasteOpen = true; schedFormOpen = false; schedEditId = null; schedPasteRes = null; redo(); const e = q('sc-pt'); if(e) e.focus(); };
+  if(q('sc-pclose')) q('sc-pclose').onclick = ()=>{ schedPasteOpen = false; schedPasteRes = null; schedPasteText = ''; redo(); };
+  if(q('sc-pread')) q('sc-pread').onclick = ()=>{
+    schedPasteText = q('sc-pt').value; schedPasteTy = q('sc-pty').value; schedPastePl = q('sc-ppl').value.trim().slice(0,80);
+    if(!schedPasteText.trim()){ q('sc-pmsg').textContent = 'Paste your schedule into the box first.'; return; }
+    const res = schedParsePaste(schedPasteText, schedPasteTy, schedToday());
+    res.rows.forEach(e=>{ e.pl = schedPastePl; });
+    schedPasteRes = res; redo();
+    const b = document.getElementById('sc-pastebox'); if(b) b.scrollIntoView({block:'start'});
+  };
+  root.querySelectorAll('[data-sc-pk]').forEach(cb=> cb.onchange = ()=>{ const r = schedPasteRes && schedPasteRes.rows[+cb.dataset.scPk]; if(r) r.__off = !cb.checked; });
+  if(q('sc-pgo')) q('sc-pgo').onclick = async ()=>{
+    const list = teamSched(t).slice(); let added = 0, dup = 0;
+    const key = e => [e.ty, e.d, e.t || '', (e.op || '').toLowerCase()].join('|');
+    const have = new Set(list.map(key));
+    for(const e of schedPasteRes.rows){
+      if(e.__off) continue;
+      if(have.has(key(e))){ dup++; continue; }
+      if(list.length >= SCHED_MAX){ q('sc-pmsg').textContent = 'The schedule is full at ' + SCHED_MAX + ' events. Delete old ones first.'; return; }
+      const ne = {id: schedHex32().slice(0,8), ty:e.ty, d:e.d, t:e.t, e:e.e, pl:e.pl, op:e.op, h:e.h, n:e.n, x:0}; list.push(ne); have.add(key(ne)); added++;
+    }
+    if(!added){ q('sc-pmsg').textContent = dup ? 'Those are already on your schedule.' : 'Nothing is ticked.'; return; }
+    q('sc-pgo').disabled = true;
+    const ok = await schedSave(list);
+    if(q('sc-pgo')) q('sc-pgo').disabled = false;
+    if(ok){ schedPasteOpen = false; schedPasteRes = null; schedPasteText = ''; redo(); toast(added + ' added to your schedule' + (dup ? ' (' + dup + ' already there)' : '')); }
+  };
   if(q('sc-cancel')) q('sc-cancel').onclick = ()=>{ schedFormOpen = false; schedEditId = null; redo(); };
   if(q('sc-ty')) q('sc-ty').onchange = ()=>{ q('sc-gamebits').style.display = q('sc-ty').value === 'g' ? '' : 'none'; };
   if(q('sc-past')) q('sc-past').onclick = (ev)=>{ ev.preventDefault(); schedShowPast = !schedShowPast; redo(); };
@@ -4087,7 +4196,7 @@ function openParentSchedulePage(token){
   wrap.setAttribute('role','main');
   wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;overflow:auto;background:#DCDEE1;padding:16px;';
   wrap.innerHTML = `<div style="max-width:560px;margin:0 auto;"><div class="team-card" id="sp-page"><p class="team-sub">Loading...</p></div>
-    <p class="team-sub" style="text-align:center;margin-top:14px;">Sent through <a href="/">Field Provisions</a>, a free vendor directory for coaches. <a href="/privacy.html">Privacy</a></p></div>`;
+    <p class="team-sub" style="text-align:center;margin-top:14px;">Sent through <a href="/">Field Provisions</a>, a free vendor directory for coaches. <a href="https://apps.apple.com/app/id6804350225" rel="noopener">Are you a coach? Get the free app.</a> <a href="/privacy.html">Privacy</a></p></div>`;
   document.body.appendChild(wrap);
   const card = wrap.querySelector('#sp-page');
   (async()=>{
@@ -4239,7 +4348,8 @@ async function saveMyTeam(row){
 }
 
 function checklistFor(team){
-  const items = isEventPlan(team) ? CHECKLIST_EVENT : CHECKLIST_BASE.concat(CHECKLIST_EXTRA[team.sport] || []);
+  const own = (team.budget_items && Array.isArray(team.budget_items.__custom) ? team.budget_items.__custom : []).filter(c=> c && c.k && c.t && CATEGORY_OPTIONS.includes(c.cat) && Number.isFinite(c.w)).slice(0,20).map(c=>({k:c.k, t:String(c.t).slice(0,40), w:c.w, cat:c.cat, why:'Your own item.', custom:true}));
+  const items = (isEventPlan(team) ? CHECKLIST_EVENT : CHECKLIST_BASE.concat(CHECKLIST_EXTRA[team.sport] || [])).concat(own);
   const start = team.season_start ? new Date(team.season_start + 'T12:00:00') : null;
   return items.map(it=>{
     const due = start ? new Date(start.getTime() - it.w*7*86400000) : null;
@@ -4296,6 +4406,138 @@ function daysUntil(dateStr){
   const d = new Date(dateStr + 'T12:00:00'), n = new Date(); n.setHours(12,0,0,0);
   return Math.round((d - n) / 86400000);
 }
+// ---- Quote tracker, sponsor tracker and last season's order. Stored inside budget_items (__quotes, __sponsors, __prev). No database change. No children's names.
+const SPT_STATUS = {asked:'Asked', yes:'Said yes', paid:'Paid', no:'Said no', again:'Ask again'};
+function teamQuotes(t){ const z = t && t.budget_items && t.budget_items.__quotes; return (z && typeof z === 'object' && !Array.isArray(z)) ? z : {}; }
+function teamSponsors(t){ const z = t && t.budget_items && t.budget_items.__sponsors; return Array.isArray(z) ? z : []; }
+function teamPrev(t){ const z = t && t.budget_items && t.budget_items.__prev; return (z && typeof z === 'object' && !Array.isArray(z)) ? z : null; }
+function moneyFmt(n){ return '$' + Math.round(n).toLocaleString('en-US'); }
+function qtCardHtml(t, list, defKey){
+  const q = teamQuotes(t), keys = list.filter(it=> (q[it.k]||[]).length), names = [], seen = {};
+  const addName = n => { const k = String(n||'').toLowerCase(); if(n && !seen[k]){ seen[k] = 1; names.push(n); } };
+  keys.forEach(it=> q[it.k].forEach(x=> addName(x.v)));
+  try{ (vendors||[]).filter(v=>favoriteIds && favoriteIds.has(v.vendor_id)).forEach(v=> addName(fpName(v.business_name))); }catch(e){}
+  const groups = keys.map(it=>{
+    const arr = q[it.k], low = Math.min.apply(null, arr.map(x=>x.p));
+    return `<div style="margin-top:12px;"><div class="cl-title">${escapeHtml(it.t)}</div>${arr.map(x=>`<div class="fav-row"><div><div class="cl-title">${escapeHtml(x.v)} &middot; ${moneyFmt(x.p)}</div><div class="cl-meta">${x.w ? '<span class="cl-chip done">Chosen</span>' : ''}${arr.length > 1 && x.p === low ? '<span class="cl-chip">Lowest</span>' : ''}${escapeHtml(x.n||'')}</div></div>
+      <div class="tl-btns"><button class="btn ${x.w?'ghost':'forest'} small" type="button" data-qt-pick="${escapeHtml(it.k)}" data-qt-id="${escapeHtml(x.id)}">${x.w ? 'Unpick' : 'Choose'}</button><button class="btn ghost small" type="button" data-qt-del="${escapeHtml(it.k)}" data-qt-id="${escapeHtml(x.id)}" aria-label="Remove quote from ${escapeHtml(x.v)}">Remove</button></div></div>`).join('')}</div>`;
+  }).join('');
+  return `<div class="team-card" id="qt-card"><h3>Quote tracker</h3>
+    <p class="team-sub">When a vendor replies, log the price here. See every quote for an item side by side and choose one. The one you choose becomes the planned cost for that item.</p>
+    ${groups || '<p class="team-sub">No quotes logged yet.</p>'}
+    <div class="team-grid" style="margin-top:12px;"><div class="full"><label for="qt-item">Which item?</label><select id="qt-item">${list.map(it=>`<option value="${escapeHtml(it.k)}" ${it.k===defKey?'selected':''}>${escapeHtml(it.t)}</option>`).join('')}</select></div>
+      <div><label for="qt-v">Vendor</label><input id="qt-v" list="qt-names" maxlength="60" autocomplete="off" placeholder="Example: Acme Uniforms"><datalist id="qt-names">${names.map(n=>`<option value="${escapeHtml(n)}">`).join('')}</datalist></div>
+      <div><label for="qt-p">Total price ($)</label><input id="qt-p" type="number" min="0" step="0.01" inputmode="decimal" placeholder="1200"></div>
+      <div class="full"><label for="qt-n">Note (optional)</label><input id="qt-n" maxlength="80" placeholder="Example: Ready in 3 weeks, includes names"></div></div>
+    <div class="team-actions"><button class="btn forest small" id="qt-add" type="button">Add quote</button></div><p class="team-sub" id="qt-msg" role="status"></p></div>`;
+}
+function sptCardHtml(t){
+  const l = teamSponsors(t), sum = l.filter(s=>s.st==='yes'||s.st==='paid').reduce((n,s)=> n + (parseFloat(s.amt)||0), 0), nYes = l.filter(s=>s.st==='yes'||s.st==='paid').length;
+  const opts = sel => Object.keys(SPT_STATUS).map(k=>`<option value="${k}" ${sel===k?'selected':''}>${SPT_STATUS[k]}</option>`).join('');
+  return `<div class="team-card" id="spt-card"><h3>Sponsor tracker</h3>
+    <p class="team-sub">Keep track of who you asked and what they said. ${nYes ? '<strong>' + nYes + ' sponsor' + (nYes===1?'':'s') + ' yes' + (sum ? ', ' + moneyFmt(sum) : '') + '.</strong>' : 'Nothing confirmed yet.'}</p>
+    ${l.map((s,i)=>`<div class="fav-row"><div><div class="cl-title">${escapeHtml(s.nm)}${s.amt ? ' &middot; ' + moneyFmt(s.amt) : ''}</div>
+      <select data-spt-st="${i}" aria-label="Status for ${escapeHtml(s.nm)}" style="margin-top:4px;">${opts(s.st)}</select></div>
+      <div class="tl-btns"><button class="btn ghost small" type="button" data-spt-del="${i}" aria-label="Remove ${escapeHtml(s.nm)}">Remove</button></div></div>`).join('')}
+    ${l.length >= 40 ? '<p class="team-sub">That is the maximum of 40 sponsors.</p>' : `<div class="team-grid" style="margin-top:8px;"><div><label for="spt-nm">Business</label><input id="spt-nm" maxlength="60" autocomplete="off" placeholder="Example: Smith Family Dental"></div>
+      <div><label for="spt-amt">Amount ($, optional)</label><input id="spt-amt" type="number" min="0" step="1" inputmode="decimal" placeholder="250"></div>
+      <div class="full"><label for="spt-st">Status</label><select id="spt-st">${opts('asked')}</select></div></div>
+      <div class="team-actions"><button class="btn forest small" id="spt-add" type="button">Add sponsor</button></div><p class="team-sub" id="spt-msg" role="status"></p>`}</div>`;
+}
+function prevCardHtml(t, list){
+  const pv = teamPrev(t); if(!pv) return '';
+  const rows = list.filter(it=> (pv.picks && pv.picks[it.k]) || (pv.costs && pv.costs[it.k]));
+  if(!rows.length && !(pv.sizes && Object.keys(pv.sizes).length)) return '';
+  return `<div class="team-card" id="pv-card"><h3>Last season's order</h3>
+    <p class="team-sub">${pv.name ? escapeHtml(pv.name) + ': ' : ''}what you chose and spent. Copy the costs into this season, or ask the same vendor again.</p>
+    ${rows.map(it=>{ const pk = pv.picks && pv.picks[it.k], c = (pk && pk.p) || (pv.costs && pv.costs[it.k]);
+      return `<div class="fav-row"><div><div class="cl-title">${escapeHtml(it.t)}</div><div class="cl-meta">${pk ? escapeHtml(pk.v) + ' &middot; ' : ''}${c ? moneyFmt(c) : ''}</div></div>
+      <div class="tl-btns"><button class="btn ghost small" type="button" data-pv-again="${escapeHtml(it.k)}">${pk ? 'Ask again' : 'Get quotes'}</button></div></div>`; }).join('')}
+    <div class="team-actions"><button class="btn forest small" id="pv-copy" type="button">Copy last season's costs${pv.sizes && Object.keys(pv.sizes).length ? ' and size counts' : ''}</button><button class="btn ghost small" id="pv-hide" type="button">Hide this</button></div>
+    <p class="team-sub">Kids grow, so check sizes before you order.</p></div>`;
+}
+let clAddOpen = false;
+function customAddHtml(){
+  if(!clAddOpen) return '<div class="team-actions"><button class="btn ghost small" id="cl-addown" type="button">+ Add your own item</button></div>';
+  return `<div id="cl-ownbox" style="margin-top:10px;border:1.5px solid var(--line);border-radius:10px;padding:12px;"><h4 style="margin:0 0 4px;">Add your own item</h4><p class="team-sub">For anything not on the list, like yard signs, team bags, a banquet or a trophy case.</p>
+    <div class="team-grid"><div class="full"><label for="cl-nm">What do you need?</label><input id="cl-nm" maxlength="40" autocomplete="off" placeholder="Example: Yard signs"></div>
+    <div class="full"><label for="cl-cat">What kind of business can help?</label><select id="cl-cat">${CATEGORY_OPTIONS.map(c=>`<option ${c==='Signs, Banners & Displays'?'selected':''}>${escapeHtml(c)}</option>`).join('')}</select></div>
+    <div class="full"><label for="cl-w">When do you need it?</label><select id="cl-w"><option value="12">Soon, it takes a while</option><option value="4" selected>A few weeks before the start</option><option value="-8">Near the end of the season</option></select></div></div>
+    <div class="team-actions"><button class="btn forest small" id="cl-ok" type="button">Add to my checklist</button><button class="btn ghost small" id="cl-cancel" type="button">Cancel</button></div><p class="team-sub" id="cl-msg" role="status"></p></div>`;
+}
+function wireTrackers(t, list, save){
+  const q = id => document.getElementById(id);
+  const copyItems = ()=> Object.assign({}, t.budget_items || {});
+  const copyQuotes = ()=> JSON.parse(JSON.stringify(teamQuotes(t)));
+  const newId = ()=> schedHex32().slice(0,8);
+  if(q('cl-addown')) q('cl-addown').onclick = ()=>{ clAddOpen = true; renderTeam(); const e = document.getElementById('cl-nm'); if(e) e.focus(); };
+  if(q('cl-cancel')) q('cl-cancel').onclick = ()=>{ clAddOpen = false; renderTeam(); };
+  if(q('cl-ok')) q('cl-ok').onclick = ()=>{
+    const nm = q('cl-nm').value.trim().replace(/\s+/g,' ').slice(0,40), cat = q('cl-cat').value, w = parseInt(q('cl-w').value,10);
+    if(!nm){ q('cl-msg').textContent = 'Enter what you need.'; return; }
+    if(!CATEGORY_OPTIONS.includes(cat) || ![12,4,-8].includes(w)) return;
+    const cur = Array.isArray(t.budget_items && t.budget_items.__custom) ? t.budget_items.__custom : [];
+    if(cur.length >= 20){ q('cl-msg').textContent = 'You can add up to 20 of your own items.'; return; }
+    const items = copyItems(); items.__custom = cur.concat([{k:'c_' + newId(), t:nm, cat, w}]); clAddOpen = false; save(items);
+  };
+  document.querySelectorAll('[data-cl-rm]').forEach(b=> b.onclick = ()=>{
+    if(!confirm('Remove this item from your checklist?')) return;
+    const k = b.dataset.clRm, items = copyItems(); items.__custom = (Array.isArray(items.__custom) ? items.__custom : []).filter(c=>c.k !== k);
+    if(!items.__custom.length) delete items.__custom;
+    delete items[k]; if(items.__quotes){ const qs = JSON.parse(JSON.stringify(items.__quotes)); delete qs[k]; if(Object.keys(qs).length) items.__quotes = qs; else delete items.__quotes; }
+    if(items.__done && typeof items.__done === 'object'){ items.__done = Object.assign({}, items.__done); delete items.__done[k]; }
+    save(items);
+  });
+  if(q('qt-add')) q('qt-add').onclick = ()=>{
+    const msg = q('qt-msg'), k = q('qt-item').value, v = q('qt-v').value.trim().replace(/\s+/g,' ').slice(0,60), p = parseFloat(q('qt-p').value), n = q('qt-n').value.trim().slice(0,80);
+    if(!list.some(it=>it.k===k)){ msg.textContent = 'Pick an item.'; return; }
+    if(!v){ msg.textContent = 'Enter the vendor name.'; return; }
+    if(!Number.isFinite(p) || p < 0 || p > 10000000){ msg.textContent = 'Enter the total price as a number.'; return; }
+    const qs = copyQuotes(); qs[k] = qs[k] || [];
+    if(qs[k].length >= 8){ msg.textContent = 'That item already has 8 quotes. Remove one first.'; return; }
+    qs[k].push({id:newId(), v, p: Math.round(p*100)/100, n, w:0});
+    const items = copyItems(); items.__quotes = qs; save(items);
+  };
+  document.querySelectorAll('[data-qt-pick]').forEach(b=> b.onclick = ()=>{
+    const k = b.dataset.qtPick, qs = copyQuotes(), arr = qs[k] || [], hit = arr.find(x=>x.id === b.dataset.qtId); if(!hit) return;
+    const was = !!hit.w; arr.forEach(x=>{ x.w = 0; }); const items = copyItems();
+    if(!was){ hit.w = 1; items[k] = hit.p; }
+    items.__quotes = qs; save(items);
+  });
+  document.querySelectorAll('[data-qt-del]').forEach(b=> b.onclick = ()=>{
+    const k = b.dataset.qtDel, qs = copyQuotes(); qs[k] = (qs[k] || []).filter(x=>x.id !== b.dataset.qtId); if(!qs[k].length) delete qs[k];
+    const items = copyItems(); if(Object.keys(qs).length) items.__quotes = qs; else delete items.__quotes; save(items);
+  });
+  if(q('spt-add')) q('spt-add').onclick = ()=>{
+    const msg = q('spt-msg'), nm = q('spt-nm').value.trim().replace(/\s+/g,' ').slice(0,60), a = parseFloat(q('spt-amt').value), st = q('spt-st').value;
+    if(!nm){ msg.textContent = 'Enter the business name.'; return; }
+    if(!SPT_STATUS[st]){ return; }
+    const l = teamSponsors(t).concat([{id:newId(), nm, amt: Number.isFinite(a) && a > 0 ? Math.min(Math.round(a), 10000000) : 0, st}]);
+    const items = copyItems(); items.__sponsors = l; save(items);
+  };
+  document.querySelectorAll('[data-spt-st]').forEach(sel=> sel.onchange = ()=>{
+    const l = teamSponsors(t).map((s,i)=> i === parseInt(sel.dataset.sptSt,10) && SPT_STATUS[sel.value] ? Object.assign({}, s, {st: sel.value}) : s);
+    const items = copyItems(); items.__sponsors = l; save(items);
+  });
+  document.querySelectorAll('[data-spt-del]').forEach(b=> b.onclick = ()=>{
+    if(!confirm('Remove this sponsor from the list?')) return;
+    const l = teamSponsors(t).filter((_,i)=> i !== parseInt(b.dataset.sptDel,10)); const items = copyItems(); if(l.length) items.__sponsors = l; else delete items.__sponsors; save(items);
+  });
+  if(q('pv-hide')) q('pv-hide').onclick = ()=>{ const items = copyItems(); delete items.__prev; save(items); };
+  if(q('pv-copy')) q('pv-copy').onclick = ()=>{
+    const pv = teamPrev(t) || {}, items = copyItems(); let n = 0;
+    list.forEach(it=>{ const c = (pv.picks && pv.picks[it.k] && pv.picks[it.k].p) || (pv.costs && pv.costs[it.k]); if(c && items[it.k] == null){ items[it.k] = c; n++; } });
+    if(pv.sizes && !Object.keys(teamSizes(t)).length){ items.__sizes = pv.sizes; if(pv.sizesBy) items.__sizesBy = pv.sizesBy; }
+    save(items); toast(n ? 'Copied ' + n + ' cost' + (n===1?'':'s') + ' into this season' : 'Nothing new to copy');
+  };
+  document.querySelectorAll('[data-pv-again]').forEach(b=> b.onclick = ()=>{
+    const pv = teamPrev(t) || {}, k = b.dataset.pvAgain, it = list.find(x=>x.k===k), pk = pv.picks && pv.picks[k];
+    const v = pk ? (vendors||[]).find(x=> fpName(x.business_name).toLowerCase() === String(pk.v).toLowerCase()) : null;
+    if(v){ quoteTargetVendorId = v.vendor_id; populateQuoteSportSelect(); ['q-needed','q-details','q-budget'].forEach(id=>{ const e = document.getElementById(id); if(e) e.value = ''; }); document.getElementById('quote-dialog').showModal(); }
+    else if(it){ startTeamQuote({cat: it.cat}); }
+  });
+}
+
 async function renderTeam(){
   const root = document.getElementById('team-root'); if(!root) return;
   if(!currentProfile){
@@ -4333,12 +4575,13 @@ async function renderTeam(){
     if(it.w<0) return 'Around ' + fmtDate(it.due);
     return it.due < today ? 'Start as soon as you can' : (status(it)==='now' ? 'Due by ' : 'Order by ') + fmtDate(it.due);
   };
+  const qsAll = teamQuotes(t), qLine = it => { const a = qsAll[it.k] || []; if(!a.length) return ''; const w = a.find(x=>x.w); return `<div class="cl-meta">${w ? 'Chosen: <strong>' + escapeHtml(w.v) + '</strong>, ' + money(w.p) : a.length + ' quote' + (a.length===1?'':'s') + ' logged'}</div>`; };
   const row = it => {
     const isDone = !!done[it.k], st = status(it), chip = st==='done' ? '<span class="cl-chip done">Done</span>' : st==='now' ? '<span class="cl-chip now">Order now</span>' : st==='soon' ? '<span class="cl-chip">Coming up</span>' : '<span class="cl-chip">Later</span>';
     const meta = metaFor(it);
     return `<div class="cl-item ${isDone?'is-done':''}">
       <input type="checkbox" class="cl-check" data-done="${it.k}" ${isDone?'checked':''} aria-label="Mark ${escapeHtml(it.t)} done">
-      <div class="cl-main"><div class="cl-title">${escapeHtml(it.t)}</div><div class="cl-meta">${chip}${escapeHtml(meta)}${meta?' &middot; ':''}${escapeHtml(it.why)}</div></div>
+      <div class="cl-main"><div class="cl-title">${escapeHtml(it.t)}</div><div class="cl-meta">${chip}${escapeHtml(meta)}${meta?' &middot; ':''}${escapeHtml(it.why)}</div>${qLine(it)}${it.custom ? `<button class="btn ghost small" type="button" data-cl-rm="${escapeHtml(it.k)}" style="margin-top:6px;">Remove this item</button>` : ''}</div>
       <div class="cl-go"><label class="cl-cost"><span aria-hidden="true">$</span><input type="number" min="0" step="1" inputmode="decimal" data-cost="${it.k}" value="${costs[it.k]!=null?costs[it.k]:''}" placeholder="Cost" aria-label="Planned cost for ${escapeHtml(it.t)}"></label>
       <button class="btn forest small" data-getq="${it.k}">Get quotes</button></div></div>`;
   };
@@ -4367,20 +4610,24 @@ async function renderTeam(){
       <button class="stat-tile" id="st-go-req2"><span class="stat-num" id="st-back">${teamStats?teamStats.back:'–'}</span><span class="stat-lbl">Quotes back</span></button>
       <button class="stat-tile" id="st-go-fav"><span class="stat-num">${favoriteIds?favoriteIds.size:0}</span><span class="stat-lbl">Saved vendors</span></button>
     </div>
+    <nav class="team-jump" aria-label="Jump to a section"><a href="#cl-card" data-jump="cl-card">Checklist</a><a href="#sc-card" data-jump="sc-card">Schedule</a>${isEv ? '' : '<a href="#po-card" data-jump="po-card">Size link</a><a href="#rs-card" data-jump="rs-card">Roster</a>'}<a href="#spt-card" data-jump="spt-card">Sponsors</a><a href="#qt-card" data-jump="qt-card">Quotes</a></nav>
+    <div class="team-card" id="cl-card"><h3>${EV('Season','Event')} checklist</h3>
+      <p class="team-sub">${t.season_start ? 'Based on your '+EV('season','event')+' start date.' : 'Add your '+EV('season','event')+' start date to see when to order each item.'} Tap Get quotes to pick vendors with your ${EV('team','event')} details already filled in.</p>
+      ${group('Do now', nowItems, true)}${group('Coming up', soonItems, true)}${group(EV('Later in the season','Later'), laterItems, false)}${group('Done', doneItems, false)}
+      ${customAddHtml()}
+      <div class="team-actions">${t.season_start ? '<button class="btn forest small" id="team-ics" type="button">Add these dates to my calendar</button>' : ''}${isEv ? '' : '<button class="btn ghost small" id="team-fillin">Need a fill-in jersey?</button>'}</div></div>
+
     <div class="team-card"><h3>${EV('Season','Event')} budget</h3>
       <div class="team-grid"><div><label for="bd-total">Total budget</label><input id="bd-total" type="number" min="0" step="1" inputmode="decimal" value="${total||''}" placeholder="Example: 5000"></div>
       <div><label>Planned so far</label><div class="bd-num">${money(planned)}</div></div></div>
       ${total ? `<div class="bd-bar" role="img" aria-label="${pct} percent of budget planned"><span class="${left<0?'over':''}" style="width:${pct}%"></span></div>
       <div class="bd-left ${left<0?'over':''}">${left<0 ? money(-left)+' over budget' : money(left)+' left'}</div>` : '<p class="team-sub" style="margin-top:8px;">Add a total, then a planned cost on each item below.</p>'}</div>
-    <div class="team-card"><h3>${EV('Season','Event')} checklist</h3>
-      <p class="team-sub">${t.season_start ? 'Based on your '+EV('season','event')+' start date.' : 'Add your '+EV('season','event')+' start date to see when to order each item.'} Tap Get quotes to pick vendors with your ${EV('team','event')} details already filled in.</p>
-      ${group('Do now', nowItems, true)}${group('Coming up', soonItems, true)}${group(EV('Later in the season','Later'), laterItems, false)}${group('Done', doneItems, false)}
-      <div class="team-actions">${t.season_start ? '<button class="btn forest small" id="team-ics" type="button">Add these dates to my calendar</button>' : ''}${isEv ? '' : '<button class="btn ghost small" id="team-fillin">Need a fill-in jersey?</button>'}</div></div>
-
+    ${prevCardHtml(t, list)}
+    ${qtCardHtml(t, list, next && next.k)}
     ${scheduleCardHtml(t)}
-    ${isEv ? '' : rosterCardHtml(t)}
     ${isEv ? '' : `<div class="team-card" id="po-card"><h3>Parent size link</h3><p class="team-sub">Choose what you need (jersey, shorts, pants, T-shirt and more). Send one link. Parents enter a first name and the sizes. No account for them.</p><div id="po-body"><p class="team-sub">Loading...</p></div></div>`}
-    ${isEv ? '' : `<div class="team-card"><h3>Team sizes</h3><p class="team-sub">Count how many of each size you need. They are added to your uniform and apparel quote requests for you. (Typing here replaces any counts you pulled in from parents.) ${sizeCountTotal(t) ? `<strong>${sizeCountTotal(t)}${t.roster_size?' of '+t.roster_size:''} counted.</strong>` : ''}</p><div class="size-grid">${SIZE_LABELS.map(k=>`<label>${k}<input type="number" min="0" max="99" inputmode="numeric" data-size="${k}" value="${parseInt(teamSizes(t)[k],10)||''}" aria-label="${k} count"></label>`).join('')}</div></div>`}
+    ${isEv ? '' : rosterCardHtml(t)}
+    ${isEv ? '' : `<div class="team-card"><h3>Team sizes</h3><p class="team-sub">Easiest way: send the Parent size link above and use the counts. Or type the counts yourself here. They are added to your uniform and apparel quote requests for you. (Typing here replaces any counts you pulled in from parents.) ${sizeCountTotal(t) ? `<strong>${sizeCountTotal(t)}${t.roster_size?' of '+t.roster_size:''} counted.</strong>` : ''}</p><div class="size-grid">${SIZE_LABELS.map(k=>`<label>${k}<input type="number" min="0" max="99" inputmode="numeric" data-size="${k}" value="${parseInt(teamSizes(t)[k],10)||''}" aria-label="${k} count"></label>`).join('')}</div></div>`}
 
 
     <div class="team-card" id="sp-card"><h3>Ask a business to sponsor you</h3><p class="team-sub">Local banks, restaurants and shops are the easiest first asks. Fill in what you like and we write the message. Edit it, then copy or email it.</p>
@@ -4393,6 +4640,7 @@ async function renderTeam(){
       <div class="team-actions"><button class="btn forest small" id="sp-gen">Write the message</button></div>
       <div id="sp-out" style="display:none;margin-top:10px;"><label for="sp-text">Your message (you can edit it)</label><textarea id="sp-text" rows="11" style="width:100%;"></textarea>
         <div class="team-actions"><button class="btn forest small" id="sp-copy">Copy</button><a class="btn ghost small" id="sp-email" href="#" style="display:inline-flex;align-items:center;">Email it</a></div><p class="team-sub" id="sp-msg" role="status"></p></div></div>
+    ${sptCardHtml(t)}
     <div class="team-card"><h3>Team links</h3><p class="team-sub">Keep every link in one place: your team app, Hudl, Google Drive, social accounts. Save the web address only. Never type a password here.</p>
       <div id="tl-list">${teamLinks(t).map((l,i)=>`<div class="fav-row"><div><div class="cl-title">${escapeHtml(l.label||'Link')}</div><div class="cl-meta">${escapeHtml((l.url||'').replace(/^https?:\/\//,'').slice(0,50))}</div></div><div class="tl-btns"><a class="btn forest small" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">Open</a><button class="btn ghost small" data-tl-del="${i}" aria-label="Remove ${escapeHtml(l.label||'link')}">Remove</button></div></div>`).join('')}</div>
       ${teamLinks(t).length>=12 ? '<p class="team-sub">That is the maximum of 12 links.</p>' : `<div class="team-grid" style="margin-top:8px;"><div><label for="tl-label">What is it?</label><select id="tl-label">${LINK_PRESETS.map(x=>`<option>${x}</option>`).join('')}</select></div><div><label for="tl-url">Web address</label><input id="tl-url" type="url" inputmode="url" autocapitalize="off" placeholder="drive.google.com/..."></div></div>
@@ -4402,7 +4650,7 @@ async function renderTeam(){
       ${teamSeasons(t).length>=20 ? '' : `<div class="team-grid" style="margin-top:8px;"><div><label for="ps-name">Season</label><input id="ps-name" maxlength="40" placeholder="Fall 2026"></div><div><label for="ps-record">Record</label><input id="ps-record" maxlength="20" placeholder="14-6"></div><div class="full"><label for="ps-notes">Notes (optional)</label><input id="ps-notes" maxlength="140" placeholder="Won the regional tournament"></div><div class="full"><label for="ps-url">Stats link (optional)</label><input id="ps-url" type="url" inputmode="url" autocapitalize="off" placeholder="gc.com/..."></div></div>
       <div class="team-actions"><button class="btn forest small" id="ps-add">Add season</button></div><p class="team-sub" id="ps-msg" role="status"></p>`}</div>`}
 
-    ${isEv ? '' : `<div class="team-card" id="ns-card"><h3>Start next season</h3><p class="team-sub">When the season ends, save it to Past seasons and start fresh. Your team, links and parent link stay. The checklist, planned costs and sizes reset, because kids grow.</p>
+    ${isEv ? '' : `<div class="team-card" id="ns-card"><h3>Start next season</h3><p class="team-sub">When the season ends, save it to Past seasons and start fresh. Your team, links and parent link stay. The checklist, planned costs and sizes reset, because kids grow. We keep what you chose and paid, so you can reorder in a few taps. Sponsors who said yes are marked Ask again.</p>
       <div class="team-actions"><button class="btn forest small" id="ns-open">Start next season</button></div>
       <div id="ns-panel" style="display:none;margin-top:10px;"><div class="team-grid"><div class="full"><label for="ns-name">Name this season</label><input id="ns-name" maxlength="40" placeholder="Fall 2026"></div>
         <div class="full"><label for="ns-record">Final record (optional)</label><input id="ns-record" maxlength="20" placeholder="14-6"></div>
@@ -4416,7 +4664,7 @@ async function renderTeam(){
 
   try{
     window.fpFoldOpen = window.fpFoldOpen || {};
-    const FOLD = ['Ask a business to sponsor you','Team links','Past seasons','Start next season','Saved vendors'];
+    const FOLD = [].concat(Object.keys(teamQuotes(t)).length ? [] : ['Quote tracker'], ['Player roster','Team sizes','Ask a business to sponsor you','Sponsor tracker','Team links','Past seasons','Start next season','Saved vendors']);
     root.querySelectorAll(':scope > .team-card').forEach(card=>{
       const h = card.querySelector(':scope > h3'); if(!h) return;
       const name = h.textContent.trim(); if(FOLD.indexOf(name)<0) return;
@@ -4429,6 +4677,7 @@ async function renderTeam(){
       card.replaceWith(d);
     });
   }catch(e){}
+  root.querySelectorAll('[data-jump]').forEach(a=> a.onclick = ev=>{ ev.preventDefault(); const el = document.getElementById(a.dataset.jump); if(!el) return; if(el.tagName === 'DETAILS') el.open = true; el.scrollIntoView({behavior:'smooth', block:'start'}); });
   document.getElementById('team-edit').onclick = ()=>{ teamEditing = true; renderTeam(); };
   { const ib = document.getElementById('team-ics'); if(ib) ib.onclick = ()=> exportTeamCalendar(); }
   wireSchedule();
@@ -4468,6 +4717,8 @@ async function renderTeam(){
 
   const saveExtra = async (key, arr)=>{ const items = Object.assign({}, t.budget_items||{}); if(arr.length) items[key] = arr; else delete items[key]; await persistBudget({budget_items: items}); renderTeam(); };
 
+  wireTrackers(t, list, async items => { await persistBudget({budget_items: items}); renderTeam(); });
+
   const spGen = document.getElementById('sp-gen');
   if(spGen){
     const upd = ()=>{ const txt = document.getElementById('sp-text').value; document.getElementById('sp-email').href = 'mailto:?subject=' + encodeURIComponent('Sponsoring ' + (t.team_name||'our team')) + '&body=' + encodeURIComponent(txt); };
@@ -4494,6 +4745,11 @@ async function renderTeam(){
       const old = t.budget_items || {}, items = {};
       Object.keys(old).forEach(k=>{ if(k.startsWith('__') && !['__sizes','__sizesBy','__done'].includes(k)) items[k] = old[k]; });
       const seasons = teamSeasons(t).concat([{name, record: document.getElementById('ns-record').value.trim(), notes: ''}]).slice(-20); items.__seasons = seasons;
+      { const q0 = teamQuotes(t), costs0 = {}, picks0 = {};
+        list.forEach(it=>{ const c = parseFloat(old[it.k]); if(Number.isFinite(c) && c > 0) costs0[it.k] = c; const w = (q0[it.k] || []).find(x=>x.w); if(w) picks0[it.k] = {v: w.v, p: w.p}; });
+        delete items.__quotes;
+        if(Object.keys(costs0).length || Object.keys(picks0).length || Object.keys(teamSizes(t)).length) items.__prev = {name, costs: costs0, picks: picks0, sizes: old.__sizes || null, sizesBy: old.__sizesBy || null}; else delete items.__prev;
+        if(Array.isArray(items.__sponsors)) items.__sponsors = items.__sponsors.map(sp=> (sp.st === 'yes' || sp.st === 'paid') ? Object.assign({}, sp, {st:'again'}) : sp); }
       const clearEl = document.getElementById('ns-clear');
       if(clearEl && clearEl.checked && t.id){ try{ await supabaseClient.from('team_size_entries').delete().eq('team_id', t.id); }catch(e){} }
       try{ localStorage.removeItem(teamDoneKey()); }catch(e){}
@@ -4545,6 +4801,21 @@ async function refreshTeamBadge(){
   }catch(e){ setTeamBadge(0); }
 }
 // Coach side of the parent size link.
+function orderFmtDate(d){ const a = String(d||'').split('-').map(Number); if(a.length !== 3 || !a[0]) return ''; return new Date(a[0], a[1]-1, a[2]).toLocaleDateString('en-US', {month:'short', day:'numeric'}); }
+function orderTodayStr(){ const n = new Date(); return n.getFullYear() + '-' + String(n.getMonth()+1).padStart(2,'0') + '-' + String(n.getDate()).padStart(2,'0'); }
+function orderSheetPrint(t, rows, cols, sizesOf){
+  const old = document.getElementById('print-sheet'); if(old) old.remove();
+  const sh = document.createElement('div'); sh.id = 'print-sheet';
+  const tot = cols.map(i=>{ const c = {}; rows.forEach(x=>{ const v = sizesOf(x)[i.k]; if(v) c[v] = (c[v]||0) + 1; }); const sz = i.sz.filter(z=>c[z]); return sz.length ? `<tr><td><strong>${escapeHtml(i.t)}</strong></td><td>${sz.map(z=>escapeHtml(z) + ' x' + c[z]).join(', ')}</td><td>${sz.reduce((n,z)=>n + c[z], 0)}</td></tr>` : ''; }).join('');
+  const people = rows.map(x=>`<tr><td>${escapeHtml(x.label)}</td><td>${escapeHtml(x.num||'')}</td>${cols.map(i=>`<td>${escapeHtml(sizesOf(x)[i.k]||'')}</td>`).join('')}</tr>`).join('');
+  sh.innerHTML = `<h1>${escapeHtml(t.team_name||'Team')}</h1><p>Order sheet. ${rows.length} player${rows.length===1?'':'s'}. ${escapeHtml(new Date().toLocaleDateString('en-US',{month:'long', day:'numeric', year:'numeric'}))}. Made with Field Provisions.</p>
+    <h2 style="font-size:16px;margin:14px 0 4px;">Totals to order</h2><table><thead><tr><th>Item</th><th>Sizes</th><th>Total</th></tr></thead><tbody>${tot}</tbody></table>
+    <h2 style="font-size:16px;margin:14px 0 4px;">By player</h2><table><thead><tr><th>Name</th><th>#</th>${cols.map(i=>`<th>${escapeHtml(i.t)}</th>`).join('')}</tr></thead><tbody>${people}</tbody></table>`;
+  document.body.appendChild(sh); document.body.classList.add('printing-sheet');
+  const done = ()=>{ document.body.classList.remove('printing-sheet'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done); setTimeout(done, 60000);
+  setTimeout(()=>{ try{ window.print(); }catch(e){ done(); } }, 60);
+}
 async function loadParentOrders(t){
   const body = document.getElementById('po-body'); if(!body) return;
   const card = document.getElementById('po-card');
@@ -4555,7 +4826,9 @@ async function loadParentOrders(t){
   const items = Array.isArray(t.order_items) ? t.order_items : ORDER_DEFAULT, askNum = t.order_ask_number !== false;
   const cfg = `<fieldset style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0 0;"><legend style="font-weight:700;font-size:14px;padding:0 6px;">What should parents send?</legend>
     ${ORDER_ITEMS.map(i=>`<label style="display:flex;gap:10px;align-items:center;min-height:40px;"><input type="checkbox" data-po-item="${i.k}" ${items.includes(i.k)?'checked':''}> ${i.t} size</label>`).join('')}
-    <label style="display:flex;gap:10px;align-items:center;min-height:40px;"><input type="checkbox" id="po-num" ${askNum?'checked':''}> Jersey number (optional for parents)</label></fieldset>`;
+    <label style="display:flex;gap:10px;align-items:center;min-height:40px;"><input type="checkbox" id="po-num" ${askNum?'checked':''}> Jersey number (optional for parents)</label>
+    <div style="margin:10px 0 4px;"><label for="po-due">Sizes needed by (optional)</label><input id="po-due" type="date" value="${escapeHtml(t.order_deadline||'')}"><p class="team-sub" style="margin:4px 0 0;">Parents see this date. After it, the link closes. You can change it any time.</p></div>
+    <div style="margin:8px 0 4px;"><label for="po-chart">Size chart link (optional)</label><input id="po-chart" type="url" maxlength="255" placeholder="https://..." value="${escapeHtml(t.order_chart||'')}"><p class="team-sub" style="margin:4px 0 0;">Paste your vendor's size chart link. Parents see "Not sure? See the size chart."</p></div></fieldset>`;
   const wireCfg = ()=>{
     const save = async ()=>{
       const sel = ORDER_ITEMS.filter(i=>body.querySelector('[data-po-item="'+i.k+'"]').checked).map(i=>i.k);
@@ -4564,6 +4837,14 @@ async function loadParentOrders(t){
       if(error){ msg('Could not save that. Try again.'); return; } Object.assign(myTeam, patch); msg('Saved.');
     };
     body.querySelectorAll('[data-po-item],#po-num').forEach(c=> c.onchange = save);
+    const saveExtra = async ()=>{
+      const due = (body.querySelector('#po-due').value || '').trim(), ch = (body.querySelector('#po-chart').value || '').trim();
+      if(ch && !/^https:\/\/[^\s<>"]{4,255}$/.test(ch)){ msg('The size chart link must start with https://'); return; }
+      const patch = {order_deadline: /^\d{4}-\d{2}-\d{2}$/.test(due) ? due : null, order_chart: ch || null};
+      const { error } = await supabaseClient.from('team_profiles').update(patch).eq('id', t.id);
+      if(error){ msg('Could not save that. Please try again in a minute.'); return; } Object.assign(myTeam, patch); msg('Saved.');
+    };
+    body.querySelectorAll('#po-due,#po-chart').forEach(c=> c.onchange = saveExtra);
   };
   if(!t.order_token){
     body.innerHTML = cfg + '<div class="team-actions"><button class="btn forest" id="po-create">Create my link</button></div><p class="team-sub" id="po-msg" role="status"></p>';
@@ -4598,20 +4879,23 @@ async function loadParentOrders(t){
   const progressHtml = (rows.length && expected) ? `<div style="margin:10px 0 4px;"><div class="cl-title" style="text-transform:none;letter-spacing:0;font-size:16px;">${Math.min(uniqueSent, expected)} of ${expected} players have sizes in</div>
       <div style="height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0;"><div style="height:100%;width:${Math.min(100, Math.round(uniqueSent/expected*100))}%;background:var(--forest);"></div></div>
       ${waiting ? `<div class="team-sub" style="margin:2px 0;">${rosterL.length ? 'Still waiting on: <strong>' + escapeHtml(missing.map(p=>p.nm + (p.num ? ' #' + p.num : '')).join(', ')) + '</strong>' : 'Still waiting on about <strong>' + waiting + '</strong> ' + (waiting===1 ? 'family' : 'families') + '. Add your players in Player roster to see names here.'}</div><div class="team-actions" style="margin-top:6px;"><button class="btn ghost small" id="po-remind">Copy a reminder for parents</button></div>` : '<div class="team-sub" style="margin:2px 0;">Everyone is in.</div>'}</div>` : '';
+  const dl = t.order_deadline || '', dlClosed = !!dl && orderTodayStr() > dl, dueTxt = (dl && !dlClosed) ? ' by ' + orderFmtDate(dl) : '';
+  const dlLine = dl ? `<p class="team-sub" style="margin:6px 0 0;">${dlClosed ? '<strong>Closed on ' + escapeHtml(orderFmtDate(dl)) + '.</strong> Parents can no longer send sizes. To reopen it, change the date under "Change what parents are asked."' : 'Parents are asked to send sizes <strong>by ' + escapeHtml(orderFmtDate(dl)) + '</strong>.'}</p>` : '';
   body.innerHTML = `
     <div class="fav-row"><div style="min-width:0;"><div class="cl-title">Your link</div><div class="cl-meta" style="word-break:break-all;">${escapeHtml(url(t.order_token).replace(/^https?:\/\//,''))}</div></div>
-      <div class="tl-btns"><button class="btn forest small" id="po-share">Share</button><button class="btn ghost small" id="po-copy">Copy</button></div></div>
+      <div class="tl-btns"><button class="btn forest small" id="po-share">Share</button><button class="btn ghost small" id="po-copy">Copy</button></div></div>${dlLine}
     <details class="po-cfg" style="margin-top:8px;"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:700;">Change what parents are asked <span class="po-arrow" aria-hidden="true">\u203A</span></summary>${cfg}</details>
     ${rows.length ? `${progressHtml}<h4 style="margin:14px 0 4px;">From parents (${rows.length})</h4>${tallyHtml}
-      <div>${rows.map(x=>`<div class="fav-row"><label style="display:flex;gap:10px;align-items:flex-start;min-height:44px;"><input type="checkbox" data-po-paid="${x.id}" ${x.paid?'checked':''} aria-label="${escapeHtml(nameOf(x))} paid" style="margin-top:12px;"><span style="padding-top:8px;"><span class="cl-title" style="text-transform:none;letter-spacing:0;font-size:16px;">${escapeHtml(nameOf(x))}</span>${dupCount[nameOf(x).toLowerCase()]>1 ? ' <span class="cl-chip now">Same name, check</span>' : ''}${(x.num && numCount[x.num]>1 && dupCount[nameOf(x).toLowerCase()]===1) ? ' <span class="cl-chip now">Number #'+escapeHtml(x.num)+' asked twice</span>' : ''}<span class="cl-meta" style="display:block;text-transform:none;letter-spacing:0;font-size:14px;font-weight:400;">${escapeHtml(ORDER_ITEMS.filter(i=>sizesOf(x)[i.k]).map(i=>i.t+': '+sizesOf(x)[i.k]).join(', '))}</span></span></label><button class="btn ghost small" data-po-del="${x.id}" aria-label="Remove ${escapeHtml(nameOf(x))}">Remove</button></div>`).join('')}</div>
+      <div>${rows.map(x=>`<div class="fav-row"><label style="display:flex;gap:10px;align-items:flex-start;min-height:44px;"><input type="checkbox" data-po-paid="${x.id}" ${x.paid?'checked':''} aria-label="${escapeHtml(nameOf(x))} paid" style="margin-top:12px;"><span style="padding-top:8px;"><span class="cl-title" style="text-transform:none;letter-spacing:0;font-size:16px;">${escapeHtml(nameOf(x))}</span>${dupCount[nameOf(x).toLowerCase()]>1 ? ' <span class="cl-chip now">Same name, check</span>' : ''}${(x.num && numCount[x.num]>1 && dupCount[nameOf(x).toLowerCase()]===1) ? ' <span class="cl-chip now">Number #'+escapeHtml(x.num)+' asked twice</span>' : ''}<span class="cl-meta" style="display:block;text-transform:none;letter-spacing:0;font-size:14px;font-weight:400;">${escapeHtml(ORDER_ITEMS.filter(i=>sizesOf(x)[i.k]).map(i=>i.t+': '+sizesOf(x)[i.k]).join(', '))}</span></span></label><div class="tl-btns"><button class="btn ghost small" data-po-edit="${x.id}" aria-label="Edit ${escapeHtml(nameOf(x))}">Edit</button><button class="btn ghost small" data-po-del="${x.id}" aria-label="Remove ${escapeHtml(nameOf(x))}">Remove</button></div></div>`).join('')}</div>
       <p class="team-sub">Tick the box when a family has paid you. ${paidN} of ${rows.length} paid. We never handle money.</p>
-      <div class="team-actions"><button class="btn forest small" id="po-use">Use these counts in my quotes</button> <button class="btn ghost small" id="po-copylist">Copy list</button></div>`
+      <div class="team-actions"><button class="btn forest small" id="po-use">Use these counts in my quotes</button> <button class="btn ghost small" id="po-copylist">Copy list</button> <button class="btn forest small" id="po-print" type="button">Print order sheet</button></div>`
       : '<p class="team-sub" style="margin-top:10px;">Nothing yet. Text or post the link to your team parents.</p>'}
-    <div class="team-actions"><button class="btn ghost small" id="po-off">Turn off this link</button></div><p class="team-sub" id="po-msg" role="status"></p>`;
+    <div id="po-hand"></div>
+    <div class="team-actions"><button class="btn ghost small" id="po-hand-open" type="button">Add a player by hand</button><button class="btn ghost small" id="po-off">Turn off this link</button></div><p class="team-sub" id="po-msg" role="status"></p>`;
   wireCfg();
   document.getElementById('po-copy').onclick = async ()=>{ try{ await navigator.clipboard.writeText(url(t.order_token)); msg('Link copied.'); }catch(e){ msg('Press and hold the link above to copy it.'); } };
   document.getElementById('po-share').onclick = async ()=>{
-    const text = 'Please send your player\'s size for ' + (t.team_name||'our team') + ' (first name and jersey number only, no last names): ';
+    const text = 'Please send your player\'s size for ' + (t.team_name||'our team') + dueTxt + ' (first name and jersey number only, no last names): ';
     if(navigator.share){ try{ await navigator.share({title:(t.team_name||'Team')+' sizes', text, url:url(t.order_token)}); }catch(e){} }
     else { try{ await navigator.clipboard.writeText(text + url(t.order_token)); msg('Message and link copied.'); }catch(e){ msg('Copy the link above.'); } }
   };
@@ -4630,10 +4914,37 @@ async function loadParentOrders(t){
     const { error } = await supabaseClient.from('team_size_entries').delete().eq('id', b.dataset.poDel);
     if(error) msg('Could not remove that. Try again.'); else loadParentOrders(myTeam);
   });
+  const handHost = document.getElementById('po-hand');
+  const openHand = entry=>{
+    const asked = ORDER_ITEMS.filter(i=> items.includes(i.k) || (entry && sizesOf(entry)[i.k]));
+    handHost.innerHTML = `<div style="margin:10px 0;border:1.5px solid var(--line);border-radius:10px;padding:12px;"><h4 style="margin:0 0 6px;">${entry ? 'Edit player' : 'Add a player'}</h4>
+      <div class="team-grid"><div class="full"><label for="ph-nm">First name</label><input id="ph-nm" maxlength="20" autocomplete="off" value="${escapeHtml(entry ? entry.label : '')}"></div>
+      ${askNum ? `<div class="full"><label for="ph-num">Jersey number (optional)</label><input id="ph-num" inputmode="numeric" maxlength="3" autocomplete="off" value="${escapeHtml(entry && entry.num ? entry.num : '')}"></div>` : ''}
+      ${asked.map(i=>`<div class="full"><label for="ph-s-${i.k}">${i.t} size</label><select id="ph-s-${i.k}"><option value="">No size yet</option>${i.sz.map(z=>`<option ${entry && sizesOf(entry)[i.k]===z ? 'selected' : ''}>${z}</option>`).join('')}</select></div>`).join('')}</div>
+      <div class="team-actions"><button class="btn forest small" id="ph-save" type="button">Save</button><button class="btn ghost small" id="ph-cancel" type="button">Cancel</button></div><p class="team-sub" id="ph-msg" role="status"></p></div>`;
+    const pm = x=>{ const e = document.getElementById('ph-msg'); if(e) e.textContent = x; };
+    document.getElementById('ph-cancel').onclick = ()=>{ handHost.innerHTML = ''; };
+    document.getElementById('ph-save').onclick = async ()=>{
+      const nm = document.getElementById('ph-nm').value.trim().replace(/\s+/g,' '), numEl = document.getElementById('ph-num'), num = numEl ? numEl.value.replace(/\D/g,'').slice(0,3) : (entry && entry.num) || '';
+      if(!/^[A-Za-z][A-Za-z .'-]{0,19}$/.test(nm)){ pm('Use a first name only, letters only.'); return; }
+      const sizes = {}; asked.forEach(i=>{ const v = document.getElementById('ph-s-'+i.k).value; if(v) sizes[i.k] = v; });
+      if(!Object.keys(sizes).length){ pm('Choose at least one size.'); return; }
+      const row = {label: nm, num: num || null, sizes};
+      document.getElementById('ph-save').disabled = true;
+      const r = entry ? await supabaseClient.from('team_size_entries').update(row).eq('id', entry.id) : await supabaseClient.from('team_size_entries').insert(Object.assign({team_id: t.id}, row));
+      if(r.error){ const b = document.getElementById('ph-save'); if(b) b.disabled = false; pm('That did not save. Please try again in a minute.'); return; }
+      toast(entry ? 'Saved' : 'Player added'); loadParentOrders(myTeam);
+    };
+    document.getElementById('ph-nm').focus();
+  };
+  document.getElementById('po-hand-open').onclick = ()=> openHand(null);
+  body.querySelectorAll('[data-po-edit]').forEach(b=> b.onclick = ()=>{ const e = rows.find(x=>String(x.id)===b.dataset.poEdit); if(e) openHand(e); });
+  const pr = document.getElementById('po-print');
+  if(pr) pr.onclick = ()=> orderSheetPrint(t, rows, ORDER_ITEMS.filter(i=>by[i.k]), sizesOf);
   const rm = document.getElementById('po-remind');
   if(rm) rm.onclick = async ()=>{
     const who = rosterL.length ? missing.map(p=>p.nm).join(', ') : '';
-    const text = 'Reminder: we still need sizes for ' + (t.team_name || 'our team') + (who ? ' from: ' + who + '.' : '.') + ' Please send your player\'s size here (first name and jersey number only, no last names): ' + url(t.order_token);
+    const text = 'Reminder: we still need sizes for ' + (t.team_name || 'our team') + (who ? ' from: ' + who + '.' : '.') + ' Please send your player\'s size here' + dueTxt + ' (first name and jersey number only, no last names): ' + url(t.order_token);
     if(navigator.share){ try{ await navigator.share({text}); return; }catch(e){ if(e && e.name === 'AbortError') return; } }
     try{ await navigator.clipboard.writeText(text); msg('Reminder copied. Paste it into your group chat.'); }catch(e){ msg('Could not copy on this device.'); }
   };
