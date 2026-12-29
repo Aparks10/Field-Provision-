@@ -298,7 +298,7 @@
   .admin-section{margin-bottom:22px;}
   .admin-section h4{font-family:'Oswald',sans-serif; font-size:15px; margin:0 0 8px; text-transform:uppercase; color:var(--muted);}
 
-  .toast{position:fixed; bottom:calc(88px + env(safe-area-inset-bottom)); z-index:70; left:50%; transform:translateX(-50%); background:var(--black); color:#fff; padding:11px 20px;
+  .toast{position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--black); color:#fff; padding:11px 20px;
     border-radius:8px; font-size:13.5px; box-shadow:0 8px 24px rgba(0,0,0,0.25); z-index:100; opacity:0; pointer-events:none;
     transition:opacity .2s, transform .2s;}
   .toast.show{opacity:1; transform:translateX(-50%) translateY(-4px);}
@@ -946,31 +946,6 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
   .size-grid input{width:100%; height:38px; text-align:center; font-size:16px;}
   @media (max-width:520px){ .size-grid{grid-template-columns:repeat(3,1fr);} }
 .tl-btns{display:flex;gap:6px;flex-shrink:0;align-items:center}.tl-btns .btn{min-height:44px;display:inline-flex;align-items:center}
-
-  /* v95: bottom navigation */
-  nav.tabs{display:none !important;}
-  body{padding-bottom:calc(74px + env(safe-area-inset-bottom));}
-  #bottom-nav{position:fixed; left:0; right:0; bottom:0; z-index:60; display:flex; justify-content:center; background:#fff; border-top:1.5px solid var(--line); padding:4px 6px calc(4px + env(safe-area-inset-bottom));}
-  #bottom-nav .bn-in{display:flex; width:100%; max-width:560px; gap:2px;}
-  #bottom-nav button{flex:1; min-height:56px; background:none; border:none; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font:inherit; font-size:12px; font-weight:700; color:#4B5560; cursor:pointer; position:relative; padding:4px 2px;}
-  #bottom-nav button svg{width:24px; height:24px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round;}
-  #bottom-nav button.active{color:var(--forest); background:#EEF3EE;}
-  #bottom-nav button:focus-visible{outline:3px solid #1F5FBF; outline-offset:-2px;}
-  #bottom-nav .bn-dot{position:absolute; top:4px; left:calc(50% + 6px); background:var(--gold); color:#fff; font-size:10px; font-weight:700; border-radius:10px; padding:1px 5px; min-width:16px; text-align:center;}
-  body.printing-sheet #bottom-nav, dialog[open] ~ #bottom-nav{display:none;}
-  body[data-sec="season"] #team-root>[data-sec="team"], body[data-sec="team"] #team-root>[data-sec="season"]{display:none !important;}
-  body[data-sec="season"] .team-jump a[data-jump="sc-card"], body[data-sec="season"] .team-jump a[data-jump="po-card"], body[data-sec="season"] .team-jump a[data-jump="rs-card"],
-  body[data-sec="team"] .team-jump a[data-jump="cl-card"], body[data-sec="team"] .team-jump a[data-jump="spt-card"], body[data-sec="team"] .team-jump a[data-jump="qt-card"]{display:none;}
-  .sec-title{font-family:inherit; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); font-weight:700; margin:2px 2px 8px;}
-  .home-card{background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:12px;}
-  .home-card h3{margin:0 0 4px; font-size:17px;}
-  .home-card p{margin:0 0 10px; color:#3F4852; font-size:15px; line-height:1.4;}
-  .home-card .hc-k{font-size:12px; letter-spacing:.08em; text-transform:uppercase; font-weight:700; color:var(--forest); margin-bottom:4px;}
-  .home-hero{border-left:6px solid var(--forest);}
-  .more-list{display:flex; flex-direction:column; gap:8px;}
-  .more-list button, .more-list a{display:flex; align-items:center; justify-content:space-between; width:100%; min-height:52px; padding:10px 16px; background:#fff; border:1.5px solid var(--line); border-radius:12px; font:inherit; font-size:16px; font-weight:600; color:var(--black); text-align:left; cursor:pointer; text-decoration:none; box-sizing:border-box;}
-  .more-list button small{display:block; font-weight:400; font-size:13px; color:#4B5560;}
-  .more-list .chev{color:#6B7580; font-size:20px;}
 </style>
 </head>
 <body>
@@ -996,8 +971,6 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
 <nav class="tabs">
   <div class="tab-track">
     <button class="active" data-view="vendors">Vendors</button>
-    <button data-view="home" id="home-tab-hidden">Home</button>
-    <button data-view="more" id="more-tab-hidden">More</button>
     <button data-view="team" id="team-tab">My Team<span class="nav-badge" id="team-badge" style="display:none;"></span></button>
     <button data-view="requests">My Requests<span class="nav-badge" id="requests-badge" style="display:none;"></span></button>
   </div>
@@ -1052,8 +1025,6 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     <div id="vendor-detail-body"></div>
   </div>
 
-  <div class="view" id="view-home"><div id="home-root"></div></div>
-  <div class="view" id="view-more"><div id="more-root"></div></div>
   <div class="view" id="view-team"><div id="team-root"></div></div>
   <div class="view" id="view-requests">
     <div class="tabs2">
@@ -1070,16 +1041,6 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
   <button class="clear-sel" id="select-bar-clear">Clear</button>
 </div>
 
-<nav id="bottom-nav" aria-label="Main">
-  <div class="bn-in">
-    <button type="button" data-bn="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><span>Home</span></button>
-    <button type="button" data-bn="find" class="active"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Find</span></button>
-    <button type="button" data-bn="season"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l2 2 3-3M8 15h8"/></svg><span>Season</span></button>
-    <button type="button" data-bn="team"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.8a3.5 3.5 0 010 6.4M18 14.4c2.2.6 3.5 2.6 3.5 5.6"/></svg><span>Team</span><span class="bn-dot" id="bn-dot" style="display:none"></span></button>
-    <button type="button" data-bn="requests" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v12H8l-4 4z"/></svg><span>Requests</span></button>
-    <button type="button" data-bn="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>More</span></button>
-  </div>
-</nav>
 <footer>
   <div class="footer-tagline">Field Provisions — The Team Behind Your Team.</div>
   <div>&copy; <span id="footer-year"></span> Field Provisions. All rights reserved.</div>
@@ -3805,7 +3766,7 @@ function maskContact(t){
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v95';
+const FP_BUILD = 'v96';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
@@ -5093,144 +5054,6 @@ function startTeamQuote(opts){
     refreshTeamBadge();
   }, 800);
   document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) refreshTeamBadge(); });
-})();
-
-
-// ============================================================
-// v95: bottom navigation, Home and More
-// ============================================================
-(function(){
-  const bn = document.getElementById('bottom-nav');
-  const hid = v => document.querySelector('nav.tabs button[data-view="'+v+'"]');
-  const isVendor = ()=> !!(currentProfile && currentProfile.user_role === 'vendor');
-  function curTab(){
-    const a = document.querySelector('.view.active'); const id = a ? a.id.replace('view-','') : 'vendors';
-    if(id==='home') return 'home'; if(id==='more') return 'more';
-    if(id==='team') return document.body.dataset.sec === 'team' ? 'team' : 'season';
-    if(id==='requests') return isVendor() ? 'requests' : 'season';
-    return 'find';
-  }
-  function sync(){
-    const cur = curTab();
-    bn.querySelectorAll('button[data-bn]').forEach(b=>{ const on = b.dataset.bn===cur; b.classList.toggle('active', on); if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
-    const v = isVendor();
-    bn.querySelector('[data-bn="home"]').style.display = v ? 'none' : '';
-    bn.querySelector('[data-bn="season"]').style.display = v ? 'none' : '';
-    bn.querySelector('[data-bn="team"]').style.display = v ? 'none' : '';
-    bn.querySelector('[data-bn="requests"]').style.display = v ? '' : 'none';
-  }
-  window.goApp = function(tab){
-    if(tab==='home'){ hid('home').click(); renderHome(); }
-    else if(tab==='find') hid('vendors').click();
-    else if(tab==='season'||tab==='team'){ document.body.dataset.sec = tab; hid('team').click(); }
-    else if(tab==='requests') hid('requests').click();
-    else if(tab==='more'){ hid('more').click(); renderMore(); }
-    sync(); window.scrollTo(0,0);
-  };
-  bn.addEventListener('click', e=>{ const b = e.target.closest('button[data-bn]'); if(b) goApp(b.dataset.bn); });
-  document.body.dataset.sec = 'season';
-  // anything that opens a view by clicking the old buttons keeps the bar in step
-  document.querySelectorAll('nav.tabs button').forEach(b=> b.addEventListener('click', ()=>setTimeout(sync,0)));
-  new MutationObserver(sync).observe(document.querySelector('main'), {subtree:true, attributes:true, attributeFilter:['class']});
-
-  // Tag each card in My Team as Season or Team, so each tab shows only its own.
-  const root = document.getElementById('team-root');
-  const TEAMIDS = ['sc-card','po-card','rs-card'];
-  function tag(){
-    [...root.children].forEach(el=>{
-      if(el.dataset.sec) return;
-      const h = ((el.querySelector('summary,h3')||{}).textContent||'').toLowerCase();
-      let s = 'season';
-      if(el.classList.contains('hero-card')||el.classList.contains('next-card')||el.classList.contains('stat-row')||el.classList.contains('team-jump')||el.classList.contains('team-sub')) s = 'both';
-      else if(TEAMIDS.includes(el.id) || /^team sizes|^team links/.test(h)) s = 'team';
-      if(!root.querySelector('.hero-card') ) s = 'both';
-      if(s==='both') el.removeAttribute('data-sec'); else el.dataset.sec = s;
-      if(s==='both') el.dataset.sec = 'x';
-    });
-    if(root.querySelector('.hero-card') && !document.getElementById('season-req') && !root.querySelector('#season-req')){
-      const c = document.createElement('div'); c.id='season-req'; c.className='team-card'; c.dataset.sec='season';
-      c.innerHTML = '<h3>My requests</h3><p class="team-sub">Quote requests you sent to vendors, and the replies.</p><div class="team-actions"><button type="button" class="btn small" id="season-req-go">Open My Requests</button></div>';
-      const jump = root.querySelector('.team-jump'); (jump ? jump.parentNode : root).insertBefore(c, jump ? jump.nextSibling : root.firstChild);
-      c.querySelector('#season-req-go').onclick = ()=>goApp('requests');
-    }
-  }
-  new MutationObserver(tag).observe(root, {childList:true});
-  tag();
-  window.syncBottomNav = sync;
-  sync();
-})();
-
-function homeGo(tab){ goApp(tab); }
-async function renderHome(){
-  const el = document.getElementById('home-root'); if(!el) return;
-  if(!currentProfile){
-    el.innerHTML = `<div class="home-card home-hero"><div class="hc-k">Welcome</div><h3>Your team's season, in one place</h3><p>Find local vendors, compare quotes, and send parents one link for sizes. Free for coaches.</p><button type="button" class="btn forest" id="hm-signup">Create a free account</button> <button type="button" class="btn ghost" id="hm-find">Browse vendors</button></div>`;
-    document.getElementById('hm-signup').onclick = ()=>openAuth('signup'); document.getElementById('hm-find').onclick = ()=>goApp('find'); return;
-  }
-  if(currentProfile.user_role === 'vendor'){
-    el.innerHTML = `<div class="home-card home-hero"><h3>Welcome back</h3><p>Check your quote requests.</p><button type="button" class="btn forest" id="hm-req">Open requests</button></div>`;
-    document.getElementById('hm-req').onclick = ()=>goApp('requests'); return;
-  }
-  el.innerHTML = '<div class="loading">Loading…</div>';
-  try{ if(!teamLoaded) await loadMyTeam(); }catch(e){}
-  try{ if(!teamStats) await loadTeamStats(); }catch(e){}
-  const t = myTeam;
-  if(!t){
-    el.innerHTML = `<div class="home-card home-hero"><div class="hc-k">Step 1</div><h3>Set up your team</h3><p>Tell us your sport and season start. You get a checklist of what to order and when.</p><button type="button" class="btn forest" id="hm-setup">Set up my team</button></div>
-    <div class="home-card"><h3>Need something now?</h3><p>Browse local vendors and send a quote request.</p><button type="button" class="btn ghost" id="hm-find">Find vendors</button></div>`;
-    document.getElementById('hm-setup').onclick = ()=>goApp('season'); document.getElementById('hm-find').onclick = ()=>goApp('find'); return;
-  }
-  const esc = escapeHtml, isEv = isEventPlan(t), d = daysUntil(t.season_start);
-  const cd = d===null ? '' : d>1 ? d+' days until your '+(isEv?'event':'season') : d===1 ? 'Starts tomorrow' : d===0 ? 'Starts today' : 'Underway';
-  const done = teamDone(), list = checklistFor(t);
-  const todo = list.filter(it=>!done[it.k] && it.w>=0).sort((a,b)=> (a.due?+a.due:9e15)-(b.due?+b.due:9e15));
-  const nxt = todo[0], nDone = list.filter(it=>done[it.k]).length;
-  const today = schedToday();
-  const ev = schedSorted(teamSched(t)).filter(e=>e.d>=today)[0];
-  const sent = teamStats ? teamStats.sent : 0, back = teamStats ? teamStats.back : 0;
-  const entries = (()=>{ const b = document.getElementById('team-badge'); return b && b.style.display!=='none' ? b.textContent : ''; })();
-  let h = `<div class="home-card home-hero"><div class="hc-k">${esc(cd)||'Your team'}</div><h3>${esc(t.team_name||'Your team')}</h3><p>${nDone} of ${list.length} checklist items done.</p></div>`;
-  if(nxt) h += `<div class="home-card"><div class="hc-k">Do this next</div><h3>${esc(nxt.t)}</h3><p>${esc(nxt.why||'')}${nxt.due ? (nxt.due < new Date() ? ' Was due '+esc(fmtDate(nxt.due))+'.' : ' Order by '+esc(fmtDate(nxt.due))+'.') : ''}</p><button type="button" class="btn forest small" id="hm-cl">Open checklist</button></div>`;
-  if(ev) h += `<div class="home-card"><div class="hc-k">Next on the schedule</div><h3>${esc(ev.ty==='g'||ev.ty==='game' ? (ev.o||'Game') : (ev.o||'Practice'))}</h3><p>${esc(schedWhen(ev))}${ev.l ? ' at '+esc(ev.l) : ''}</p><button type="button" class="btn ghost small" id="hm-sch">Open schedule</button></div>`;
-  if(!isEv) h += `<div class="home-card"><div class="hc-k">Parent size link</div><h3>${entries ? esc(entries)+' new from parents' : 'Collect sizes without the group chat'}</h3><p>One link. Parents add their child's first name and sizes.</p><button type="button" class="btn ghost small" id="hm-po">Open size link</button></div>`;
-  h += `<div class="home-card"><div class="hc-k">Quotes</div><h3>${sent ? sent+' sent, '+back+' back' : 'No quote requests yet'}</h3><p>${sent ? 'Compare replies in My Requests.' : 'Find a vendor and send a request in two minutes.'}</p><button type="button" class="btn ghost small" id="hm-q">${sent ? 'Open My Requests' : 'Find vendors'}</button></div>`;
-  el.innerHTML = h;
-  const on = (id,fn)=>{ const b = document.getElementById(id); if(b) b.onclick = fn; };
-  on('hm-cl', ()=>{ goApp('season'); setTimeout(()=>{ const c=document.getElementById('cl-card'); if(c) c.scrollIntoView({behavior:'smooth'}); },200); });
-  on('hm-sch', ()=>{ goApp('team'); setTimeout(()=>{ const c=document.getElementById('sc-card'); if(c) c.scrollIntoView({behavior:'smooth'}); },200); });
-  on('hm-po', ()=>{ goApp('team'); setTimeout(()=>{ const c=document.getElementById('po-card'); if(c) c.scrollIntoView({behavior:'smooth'}); },200); });
-  on('hm-q', ()=> goApp(sent ? 'requests' : 'find'));
-}
-function renderMore(){
-  const el = document.getElementById('more-root'); if(!el) return;
-  const adm = document.getElementById('admin-link'); const showAdm = adm && adm.style.display !== 'none';
-  const row = (id,t,sub)=>`<button type="button" id="${id}"><span>${t}${sub?'<small>'+sub+'</small>':''}</span><span class="chev" aria-hidden="true">›</span></button>`;
-  el.innerHTML = `<div class="sec-title">More</div><div class="more-list">
-    ${row('mo-partners','Community partners','Apps and groups we recommend')}
-    ${row('mo-idea','Share an idea','Tell us what would help you')}
-    ${row('mo-list','Own a business? List it free','Reach coaches near you')}
-    ${row('mo-help','About and help','How Field Provisions works')}
-    ${row('mo-terms','Terms of service','')}
-    ${row('mo-priv','Privacy policy','')}
-    ${showAdm ? row('mo-admin','Admin','') : ''}
-  </div>`;
-  const go = (id,fn)=>{ const b = document.getElementById(id); if(b) b.onclick = fn; };
-  const click = sel => ()=>{ const x = document.querySelector(sel); if(x) x.click(); };
-  go('mo-partners', click('#partner-strip')); go('mo-idea', ()=>openIdea()); go('mo-list', click('#open-vendor-form'));
-  go('mo-help', click('#about-link')); go('mo-terms', click('#terms-link')); go('mo-priv', click('#privacy-link')); go('mo-admin', click('#admin-link'));
-}
-// After sign-in, coaches land on Home once.
-(function(){
-  let landed = false, lastId;
-  setInterval(()=>{
-    const id = currentProfile ? currentProfile.id : null;
-    if(id === lastId) return; lastId = id;
-    if(window.syncBottomNav) syncBottomNav();
-    if(id && !landed && currentProfile.user_role !== 'vendor' && !new URLSearchParams(location.search).get('tab')){
-      landed = true; const a = document.querySelector('.view.active');
-      if(a && a.id==='view-vendors') goApp('home');
-    }
-  }, 700);
 })();
 
 // "Tell us what you need": captures searches that found nothing, so we know which vendors to recruit.
