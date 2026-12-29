@@ -69,6 +69,9 @@
   body[data-sec="season"] #team-root>[data-sec="team"], body[data-sec="team"] #team-root>[data-sec="season"]{display:none !important;}
   body[data-sec="season"] .team-jump a[data-jump="sc-card"], body[data-sec="season"] .team-jump a[data-jump="po-card"], body[data-sec="season"] .team-jump a[data-jump="rs-card"],
   body[data-sec="team"] .team-jump a[data-jump="cl-card"], body[data-sec="team"] .team-jump a[data-jump="spt-card"], body[data-sec="team"] .team-jump a[data-jump="qt-card"]{display:none;}
+  body.team-simple #team-root>*:not(.hero-card):not(.spot-card):not(.next-card):not(#po-card):not(.show-all-card){display:none !important;}
+  body:not(.team-simple) .show-all-card{display:none;}
+  .show-all-card{text-align:center;}
   .hiw-cta{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 12px;}
   .hiw-cta .btn{min-height:44px;}
   .hiw-close{position:absolute; top:6px; right:6px; width:34px; height:34px; display:flex; align-items:center; justify-content:center;
@@ -989,7 +992,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
       <button type="button" class="hiw-close" id="hiw-close" aria-label="Dismiss">✕</button>
       <div class="hiw-mission">Built by a coach.<span class="hiw-mission-rest">Find team vendors, near and far, and compare quotes in one place.</span></div>
       <div class="hiw-sub"><strong>Free for coaches.</strong> Quotes from vendors, a season checklist, and one link that collects your team's sizes.</div>
-      <div class="hiw-cta"><button type="button" class="btn forest" id="hiw-find">Find a vendor</button><button type="button" class="btn ghost" id="hiw-size">Collect sizes from parents</button><button type="button" class="btn ghost" id="hiw-sample">See what parents see</button></div>
+      <div class="hiw-cta"><button type="button" class="btn forest" id="hiw-find">Find a vendor</button><button type="button" class="btn ghost" id="hiw-size">Get your team's sizes</button></div>
       <div class="hiw-steps">
         <div class="hiw-step"><span class="hiw-num">1</span><div><div class="hiw-title">Browse vendors</div><div class="hiw-text">Filter by category, sport and service area.</div></div></div>
         <div class="hiw-step"><span class="hiw-num">2</span><div><div class="hiw-title">Request quotes</div><div class="hiw-text">Pick one or more vendors and send a request in a few taps.</div></div></div>
@@ -2826,7 +2829,6 @@ document.getElementById('sort-select').addEventListener('change', renderVendors)
     const t = document.querySelector('nav.tabs button[data-view="team"]'); if(t) t.click();
     setTimeout(()=>{ const c = document.getElementById('po-card'); if(c) c.scrollIntoView({behavior:'smooth'}); }, 700);
   };
-  document.getElementById('hiw-sample').onclick = ()=>openParentOrderPage('sample');
   window.__showHiw = () => {
     hiw.classList.remove('hidden');
     try { sessionStorage.removeItem('fp_hiw_dismissed'); } catch(e) {}
@@ -3790,7 +3792,7 @@ function maskContact(t){
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v97';
+const FP_BUILD = 'v98';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
@@ -4628,7 +4630,7 @@ async function renderTeam(){
       <div class="hero-row">${countdown}<span class="hero-prog">${nDone} of ${list.length} done</span></div>
       <div class="bd-bar" role="img" aria-label="${prog} percent of checklist done"><span style="width:${prog}%"></span></div>
     </div>
-    ${isEv ? '' : `<div class="team-card spot-card"><div class="next-label">Your biggest time-saver</div><h3>Send parents one link for sizes</h3><p class="team-sub">No more group chat. Parents tap the link, add their child's first name and sizes, and you see everything in one list with totals.</p><div class="team-actions"><button type="button" class="btn forest" id="spot-go">${t.order_token ? 'Open my size link' : 'Create my size link'}</button><button type="button" class="btn ghost" id="spot-see">See what parents see</button></div></div>`}
+    ${isEv ? '' : `<div class="team-card spot-card"><div class="next-label">Your biggest time-saver</div><h3>Get your team's sizes in one link</h3><p class="team-sub">No more group chat. Parents tap the link, add their child's first name and sizes, and you see everything in one list with totals.</p><div class="team-actions"><button type="button" class="btn forest" id="spot-go">${t.order_token ? 'Open my size link' : 'Create my size link'}</button><button type="button" class="btn ghost" id="spot-see">See what parents see</button></div></div>`}
     ${nextCard}
     <div class="stat-row">
       <button class="stat-tile" id="st-go-req"><span class="stat-num" id="st-sent">${teamStats?teamStats.sent:'–'}</span><span class="stat-lbl">Requests sent</span></button>
@@ -5095,8 +5097,25 @@ function startTeamQuote(opts){
     sw.querySelectorAll('button').forEach(b=>{ const on = b.dataset.tsec===v; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   }
   sw.querySelectorAll('button').forEach(b=> b.onclick = ()=>{ setSec(b.dataset.tsec); window.scrollTo(0,0); });
+  function isSimple(){
+    try{
+      const t = (typeof myTeam !== "undefined") ? myTeam : null; if(!t || !currentProfile) return false;
+      if(localStorage.getItem('fp_showall_'+currentProfile.id)) return false;
+      const bi = t.budget_items || {};
+      const used = teamSched(t).length || teamRoster(t).length || Object.keys(teamDone()).length || Object.keys(teamQuotes(t)).length || (Array.isArray(bi.__sponsors) && bi.__sponsors.length) || bi.__prev;
+      return !used;
+    }catch(e){ return false; }
+  }
   function tag(){
     const has = !!root.querySelector('.hero-card');
+    const simple = has && isSimple();
+    document.body.classList.toggle('team-simple', simple);
+    if(simple && !root.querySelector('.show-all-card')){
+      const c = document.createElement('div'); c.className = 'team-card show-all-card';
+      c.innerHTML = '<p class="team-sub">Start with the size link. The checklist, schedule, roster, quotes and sponsors are ready when you are.</p><button type="button" class="btn ghost" id="show-all-btn">Show all tools</button>';
+      root.appendChild(c);
+      c.querySelector('#show-all-btn').onclick = ()=>{ try{ localStorage.setItem('fp_showall_'+currentProfile.id, '1'); }catch(e){} document.body.classList.remove('team-simple'); window.scrollTo(0,0); };
+    }
     sw.style.display = 'none';
     [...root.children].forEach(el=>{
       if(el.dataset.sec) return;
