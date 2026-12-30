@@ -1061,6 +1061,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
     <a id="privacy-link">Privacy Policy</a> ·
     <a id="a11y-link">Accessibility</a> ·
     <a id="idea-link" href="#" role="button">Share an idea</a> ·
+    <a id="getapp-link" href="https://apps.apple.com/app/id6804350225" target="_blank" rel="noopener">Get the iPhone app</a><span id="getapp-sep"> ·</span>
     <a href="mailto:Fieldprovisionsapp@gmail.com">Contact</a><span id="admin-sep" style="display:none"> ·</span>
     <a id="admin-link" style="display:none">Admin</a>
   </div>
@@ -3792,7 +3793,7 @@ function maskContact(t){
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v98';
+const FP_BUILD = 'v99';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
@@ -5128,6 +5129,38 @@ function startTeamQuote(opts){
   new MutationObserver(tag).observe(root, {childList:true});
   tag();
   window.setTeamSec = setSec;
+})();
+
+
+// v99: hide "Get the iPhone app" inside the app itself, and send a brand-new coach to My Team once.
+(function(){
+  try{
+    if(IS_IOS_APP || window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)){
+      const a = document.getElementById('getapp-link'), b = document.getElementById('getapp-sep'); if(a) a.style.display='none'; if(b) b.style.display='none';
+    }
+  }catch(e){}
+  let lastId = null;
+  setInterval(async ()=>{
+    const id = (typeof currentProfile !== 'undefined' && currentProfile) ? currentProfile.id : null;
+    if(!id || id === lastId) return; lastId = id;
+    try{
+      const key = 'fp_welcomed_' + id;
+      if(localStorage.getItem(key)) return;
+      localStorage.setItem(key, '1');
+      if(currentProfile.user_role === 'vendor') return;
+      const q = new URLSearchParams(location.search);
+      if(q.get('tab') || q.get('order') || q.get('sched')) return;
+      if(typeof pendingAction !== 'undefined' && pendingAction) return;
+      if(document.querySelector('dialog[open]')) return;
+      try{ if(!teamLoaded) await loadMyTeam(); }catch(e){}
+      if(myTeam) return;
+      const a = document.querySelector('.view.active');
+      if(a && a.id === 'view-vendors'){
+        const t = document.querySelector('nav.tabs button[data-view="team"]'); if(t) t.click();
+        toast('Set up your team to get your size link.');
+      }
+    }catch(e){}
+  }, 700);
 })();
 
 // "Tell us what you need": captures searches that found nothing, so we know which vendors to recruit.
