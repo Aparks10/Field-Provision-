@@ -2061,7 +2061,9 @@ function populateQuoteSportSelect(){
 function refreshCatFilter(){
   const catSel = document.getElementById('cat-filter');
   const catCurrent = catSel.value;
-  catSel.innerHTML = '<option value="">All categories</option>' + CATEGORY_OPTIONS.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+  // Only list categories that have at least one vendor. Until the vendor list loads, show them all.
+  const hasVendor = c => !vendors.length || vendors.some(v=>(v.categories||[]).includes(c));
+  catSel.innerHTML = '<option value="">All categories</option>' + CATEGORY_OPTIONS.filter(c=>hasVendor(c) || c===catCurrent).map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
   catSel.value = catCurrent;
 
   const sportSel = document.getElementById('sport-filter');
@@ -3793,7 +3795,7 @@ function maskContact(t){
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v99';
+const FP_BUILD = 'v103';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
@@ -4045,12 +4047,12 @@ function scheduleCardHtml(t){
     <div class="team-actions"><button class="btn forest small" id="sc-save" type="button">${ed?'Save changes':'Add to schedule'}</button><button class="btn ghost small" id="sc-cancel" type="button">Cancel</button></div>
     <p class="team-sub" id="sc-msg" role="status"></p>` : `<div class="team-actions"><button class="btn forest small" id="sc-new" type="button">Add a game or practice</button>${schedPasteOpen ? '' : '<button class="btn ghost small" id="sc-paste" type="button">Paste a schedule</button>'}</div>`;
   return `<div class="team-card" id="sc-card"><h3>Practice and game schedule</h3>
-    <p class="team-sub">Build your schedule, then send parents one link. They always see the latest version, can print it, and can add it to their calendar. When you change something, they see it the next time they open the link.</p>
+    <p class="team-sub">Build your schedule with practices and games, then send parents one link. They always see the latest version, can print it, and can add it to their calendar. When you change something, they see it the next time they open the link.</p>
     ${form}
     ${schedPasteHtml()}
     ${up.length ? schedGroupedHtml(up, true) : '<p class="team-sub" style="margin-top:10px;">Nothing coming up yet.</p>'}
     ${past.length ? `<p class="team-sub"><a href="#" id="sc-past">${schedShowPast ? 'Hide' : 'Show'} ${past.length} past event${past.length===1?'':'s'}</a></p>${schedShowPast ? schedGroupedHtml(past, true) : ''}` : ''}
-    ${all.length ? `<div class="team-actions"><button class="btn forest small" id="sc-share" type="button">Send to parents</button><button class="btn ghost small" id="sc-print" type="button">Print</button><button class="btn ghost small" id="sc-ics" type="button">Add to my calendar</button></div>
+    ${all.length ? `<div class="team-actions"><button class="btn forest small" id="sc-share" type="button">Send to parents</button>${t.sched_token ? '<button class="btn ghost small" id="sc-changed" type="button">Tell parents about a change</button>' : ''}<button class="btn ghost small" id="sc-print" type="button">Print</button><button class="btn ghost small" id="sc-ics" type="button">Add to my calendar</button></div>
       ${t.sched_token ? '<p class="team-sub"><a href="#" id="sc-stop">Turn off the parent link</a></p>' : ''}` : ''}</div>`;
 }
 function wireSchedule(){
@@ -4130,6 +4132,12 @@ function wireSchedule(){
     if(navigator.share){ try{ await navigator.share({text}); redo(); return; }catch(e){ if(e && e.name === 'AbortError'){ redo(); return; } } }
     try{ await navigator.clipboard.writeText(text); toast('Link copied. Paste it into a message or group chat.'); }catch(e){ window.prompt('Copy this link', url); }
     redo();
+  };
+  if(q('sc-changed')) q('sc-changed').onclick = async ()=>{
+    const url = location.origin + '/?sched=' + t.sched_token;
+    const text = 'Schedule update for ' + (t.team_name || 'our team') + ': something changed. Please open the link to see the latest practices and games: ' + url;
+    if(navigator.share){ try{ await navigator.share({text}); return; }catch(e){ if(e && e.name === 'AbortError') return; } }
+    try{ await navigator.clipboard.writeText(text); toast('Message copied. Paste it into your team chat.'); }catch(e){ window.prompt('Copy this message', text); }
   };
   if(q('sc-stop')) q('sc-stop').onclick = async (ev)=>{
     ev.preventDefault();
@@ -5044,7 +5052,11 @@ function startTeamQuote(opts){
   teamPrefill = {cat: opts.cat||'', text: opts.text||''};
   document.querySelector('nav.tabs button[data-view="vendors"]').click();
   const cs = document.getElementById('cat-filter');
-  if(cs && opts.cat){ cs.value = opts.cat; renderVendors(); }
+  if(cs && opts.cat){
+    // A category with no vendors yet is not in the list; add it for this search so the coach sees the "nothing yet" screen, not every vendor.
+    if(![...cs.options].some(o=>o.value===opts.cat)){ const o = document.createElement('option'); o.value = opts.cat; o.textContent = opts.cat; cs.appendChild(o); }
+    cs.value = opts.cat; renderVendors();
+  }
   toast('Tap Request a Quote on a vendor, or tick several and request them together');
   window.scrollTo({top:0, behavior:'smooth'});
 }
