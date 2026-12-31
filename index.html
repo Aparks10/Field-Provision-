@@ -3360,6 +3360,7 @@ async function renderAdminPanel(){
   const vendorRows = vendors.slice().sort((a,b)=>a.business_name.localeCompare(b.business_name)).map(v=>`
     <tr>
       <td>${escapeHtml(v.business_name)}<br><span style="color:var(--muted); font-size:11px;">${escapeHtml((v.categories||[]).join(', '))}</span></td>
+      <td>${v.logo_image ? `<img src="${escapeHtml(v.logo_image)}" alt="" style="width:36px;height:36px;object-fit:contain;border-radius:6px;vertical-align:middle;"> ` : ''}<button type="button" class="btn ghost small" data-logoedit="${v.vendor_id}" aria-label="${v.logo_image ? 'Change' : 'Add'} logo for ${escapeHtml(v.business_name)}">${v.logo_image ? 'Change' : 'Add logo'}</button></td>
       <td><input type="checkbox" data-featured="${v.vendor_id}" ${v.is_featured?'checked':''}></td>
       <td><input type="checkbox" data-verified="${v.vendor_id}" ${v.is_verified?'checked':''}></td>
       <td><select data-tier="${v.vendor_id}"><option value="free" ${v.account_tier==='free'?'selected':''}>Free</option><option value="pro" ${v.account_tier==='pro'?'selected':''}>Pro</option></select></td>
@@ -3507,7 +3508,7 @@ async function renderAdminPanel(){
     <div class="admin-section">
       <h4>Vendors (${vendors.length})</h4>
       <table class="admin-table">
-        <thead><tr><th>Business</th><th>Featured</th><th>Verified</th><th>Tier</th><th>Rating</th><th></th></tr></thead>
+        <thead><tr><th>Business</th><th>Logo</th><th>Featured</th><th>Verified</th><th>Tier</th><th>Rating</th><th></th></tr></thead>
         <tbody>${vendorRows || '<tr><td colspan="6" style="color:var(--muted);">No vendors yet</td></tr>'}</tbody>
       </table>
     </div>
@@ -3526,6 +3527,7 @@ async function renderAdminPanel(){
       </table>
     </div>`;
 
+  body.querySelectorAll('[data-logoedit]').forEach(b=> b.onclick = ()=>openLogoEditor(b.dataset.logoedit));
   body.querySelectorAll('[data-verified]').forEach(cb=>{
     cb.onchange = async ()=>{
       const { error } = await supabaseClient.from('vendors').update({is_verified: cb.checked}).eq('vendor_id', cb.dataset.verified);
@@ -3795,7 +3797,7 @@ function maskContact(t){
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v103';
+const FP_BUILD = 'v104';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
@@ -5174,6 +5176,85 @@ function startTeamQuote(opts){
     }catch(e){}
   }, 700);
 })();
+
+
+// ============================================================
+// v104: Admin logo editor. Pick any picture, make it a clean square, save it to a vendor's listing.
+// ============================================================
+function openLogoEditor(vendorId){
+  const v = vendors.find(x=>String(x.vendor_id)===String(vendorId)); if(!v) return;
+  const old = document.getElementById('logo-ed'); if(old) old.remove();
+  // A real <dialog> so it sits on top of the Admin panel, which is a dialog too.
+  const wrap = document.createElement('dialog'); wrap.id = 'logo-ed'; wrap.setAttribute('aria-labelledby','logo-ed-h');
+  wrap.style.cssText = 'border:none;border-radius:14px;padding:0;max-width:440px;width:calc(100% - 28px);max-height:92vh;';
+  wrap.innerHTML = `<div style="background:#fff;border-radius:14px;overflow:auto;padding:18px;">
+    <h3 id="logo-ed-h" style="margin:0 0 4px;">Logo for ${escapeHtml(v.business_name)}</h3>
+    <p class="hint" style="margin:0 0 10px;">Choose any PNG, JPG, WebP or GIF, up to 15 MB. We make it a clean square, 512 by 512.</p>
+    <label for="le-file">Picture</label><input id="le-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+    <div style="display:flex;gap:10px;margin:10px 0;flex-wrap:wrap;">
+      <div><label for="le-fit">Size</label><select id="le-fit"><option value="fit">Fit the whole picture</option><option value="fill">Fill the square (crops edges)</option></select></div>
+      <div><label for="le-bg">Background</label><select id="le-bg"><option value="white">White</option><option value="clear">Transparent</option></select></div>
+    </div>
+    <div style="text-align:center;"><canvas id="le-cv" width="256" height="256" role="img" aria-label="Logo preview" style="width:256px;height:256px;border:1.5px solid var(--line);border-radius:12px;background:repeating-conic-gradient(#eee 0% 25%, #fff 0% 50%) 0 0/16px 16px;"></canvas></div>
+    <div id="le-msg" class="hint" aria-live="polite" style="min-height:20px;margin-top:8px;">${v.logo_image ? 'This vendor has a logo now. Pick a new picture to replace it.' : 'No logo yet. Pick a picture.'}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+      <button type="button" class="btn forest" id="le-save" disabled>Save logo</button>
+      <button type="button" class="btn ghost" id="le-cancel">Cancel</button>
+      ${v.logo_image ? '<button type="button" class="btn ghost" id="le-remove">Remove logo</button>' : ''}
+    </div></div>`;
+  document.body.appendChild(wrap); wrap.addEventListener('close', ()=>wrap.remove()); wrap.showModal();
+  const q = id=>wrap.querySelector('#'+id), cv = q('le-cv'), ctx = cv.getContext('2d'); let img = null;
+  const SIZE = 512;
+  function draw(c, size){
+    const x = c.getContext('2d'); x.clearRect(0,0,size,size);
+    if(q('le-bg').value === 'white'){ x.fillStyle = '#fff'; x.fillRect(0,0,size,size); }
+    if(!img) return;
+    const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+    const k = q('le-fit').value === 'fill' ? Math.max(size/w, size/h) : Math.min(size/w, size/h) * 0.92;
+    const dw = w*k, dh = h*k; x.imageSmoothingQuality = 'high';
+    x.drawImage(img, (size-dw)/2, (size-dh)/2, dw, dh);
+  }
+  const redraw = ()=>draw(cv, 256);
+  q('le-fit').onchange = q('le-bg').onchange = redraw; redraw();
+  const close = ()=>{ try{ wrap.close(); }catch(e){ wrap.remove(); } };
+  q('le-cancel').onclick = close; q('le-file').focus();
+  q('le-file').onchange = e=>{
+    const f = e.target.files[0]; if(!f) return;
+    if(!/^image\/(png|jpe?g|webp|gif)$/i.test(f.type||'')){ q('le-msg').textContent = 'Please choose a PNG, JPG, WebP or GIF. PDF and SVG files do not work here.'; q('le-save').disabled = true; return; }
+    if(f.size > 15*1024*1024){ q('le-msg').textContent = 'That file is over 15 MB. Please pick a smaller one.'; q('le-save').disabled = true; return; }
+    const url = URL.createObjectURL(f), im = new Image();
+    im.onload = ()=>{ img = im; URL.revokeObjectURL(url); redraw(); q('le-save').disabled = false; q('le-msg').textContent = 'Looks right? Tap Save logo.'; };
+    im.onerror = ()=>{ URL.revokeObjectURL(url); q('le-msg').textContent = 'That picture could not be opened. Try a different file.'; q('le-save').disabled = true; };
+    im.src = url;
+  };
+  async function store(urlOrNull){
+    const { data, error } = await supabaseClient.from('vendors').update({logo_image: urlOrNull}).eq('vendor_id', v.vendor_id).select('vendor_id');
+    if(error || !data || !data.length) throw new Error(error ? error.message : 'No row changed');
+    v.logo_image = urlOrNull;
+  }
+  q('le-save').onclick = async ()=>{
+    if(!img || !currentProfile) return;
+    q('le-save').disabled = true; q('le-msg').textContent = 'Saving…';
+    try{
+      const out = document.createElement('canvas'); out.width = out.height = SIZE; draw(out, SIZE);
+      let blob = await new Promise(r=>out.toBlob(r, 'image/png'));
+      let ext = 'png', type = 'image/png';
+      if(blob && blob.size > 1024*1024 && q('le-bg').value === 'white'){ blob = await new Promise(r=>out.toBlob(r, 'image/jpeg', 0.9)); ext = 'jpg'; type = 'image/jpeg'; }
+      if(!blob) throw new Error('Could not make the picture');
+      const path = `${currentProfile.id}/admin-${v.vendor_id}-${Date.now()}.${ext}`;
+      const up = await supabaseClient.storage.from('vendor-photos').upload(path, blob, { upsert:false, contentType:type });
+      if(up.error) throw up.error;
+      const { data: u } = supabaseClient.storage.from('vendor-photos').getPublicUrl(path);
+      await store(u.publicUrl);
+      close(); toast('Logo saved for ' + v.business_name); await renderAdminPanel(); renderVendors();
+    }catch(err){ try{ console.warn('logo save', err && err.message); }catch(_){} q('le-msg').textContent = 'The logo did not save. Please try again in a minute.'; q('le-save').disabled = false; }
+  };
+  const rm = q('le-remove');
+  if(rm) rm.onclick = async ()=>{
+    if(!confirm('Remove this vendor\'s logo?')) return;
+    try{ await store(null); close(); toast('Logo removed'); await renderAdminPanel(); renderVendors(); }catch(err){ q('le-msg').textContent = 'The logo was not removed. Please try again.'; }
+  };
+}
 
 // "Tell us what you need": captures searches that found nothing, so we know which vendors to recruit.
 let wishMode = 'need';
