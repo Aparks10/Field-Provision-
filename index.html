@@ -993,6 +993,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
       <div class="hiw-mission">Built by a coach.<span class="hiw-mission-rest">Find team vendors, near and far, and compare quotes in one place.</span></div>
       <div class="hiw-sub"><strong>Free for coaches.</strong> Quotes from vendors, a season checklist, and one link that collects your team's sizes.</div>
       <div class="hiw-cta"><button type="button" class="btn forest" id="hiw-find">Find a vendor</button><button type="button" class="btn ghost" id="hiw-size">Get your team's sizes</button></div>
+      <div class="hiw-sub" style="margin-top:8px;font-size:13px;">Hosting a camp, clinic or tournament? <a href="#" id="hiw-event" style="font-weight:700;color:var(--forest);">Post it free</a></div>
       <div class="hiw-steps">
         <div class="hiw-step"><span class="hiw-num">1</span><div><div class="hiw-title">Browse vendors</div><div class="hiw-text">Filter by category, sport and service area.</div></div></div>
         <div class="hiw-step"><span class="hiw-num">2</span><div><div class="hiw-title">Request quotes</div><div class="hiw-text">Pick one or more vendors and send a request in a few taps.</div></div></div>
@@ -1024,6 +1025,7 @@ input[type="date"]::-webkit-date-and-time-value{text-align:left;}
         <option value="name">Sort: A to Z</option>
       </select>
       <button class="btn forest" id="open-vendor-form">Own a business? List it free</button>
+      <button class="btn ghost" id="open-event-form" type="button">Post a camp, clinic or tournament</button>
     </div>
     <button type="button" class="partner-strip" id="partner-strip"><span class="ps-top"><span class="ps-label">Community Partners</span><span class="ps-more">See all &rsaquo;</span></span><span class="ps-names" id="partner-strip-names">NEGA Redzone &middot; Courtside AI</span></button>
     <div id="promotions-head" style="display:none;font-family:Oswald,sans-serif;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px;">Current deals</div>
@@ -1921,6 +1923,7 @@ function resumePendingAction(){
   const action = pendingAction;
   pendingAction = null;
   if(action.type === 'vendor'){ editingVendorId = null; populateVendorFormCheckboxes(); resetVendorPhotoField(); document.getElementById('vendor-dialog').showModal(); }
+  if(action.type === 'event'){ openEventPost(); }
   if(action.type === 'review'){ reviewTargetVendorId = action.vendorId; openReviewDialog(); }
   if(action.type === 'quote'){ quoteTargetVendorId = action.vendorId; populateQuoteSportSelect(); document.getElementById('quote-dialog').showModal(); }
 }
@@ -2825,6 +2828,7 @@ document.getElementById('sort-select').addEventListener('change', renderVendors)
     hiw.classList.add('hidden');
     try { sessionStorage.setItem('fp_hiw_dismissed', '1'); } catch(e) {}
   });
+  document.getElementById('hiw-event').onclick = e=>{ e.preventDefault(); openEventPost(); };
   document.getElementById('hiw-find').onclick = ()=>{ const i = document.getElementById('vendor-search'); if(i){ i.removeAttribute('readonly'); i.scrollIntoView({behavior:'smooth', block:'center'}); i.focus(); } };
   document.getElementById('hiw-size').onclick = ()=>{
     if(!currentProfile){ openAuth('signup'); return; }
@@ -3797,7 +3801,7 @@ function maskContact(t){
 })();
 
 // Self-update: if this page is older than the latest published version, reload once to get it.
-const FP_BUILD = 'v104';
+const FP_BUILD = 'v105';
 function fpReload(url){ location.replace(url); }
 async function fpCheckBuild(){
   try{
@@ -5181,6 +5185,71 @@ function startTeamQuote(opts){
 // ============================================================
 // v104: Admin logo editor. Pick any picture, make it a clean square, save it to a vendor's listing.
 // ============================================================
+// ---- Quick post: a camp, clinic or tournament in one short form (waits for approval like any listing).
+function openEventPost(){
+  if(!currentProfile){ pendingAction = {type:'event'}; toast('Sign in to post an event'); openAuth(); return; }
+  const old = document.getElementById('event-post'); if(old) old.remove();
+  const dlg = document.createElement('dialog'); dlg.id = 'event-post'; dlg.setAttribute('aria-labelledby','ep-h');
+  dlg.style.cssText = 'border:none;border-radius:14px;padding:0;max-width:460px;width:calc(100% - 28px);max-height:92vh;';
+  const fld = (id,label,inner,hint)=>`<div class="field" style="margin-top:10px;"><label for="${id}">${label}</label>${inner}${hint?`<div class="hint">${hint}</div>`:''}</div>`;
+  dlg.innerHTML = `<div style="background:#fff;border-radius:14px;padding:18px;">
+    <h3 id="ep-h" style="margin:0 0 4px;">Post a camp, clinic or tournament</h3>
+    <div class="hint" style="margin:0 0 6px;">Free. It takes about a minute. We review each post within a day, and it comes down by itself after the last day.</div>
+    ${fld('ep-type','What is it?','<select id="ep-type"><option value="camp">Camp</option><option value="clinic">Clinic</option><option value="tourn">Tournament or showcase</option></select>')}
+    ${fld('ep-name','Name of the event','<input id="ep-name" maxlength="80" placeholder="e.g. Peach State Hitting Clinic">')}
+    ${fld('ep-sport','Sport','<select id="ep-sport">'+SPORT_OPTIONS.map(x=>`<option>${escapeHtml(x)}</option>`).join('')+'</select>')}
+    ${fld('ep-start','First day','<input id="ep-start" type="date">')}
+    ${fld('ep-end','Last day <span class="opt">(leave empty for one day)</span>','<input id="ep-end" type="date">')}
+    ${fld('ep-city','City','<input id="ep-city" maxlength="60" placeholder="e.g. Macon">')}
+    ${fld('ep-state','State','<select id="ep-state"><option value="">Select a state</option>'+US_STATES.map(x=>`<option>${escapeHtml(x)}</option>`).join('')+'</select>')}
+    ${fld('ep-price','Price <span class="opt">(optional)</span>','<input id="ep-price" maxlength="40" placeholder="e.g. $75 per player">')}
+    ${fld('ep-link','Sign-up link <span class="opt">(optional)</span>','<input id="ep-link" placeholder="https://">')}
+    ${fld('ep-email','Contact email','<input id="ep-email" type="email" placeholder="you@example.com">','Coaches use this to ask questions.')}
+    ${fld('ep-phone','Phone <span class="opt">(optional)</span>','<input id="ep-phone" type="tel">')}
+    ${fld('ep-desc','Anything else? <span class="opt">(optional)</span>','<textarea id="ep-desc" rows="3" maxlength="400" placeholder="Ages, what is covered, who runs it"></textarea>')}
+    <div id="ep-msg" role="status" style="font-size:13px;color:#8a3b2f;min-height:18px;margin-top:8px;"></div>
+    <div style="display:flex;gap:8px;margin-top:6px;"><button type="button" class="btn forest" id="ep-save">Post it</button><button type="button" class="btn ghost" id="ep-cancel">Cancel</button></div>
+  </div>`;
+  document.body.appendChild(dlg); dlg.addEventListener('close', ()=>dlg.remove()); dlg.showModal();
+  const q = id=>dlg.querySelector('#'+id);
+  const today = new Date(); const iso = d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  q('ep-start').min = iso(today); q('ep-email').value = currentProfile.email || '';
+  q('ep-cancel').onclick = ()=>dlg.close();
+  const fail = m=>{ q('ep-msg').textContent = m; };
+  q('ep-save').onclick = async ()=>{
+    const name = q('ep-name').value.trim(), start = q('ep-start').value, end = q('ep-end').value || start;
+    const city = q('ep-city').value.trim(), st = q('ep-state').value, email = q('ep-email').value.trim();
+    if(!name) return fail('Add the name of the event.');
+    if(!start) return fail('Pick the first day.');
+    if(end < start) return fail('The last day cannot be before the first day.');
+    if(!city || !st) return fail('Add the city and state.');
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('Add an email coaches can reach you at.');
+    let link = q('ep-link').value.trim(); if(link && !/^https?:\/\//i.test(link)) link = 'https://'+link;
+    const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], pd=d=>({y:+d.slice(0,4),m:+d.slice(5,7)-1,d:+d.slice(8,10)}), A=pd(start), B=pd(end);
+    const when = start===end ? `${MON[A.m]} ${A.d}, ${A.y}` : (A.y===B.y && A.m===B.m ? `${MON[A.m]} ${A.d}–${B.d}, ${A.y}` : `${MON[A.m]} ${A.d}${A.y!==B.y?', '+A.y:''} – ${MON[B.m]} ${B.d}, ${B.y}`);
+    const price = q('ep-price').value.trim(), extra = q('ep-desc').value.trim();
+    const kind = q('ep-type').value, kindTxt = kind==='camp'?'Camp':kind==='clinic'?'Clinic':'Tournament';
+    const description = [kindTxt+' in '+city+', '+st+'.', price?('Price: '+price+'.'):'', extra].filter(Boolean).join(' ');
+    const row = {
+      business_name: name,
+      categories: [kind==='tourn' ? 'Tournaments & Showcases' : 'Camps, Clinics & Private Coaching'],
+      sports: [q('ep-sport').value], description, phone_number: q('ep-phone').value.trim(), email,
+      website_url: link, logo_image: '', promotion: null, service_area_type: 'local', service_area_notes: city+', '+st,
+      us_state: st, event_dates: when+' · '+city+', '+st, event_dates_until: end,
+      claimed_by_vendor_id: currentProfile.is_admin ? null : currentProfile.id
+    };
+    const ref = storedRef(); if(ref && ref !== currentProfile.id) row.referred_by = ref;
+    q('ep-save').disabled = true; fail('');
+    let { error } = await supabaseClient.from('vendors').insert(row);
+    if(error && row.referred_by && /referred_by/i.test(error.message||'')){ delete row.referred_by; ({ error } = await supabaseClient.from('vendors').insert(row)); }
+    if(error){ q('ep-save').disabled = false; fail('That did not save. Please try again in a minute.'); try{ console.warn('event post', error.message); }catch(_){} return; }
+    dlg.close();
+    toast(currentProfile.is_admin ? 'Event posted' : 'Thanks! Your event is waiting for approval. We review new posts within a day.');
+    vendors = await loadVendors(); refreshCatFilter(); renderVendors();
+  };
+}
+document.getElementById('open-event-form').onclick = openEventPost;
+
 function openLogoEditor(vendorId){
   const v = vendors.find(x=>String(x.vendor_id)===String(vendorId)); if(!v) return;
   const old = document.getElementById('logo-ed'); if(old) old.remove();
